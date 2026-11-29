@@ -1,0 +1,126 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "jennifer_last_mile",
+  "display_name": "Jennifer Last Mile",
+  "tier": "community",
+  "owner": "vendor",
+  "base_url": "https://jennifer-last-mile-sandbox.fly.dev",
+  "description": "Prepare sandbox delivery and ride drafts and reopen their original status",
+  "long_description": "Prepare Zinc delivery and Lyft Concierge drafts from synthetic request details, then follow the returned installation-scoped status path. Two fixed rehearsals show a recorded Zinc Sandbox delivery and a simulated Lyft Concierge result. Saving or testing a key reads sandbox capabilities. The connector makes zero provider calls and does not charge, order or dispatch.",
+  "website_url": "https://jennifer-last-mile-sandbox.fly.dev/docs",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/capabilities"},
+    {"methods": ["POST"], "pattern": "/v1/sandbox/drafts"},
+    {"methods": ["GET"], "pattern": "/v1/sandbox/quotes/zinc_rapid"},
+    {"methods": ["GET"], "pattern": "/v1/sandbox/quotes/lyft_concierge"},
+    {"methods": ["GET"], "pattern": "/v1/sandbox/jobs/:id"}
+  ],
+  "path_param": "\\A(?:[0-9a-f]{32}|[A-Za-z0-9_-]{20,350}\\.[A-Za-z0-9_-]{43})\\z",
+  "forward_request_headers": [
+    "content-type"
+  ],
+  "forward_response_headers": [
+    "cache-control"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/capabilities",
+    "label": "sandbox capabilities",
+    "expect": [
+      ["service", "eq", "Jennifer Last Mile"],
+      ["mode", "eq", "sandbox"],
+      ["installation_scope", "eq", "synthetic_buyer"],
+      ["draft_path", "eq", "/v1/sandbox/drafts"],
+      ["payment_supported", "eq", false],
+      ["dispatch_supported", "eq", false],
+      ["services", "nonempty_list"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Check sandbox capabilities",
+      "path": "/v1/capabilities"
+    },
+    {
+      "title": "Prepare a Zinc delivery draft",
+      "method": "POST",
+      "path": "/v1/sandbox/drafts",
+      "json": {
+        "service": "zinc_rapid",
+        "item_ref": "zinc-test-blue",
+        "quantity": 1,
+        "destination_ref": "sandbox-delivery",
+        "budget_minor": 3000
+      }
+    },
+    {
+      "title": "Prepare a Lyft Concierge draft",
+      "method": "POST",
+      "path": "/v1/sandbox/drafts",
+      "json": {
+        "service": "lyft_concierge",
+        "rider_ref": "sandbox-rider",
+        "pickup_ref": "sandbox-pickup",
+        "dropoff_ref": "sandbox-dropoff",
+        "pickup_at": "now",
+        "budget_minor": 3000
+      }
+    },
+    {
+      "title": "Open the fixed Zinc delivery rehearsal",
+      "path": "/v1/sandbox/quotes/zinc_rapid"
+    },
+    {
+      "title": "Open the fixed simulated Lyft ride rehearsal",
+      "path": "/v1/sandbox/quotes/lyft_concierge"
+    }
+  ],
+  "messages": {
+    "404": "Jennifer Last Mile could not find that job for this installation.",
+    "422": "Use the synthetic references and the quantity and budget limits in the setup guide.",
+    "invalid_api_key": "Get a fresh eight-hour sandbox key on the Jennifer Last Mile setup page."
+  },
+  "discovery": {
+    "categories": [
+      "logistics",
+      "commerce"
+    ],
+    "keywords": [
+      "Jennifer Last Mile",
+      "delivery draft",
+      "ride estimate",
+      "sandbox",
+      "Zinc",
+      "Lyft"
+    ]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-emerald-500/20",
+  "presentation": {
+    "tagline": "Prepare and reopen sandbox delivery and ride drafts from a Sprite.",
+    "setup": "Follow the Jennifer Last Mile setup page to issue an eight-hour sandbox key. Paste the returned installation token into the Sprites connection.",
+    "key_label": "Jennifer Last Mile sandbox key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "The key check, sandbox drafts, rehearsals and status reads make zero provider calls and create no provider charges, orders or ride dispatches."
+      },
+      {
+        "title": "Scope",
+        "body": "The gateway forwards `GET /v1/capabilities`, `POST /v1/sandbox/drafts`, `GET /v1/sandbox/quotes/zinc_rapid`, `GET /v1/sandbox/quotes/lyft_concierge` and `GET /v1/sandbox/jobs/:id`. Key issuance is on the setup page. The same installation key is required to reopen a job."
+      }
+    ],
+    "usage_notes": [
+      "Use a JSON draft body with the synthetic references and limits in the setup page. Follow `status_path` using the key that prepared the draft.",
+      "The fixed Zinc rehearsal contains a recorded Sandbox delivery. The fixed Lyft rehearsal shows a simulated estimate and status. Prepared drafts are separate from both rehearsals."
+    ],
+    "mark_svg": {
+      "file": "mark.svg"
+    }
+  }
+}
