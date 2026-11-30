@@ -61,8 +61,13 @@ APIs and its hosted MCP server are separate products and are not part of it.
 - Writes a reviewer should decide on: `DELETE` on batch and crawl jobs
   cancels the job (it stops scheduling new URLs or pages and lets in-flight
   work finish; results already extracted stay). It is included so a Sprite
-  can stop a crawl that is spending requests (a crawl allows up to 10,000
-  pages). Drop it if reviewers prefer read-only job management.
+  can stop a crawl that is spending requests (`limit` defaults to 50 pages
+  and the API accepts up to 10,000, within the plan's pages-per-crawl cap).
+  Drop it if reviewers prefer read-only job management.
+- Plan limits: each plan caps pages per crawl and URLs per batch (10 pages
+  and 5 URLs on the free plan, per
+  [Geonode's pricing page](https://geonode.com/products/scraper-api)), so
+  the crawl example sets `limit: 10` and the batch example sends two URLs.
 - Timeouts: sync `POST /v1/extract` takes `timeout` in milliseconds; Geonode
   stops at its own 140-second ceiling and answers 504 (not charged). Sprites
   waits 120 seconds for response headers, so the extract example sets

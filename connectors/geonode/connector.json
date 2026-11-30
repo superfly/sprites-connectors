@@ -68,8 +68,8 @@
       "title": "Start a crawl (1 request per extracted page, up to limit)",
       "method": "POST",
       "path": "/v1/crawl",
-      "json": {"url": "https://fly.io/docs/", "depth": 2, "limit": 20, "formats": ["markdown"]},
-      "notes": ["Returns 202 with a `job_id`. Keep `limit` small: it defaults to 50 pages and allows up to 10,000. `DELETE /v1/crawl/JOB_ID` stops scheduling new pages."]
+      "json": {"url": "https://fly.io/docs/", "depth": 2, "limit": 10, "formats": ["markdown"]},
+      "notes": ["Returns 202 with a `job_id`. Keep `limit` small: it defaults to 50 pages, and each plan caps pages per crawl (10 on the free plan). `DELETE /v1/crawl/JOB_ID` stops scheduling new pages."]
     },
     {
       "title": "Get a crawl job and its pages; replace JOB_ID (free)",
