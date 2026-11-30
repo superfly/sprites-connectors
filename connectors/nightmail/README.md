@@ -9,15 +9,17 @@ Community submission (`owner: community`), not submitted by Nightmail.
   under `/v1`. Authentication is `Authorization: Bearer <key>`: the OpenAPI
   `bearerAuth` scheme is "A Nightmail API key. Credentials never belong in
   URLs." The other schemes are dashboard session cookies, which a connector
-  does not use. Keys and where to make them: https://nightmail.dev/docs/keys
+  does not use. Keys and where to make them: Quickstart step 2 in
+  https://nightmail.dev/docs.md and https://nightmail.dev/docs/tags/api-keys.md
   (API keys → Create key, https://nightmail.dev/api-keys). A key is a
   workspace key with permissions (read, send, manage) optionally limited to
   sender domains, or a key limited to receiving addresses or one agent inbox
   (`nm_mbx_...`), per
   https://nightmail.dev/docs/operations/createApiKey.md. Agents can also get
   a key through a setup token or device flow
-  (https://nightmail.dev/docs/agent-setup); the result is an ordinary API key
-  and works here, but the flow itself is not forwarded.
+  ("Give a coding agent its own key" in https://nightmail.dev/docs.md); the
+  result is an ordinary API key with read, send and manage on every domain.
+  It works here, but the flow itself is not forwarded.
 - Self-hosted Nightmail runs on its own origin, which the format rules out.
   MCP sign-in uses OAuth and is out of scope.
 - Probe: `GET /v1/me`, "Get current identity",
@@ -99,8 +101,9 @@ gateway's 120-second header deadline.
   billing, metrics, usage and sender score, settings, workspaces and
   members, regions, activity and feedback.
 - `GET /v1/inbound/messages/:message_id/parts/:attachment_id`: it answers
-  307 to a five-minute download link, and the JSON attachment route covers
-  the same file.
+  307 to a five-minute download link, and the allowed
+  `GET /v1/inbound/messages/:message_id/attachments/:attachment_id` returns
+  the same link as JSON (`url`, `expiresAt`).
 
 ## Verification
 
