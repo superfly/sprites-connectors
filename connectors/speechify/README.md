@@ -131,11 +131,12 @@ Still for a reviewer with a real key:
 
 ## Icons
 
-From Speechify's brand page, https://speechify.ai/brand. `icon.svg` is
-"Icon, black" (https://speechify.ai/brand/logo/SpeechifyAI-icon-black.svg),
-unchanged: a white symbol on a square `#0A0A0A` tile. `mark.svg` is the path
-from "Symbol, black"
-(https://speechify.ai/brand/logo/SpeechifyAI-iconmark-ink.svg) with its fill
-changed to `currentColor`. The brand page asks that the artwork not be
+From Speechify's brand page, https://speechify.ai/brand. Both icons are
+the path from "Symbol, black"
+(https://speechify.ai/brand/logo/SpeechifyAI-iconmark-ink.svg): `icon.svg`
+keeps its `#0A0A0A` fill and `mark.svg` changes the fill to `currentColor`.
+The brand page's "Icon, black", the same symbol in white on a square
+`#0A0A0A` tile, is not used, because its square corners sit badly inside
+the rounded icon tile. The brand page asks that the artwork not be
 redrawn; only the fill colour was changed. The logo is Speechify's
 trademark, used here to identify the service; no licence is claimed.
