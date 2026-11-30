@@ -1,0 +1,128 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "together_ai",
+  "display_name": "Together AI",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.together.ai",
+  "description": "OpenAI- and Anthropic-compatible inference on open-weight models: chat, images, audio and video",
+  "long_description": "Bring a Together AI project API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key calls GET /v3/whoami, which reads the key's id, organization and project and runs no inference. A Sprite can then list models, run chat completions, text completions, the Responses API and the Anthropic-style Messages API (including SSE streaming), generate images, speech and videos, transcribe and translate audio, and list text-to-speech voices. Inference is charged to your Together AI credit balance. Embeddings and rerank (dedicated endpoints only, served from another host), API key and project management, billing usage, files, batches, fine-tuning, dedicated endpoint and deployment management, GPU clusters, post-training and evaluations are not forwarded.",
+  "website_url": "https://api.together.ai/settings/projects/~current/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v3/whoami"},
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["POST"], "pattern": "/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/v1/completions"},
+    {"methods": ["POST"], "pattern": "/v1/responses"},
+    {"methods": ["POST"], "pattern": "/v1/messages"},
+    {"methods": ["POST"], "pattern": "/v1/images/generations"},
+    {"methods": ["POST"], "pattern": "/v1/audio/speech"},
+    {"methods": ["POST"], "pattern": "/v1/audio/transcriptions"},
+    {"methods": ["POST"], "pattern": "/v1/audio/translations"},
+    {"methods": ["GET"], "pattern": "/v1/voices"},
+    {"methods": ["POST"], "pattern": "/v2/videos"},
+    {"methods": ["GET"], "pattern": "/v2/videos/:id"}
+  ],
+  "forward_response_headers": ["x-request-id"],
+  "probe": {
+    "method": "GET",
+    "path": "/v3/whoami",
+    "label": "API key identity",
+    "expect": [
+      ["type", "in", ["project_api_key", "org_api_key"]],
+      ["api_key.id", "text"],
+      ["organization.id", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Show the key's organization and project", "path": "/v3/whoami"},
+    {"title": "List models", "path": "/v1/models"},
+    {
+      "title": "Chat completion (uses your Together AI credits)",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "json": {
+        "model": "MiniMaxAI/MiniMax-M3.1-Flash",
+        "messages": [{"role": "user", "content": "Explain serverless inference in two sentences."}],
+        "max_tokens": 512,
+        "stream": false
+      },
+      "notes": ["Set `stream` to true for Server-Sent Events. Reasoning models count their reasoning toward `max_tokens`, so leave room above the answer you expect."]
+    },
+    {
+      "title": "Responses API (uses your Together AI credits)",
+      "method": "POST",
+      "path": "/v1/responses",
+      "json": {"model": "MiniMaxAI/MiniMax-M3.1-Flash", "input": "Write a haiku about sandboxes."},
+      "notes": ["Together does not store responses; send the whole conversation with each request."]
+    },
+    {
+      "title": "Anthropic-style Messages API (uses your Together AI credits)",
+      "method": "POST",
+      "path": "/v1/messages",
+      "json": {"model": "zai-org/GLM-5.3", "max_tokens": 4096, "messages": [{"role": "user", "content": "Hello!"}]},
+      "notes": ["Only the models listed on Together's Messages API page support this route."]
+    },
+    {
+      "title": "Generate an image (charged per image or megapixel)",
+      "method": "POST",
+      "path": "/v1/images/generations",
+      "json": {"model": "black-forest-labs/FLUX.2-dev", "prompt": "A hot air balloon over a quiet harbor at dawn", "width": 1024, "height": 768}
+    },
+    {
+      "title": "Text to speech (charged per character)",
+      "method": "POST",
+      "path": "/v1/audio/speech",
+      "json": {"model": "hexgrad/Kokoro-82M", "input": "Hello from a Sprite.", "voice": "af_heart", "response_format": "mp3"},
+      "notes": ["The response body is audio; save it with `curl -o speech.mp3`. `GET /v1/voices` lists each model's voices."]
+    },
+    {
+      "title": "Start a video job (charged per video)",
+      "method": "POST",
+      "path": "/v2/videos",
+      "json": {"model": "google/veo-3.1-lite", "prompt": "A paper boat drifting down a rain-filled gutter"},
+      "notes": ["Returns a job `id` straight away; poll `GET /v2/videos/VIDEO_ID` until `status` is `completed` (then read `outputs.video_url`) or `failed`."]
+    },
+    {"title": "Poll a video job; replace VIDEO_ID", "path": "/v2/videos/VIDEO_ID"}
+  ],
+  "messages": {
+    "400": "Together AI rejected the request (%{status}); check error.message, the model name and max_tokens",
+    "402": "Together AI balance is at its spend cut-off or the model needs a positive credit balance; add credits in billing settings",
+    "403": "Together AI refused access to this model or feature; the error message names the reason",
+    "404": "Together AI model or endpoint not found; check the model string",
+    "429": "Together AI is limiting requests; slow down and retry with backoff",
+    "503": "Together AI is temporarily overloaded; retry shortly",
+    "provider_unreachable": "Could not reach Together AI; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["together", "together ai", "llm", "open-weight models", "openai-compatible", "anthropic-compatible", "image generation", "text to speech", "speech to text", "video generation"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-pink-500/20",
+  "presentation": {
+    "tagline": "Run open-weight models on Together AI from a Sprite without putting your API key on it.",
+    "setup": "Sign in at api.together.ai, open the project's Settings → API Keys page, select Create API Key, name it and copy it (it is shown once). A key only reaches its own project's resources.",
+    "key_label": "Project API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key calls `GET /v3/whoami` and runs no inference. Chat, completions, Responses and Messages are billed per token; images per image or megapixel; speech per character; transcription and translation per audio minute; videos per video, all from your organization's Together AI credit balance, which auto-recharge may top up. `GET /v1/models` and `GET /v1/voices` cost nothing. A passing check does not prove the balance covers inference; Together answers 402 when it does not."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v3/whoami`, `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/messages`, `POST /v1/images/generations`, `POST /v1/audio/speech`, `POST /v1/audio/transcriptions`, `POST /v1/audio/translations`, `GET /v1/voices`, `POST /v2/videos` and `GET /v2/videos/:id` are forwarded. Embeddings, rerank, API keys, projects, billing usage, files, batches, fine-tuning, dedicated endpoint management, deployments, GPU clusters, post-training and evaluations are not."
+      }
+    ],
+    "usage_notes": [
+      "Requests go to `api.together.ai`, not the US-only `us-api.together.ai` endpoint (which charges 1.25× and serves fewer models) or the legacy `api.together.xyz`.",
+      "Sprites waits 120 seconds for response headers and Together's inference routes have no timeout parameter. For long generations set `stream` to true, which sends headers at once, or keep `max_tokens` modest. Video generation is asynchronous, so poll instead of waiting.",
+      "Transcriptions and translations take `multipart/form-data` with a `file` field (direct uploads up to 80 MB) or an audio URL. Realtime WebSocket audio is not forwarded.",
+      "Error bodies are `{\"error\": {\"message\", \"type\", \"code\"}}`; `/v1/messages` uses Anthropic's `{\"type\": \"error\", \"error\": {...}}`. Match on HTTP status: 400, 401, 402, 403, 404, 413, 429, 500, 503, 504, 524 and 529."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
