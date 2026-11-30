@@ -1,0 +1,127 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "nightmail",
+  "display_name": "Nightmail",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://nightmail.dev",
+  "description": "Send email, read received mail and reply to conversations on your Nightmail domains",
+  "long_description": "Bring a Nightmail API key: a workspace key, one limited to sender domains, or an inbox key (nm_mbx_...). The gateway keeps it off your Sprite and sends it as a bearer token. Saving or testing the key reads the key's own identity (GET /v1/me), which sends no mail and costs nothing. A Sprite can then send email and follow its delivery, read agent inboxes and received messages and their attachments, read conversations, start one and reply in one, and check domain verification. Each recipient of every send, conversation start and reply is billed as one sent email once the monthly free allowance is used. API key, agent token and app password management, domain and inbox creation or deletion, webhooks, campaigns and audience, routing and rules, billing, settings and workspace members are not forwarded. Only hosted Nightmail on nightmail.dev is supported; self-hosted installs are not.",
+  "website_url": "https://nightmail.dev/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/me"},
+    {"methods": ["POST"], "pattern": "/v1/emails/send"},
+    {"methods": ["GET"], "pattern": "/v1/emails"},
+    {"methods": ["GET"], "pattern": "/v1/emails/:id"},
+    {"methods": ["GET"], "pattern": "/v1/emails/:id/events"},
+    {"methods": ["POST"], "pattern": "/v1/attachments"},
+    {"methods": ["GET"], "pattern": "/v1/domains"},
+    {"methods": ["GET"], "pattern": "/v1/domains/:id"},
+    {"methods": ["GET"], "pattern": "/v1/inboxes"},
+    {"methods": ["GET"], "pattern": "/v1/inboxes/:id"},
+    {"methods": ["GET"], "pattern": "/v1/inboxes/:id/messages"},
+    {"methods": ["GET"], "pattern": "/v1/inboxes/:id/messages/:message_id"},
+    {"methods": ["GET"], "pattern": "/v1/inboxes/:id/messages/:message_id/attachments/:attachment_id"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/inbound/threads"},
+    {"methods": ["GET"], "pattern": "/v1/inbound/threads/:thread_id"},
+    {"methods": ["POST"], "pattern": "/v1/inbound/threads/:thread_id/reply"},
+    {"methods": ["GET"], "pattern": "/v1/inbound/messages"},
+    {"methods": ["GET"], "pattern": "/v1/inbound/messages/:message_id"},
+    {"methods": ["GET"], "pattern": "/v1/inbound/messages/:message_id/attachments/:attachment_id"}
+  ],
+  "forward_request_headers": ["idempotency-key"],
+  "forward_response_headers": ["x-request-id", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/me",
+    "label": "key identity",
+    "expect": [
+      ["id", "text"],
+      ["workspaceId", "text"],
+      ["permissions", "list"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Show this key's identity and permissions",
+      "path": "/v1/me"
+    },
+    {
+      "title": "Send an email (billed per recipient as sent mail); replace the addresses and UNIQUE_KEY",
+      "method": "POST",
+      "path": "/v1/emails/send",
+      "headers": [{"name": "Idempotency-Key", "value": "UNIQUE_KEY"}],
+      "json": {"from": "agent@YOUR_DOMAIN", "to": "you@example.com", "subject": "Hello from my Sprite", "text": "It works."},
+      "notes": ["202 means queued, not delivered; follow it with `GET /v1/emails/EMAIL_ID`. Use a new Idempotency-Key for each new email, and reuse it only to retry that same request: a repeat with the same body sends nothing more, and a repeat with a different body answers 409 `IDEMPOTENCY_CONFLICT`."]
+    },
+    {
+      "title": "Check delivery of a sent email; replace EMAIL_ID",
+      "path": "/v1/emails/EMAIL_ID"
+    },
+    {
+      "title": "Wait up to 30 seconds for mail in an agent inbox; replace INBOX_ID",
+      "path": "/v1/inboxes/INBOX_ID/messages?wait=30&extract=codes,links",
+      "notes": ["Pass the returned `cursor` as `after` on the next call. Each waited second counts as one request against the key's per-minute budget."]
+    },
+    {
+      "title": "List received conversations",
+      "path": "/v1/inbound/threads"
+    },
+    {
+      "title": "Reply in a conversation (billed per recipient as sent mail); replace THREAD_ID",
+      "method": "POST",
+      "path": "/v1/inbound/threads/THREAD_ID/reply",
+      "json": {"text": "Thanks, received."}
+    }
+  ],
+  "messages": {
+    "402": "Nightmail balance is empty or sending is paused for billing; check the dashboard",
+    "403": "This Nightmail key lacks the permission for this request; see error.required in the response",
+    "409": "Nightmail reported a conflict; check error.code: IDEMPOTENCY_CONFLICT means the Idempotency-Key was already used with a different body, and IDEMPOTENCY_IN_PROGRESS means the first request is still running (retry with the same key)",
+    "413": "Request body too large; the Sprites gateway caps direct uploads at 8,000,000 bytes (8 MB), which is a file of about 5.7 MiB sent as base64 to POST /v1/attachments",
+    "422": "Nightmail refused the request (%{status}); check error.code and error.details",
+    "429": "Nightmail rate or sending limit reached; wait for Retry-After or error.resetAt and retry",
+    "provider_unreachable": "Could not reach Nightmail; retry later"
+  },
+  "discovery": {
+    "categories": ["communication"],
+    "keywords": ["nightmail", "email", "send email", "inbox", "receive email", "reply", "transactional email", "agent inbox", "one-time codes"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Send, receive and reply to email from a Sprite without putting your Nightmail key on it.",
+    "setup": "In the Nightmail dashboard, open API keys (nightmail.dev/api-keys) and choose Create key. Give it only what the Sprite needs: Send for sending, Read to follow outcomes and read received mail, limited to your domains, or create an inbox key that reaches one agent inbox only.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key reads `GET /v1/me`, which sends nothing and costs nothing. Hosted Nightmail charges $0.20 per 1,000 emails, sent or received, after 5,000 sent and 20,000 received free each month, paid from prepaid credit. Every send, conversation start and reply counts once per recipient as sent mail, including sends to the SES mailbox simulator. Reads are not charged."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/me`, `POST /v1/emails/send`, `GET /v1/emails`, `GET /v1/emails/:id`, `GET /v1/emails/:id/events`, `POST /v1/attachments`, `GET /v1/domains`, `GET /v1/domains/:id`, `GET /v1/inboxes`, `GET /v1/inboxes/:id`, `GET /v1/inboxes/:id/messages`, `GET /v1/inboxes/:id/messages/:message_id`, its attachments, `GET` and `POST /v1/inbound/threads`, `GET /v1/inbound/threads/:thread_id`, `POST /v1/inbound/threads/:thread_id/reply`, `GET /v1/inbound/messages`, `GET /v1/inbound/messages/:message_id` and its attachments are forwarded. Key, agent token and app password management, domain and inbox creation or deletion, webhooks, campaigns, audience, routing, rules, billing, settings and members are not. Nightmail enforces the key's own permissions on every route."
+      },
+      {
+        "title": "Reading mail",
+        "body": "A workspace key with Read lets a Sprite read all mail received on the domains the key covers, including one-time codes and password-reset links (`extract=codes,links` pulls them out). To limit that, use an inbox key, which reads one agent inbox only."
+      },
+      {
+        "title": "Sending is real",
+        "body": "Mail sent from a Sprite reaches real recipients and affects your sender score. To test without that, send to success@simulator.amazonses.com; simulator sends still count towards billing and the daily sending limit."
+      }
+    ],
+    "usage_notes": [
+      "`POST /v1/emails/send` answers 202 when the mail is queued; it is not yet delivered. Send an `Idempotency-Key` header (forwarded) so a retried request never sends twice, with a new value for each new email; Nightmail remembers a send's key for at least 30 days.",
+      "`POST /v1/attachments` takes a file as base64 in JSON. Nightmail accepts 8 MiB per file that way, but the Sprites gateway caps direct uploads at 8,000,000 bytes (8 MB); larger request bodies return HTTP 413. Base64 adds a third, so a file must be under about 5.7 MiB. Nightmail's raw upload route for larger files is not forwarded; link to a larger file from the email instead.",
+      "`scheduledAt` on `POST /v1/emails/send` schedules a send up to 30 days ahead. The cancel and reschedule routes are not forwarded, so a Sprite cannot cancel or move an email once it is scheduled.",
+      "`GET /v1/inboxes/:id/messages?wait=30` holds for at most 30 seconds, within the gateway's 120-second response deadline.",
+      "Errors are `{\"error\": {\"code\", \"message\", \"requestId\", \"retryable\"}}`. A 403 permission refusal names what the key lacks in `error.required`.",
+      "`GET /v1/inboxes/:id/messages/:message_id/attachments/:attachment_id` returns small text and images inline and, for every attachment, a download `url` that works for five minutes (until `expiresAt`); fetch that URL directly rather than through the gateway."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
