@@ -82,6 +82,31 @@ documents it as the way to make retries safe. `GET
 /v1/inboxes/:id/messages?wait=` holds at most 30 seconds, well inside the
 gateway's 120-second header deadline.
 
+- Idempotency: `sendEmail` keeps a send's key for at least 30 days. The
+  same key with the same body returns the first result and sends nothing
+  more; with a different body it answers 409 `IDEMPOTENCY_CONFLICT`, and
+  while the first request is still running a duplicate answers 409
+  `IDEMPOTENCY_IN_PROGRESS`. The send example therefore carries a
+  `UNIQUE_KEY` placeholder, not a fixed value, and there is a `409`
+  message.
+- Attachment size: `POST /v1/attachments` takes base64 in JSON, and
+  `AttachmentUpload.content` allows 8 MiB decoded, which is about 11.2 MB
+  of JSON. The gateway caps request bodies at 8,000,000 bytes, so through
+  a Sprite a file must be under about 5.7 MiB (8,000,000 x 3/4 bytes, less
+  the JSON around it). A usage note and the `413` message say so. The raw
+  route for files up to 25 MiB, `POST /v1/attachments/upload`, is not
+  forwarded.
+- Scheduling: `scheduledAt` on `sendEmail` accepts a time up to 30 days
+  ahead, but `POST /v1/emails/:id/cancel` and
+  `POST /v1/emails/:id/reschedule` are not forwarded, so a Sprite can
+  schedule mail it cannot then cancel. A usage note says so; a reviewer
+  may prefer to forward the cancel route.
+- Reading mail: the received-mail routes need "Received mail: read for the
+  address it reached, or a sender domain it was addressed to", so a
+  workspace key with Read reaches all mail received on its domains,
+  including one-time codes and reset links (`extract=codes,links`). The
+  "Reading mail" notice says so and points to inbox keys.
+
 ### Left out on purpose
 
 - Keys and credentials: API keys (`/v1/api-keys`), agent tokens, agent
