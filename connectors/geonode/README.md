@@ -2,10 +2,6 @@
 
 Community submission (`owner: community`), not submitted by Geonode.
 
-This covers Geonode's Scraper API (the "Web Data API" in Geonode's docs) only.
-Geonode's proxy product (`user:pass` proxy credentials), its proxy and account
-APIs and its hosted MCP server are separate products and are not part of it.
-
 ## Docs
 
 - Authentication and base URL:
@@ -114,8 +110,9 @@ APIs and its hosted MCP server are separate products and are not part of it.
   - The Data API product endpoints in https://scraper.geonode.io/v1/openapi.json
     (`/v1/ebay/...`, `/v1/zillow/...` and so on): a separate beta product
     not in the Scraper API reference.
-  - Geonode's proxy product and proxy API, account and billing management,
-    and its hosted MCP server.
+  - Geonode's proxy product (`user:pass` proxy credentials) and proxy API,
+    account and billing management, and its hosted MCP server: separate
+    products from the Scraper API (the "Web Data API" in Geonode's docs).
 
 ## Verification
 
