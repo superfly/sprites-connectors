@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://nightmail.dev",
   "description": "Send email, read received mail and reply to conversations on your Nightmail domains",
-  "long_description": "Bring a Nightmail API key: a workspace key, one limited to sender domains, or an inbox key (nm_mbx_...). The gateway keeps it off your Sprite and sends it as a bearer token. Saving or testing the key reads the key's own identity (GET /v1/me), which sends no mail and costs nothing. A Sprite can then send email and follow its delivery, read agent inboxes and received messages and their attachments, read conversations, start one and reply in one, and check domain verification. Sent and received mail use your Nightmail allowance. API key, agent token and app password management, domain and inbox creation or deletion, webhooks, campaigns and audience, routing and rules, billing, settings and workspace members are not forwarded. Only hosted Nightmail on nightmail.dev is supported; self-hosted installs are not.",
+  "long_description": "Bring a Nightmail API key: a workspace key, one limited to sender domains, or an inbox key (nm_mbx_...). The gateway keeps it off your Sprite and sends it as a bearer token. Saving or testing the key reads the key's own identity (GET /v1/me), which sends no mail and costs nothing. A Sprite can then send email and follow its delivery, read agent inboxes and received messages and their attachments, read conversations, start one and reply in one, and check domain verification. Each recipient of every send, conversation start and reply is billed as one sent email once the monthly free allowance is used. API key, agent token and app password management, domain and inbox creation or deletion, webhooks, campaigns and audience, routing and rules, billing, settings and workspace members are not forwarded. Only hosted Nightmail on nightmail.dev is supported; self-hosted installs are not.",
   "website_url": "https://nightmail.dev/api-keys",
   "auth": "bearer",
   "allowed_paths": [
@@ -50,7 +50,7 @@
       "path": "/v1/me"
     },
     {
-      "title": "Send an email (counts towards your sent allowance); replace the addresses",
+      "title": "Send an email (billed per recipient as sent mail); replace the addresses",
       "method": "POST",
       "path": "/v1/emails/send",
       "headers": [{"name": "Idempotency-Key", "value": "SPRITE-SEND-0001"}],
@@ -71,7 +71,7 @@
       "path": "/v1/inbound/threads"
     },
     {
-      "title": "Reply in a conversation (counts towards your sent allowance); replace THREAD_ID",
+      "title": "Reply in a conversation (billed per recipient as sent mail); replace THREAD_ID",
       "method": "POST",
       "path": "/v1/inbound/threads/THREAD_ID/reply",
       "json": {"text": "Thanks, received."}
@@ -97,7 +97,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /v1/me`, which sends nothing and costs nothing. Hosted Nightmail charges $0.20 per 1,000 emails, sent or received, after 5,000 sent and 20,000 received free each month. Every send, conversation start and reply counts as sent mail. Reads are not charged."
+        "body": "Saving or testing the key reads `GET /v1/me`, which sends nothing and costs nothing. Hosted Nightmail charges $0.20 per 1,000 emails, sent or received, after 5,000 sent and 20,000 received free each month, paid from prepaid credit. Every send, conversation start and reply counts once per recipient as sent mail, including sends to the SES mailbox simulator. Reads are not charged."
       },
       {
         "title": "Scope",
@@ -105,7 +105,7 @@
       },
       {
         "title": "Sending is real",
-        "body": "Mail sent from a Sprite reaches real recipients and affects your sender score. To test without that, send to success@simulator.amazonses.com."
+        "body": "Mail sent from a Sprite reaches real recipients and affects your sender score. To test without that, send to success@simulator.amazonses.com; simulator sends still count towards billing and the daily sending limit."
       }
     ],
     "usage_notes": [

@@ -39,8 +39,14 @@ Community submission (`owner: community`), not submitted by Nightmail.
   waited second of `wait` counts as one request) and 429 with `Retry-After`,
   but publish no number for it. `Retry-After` and `X-Request-Id` are
   forwarded. Sending also has daily limits (429 `SEND_LIMIT_REACHED`).
-- Pricing: https://nightmail.dev/index.md, $0.20 per 1,000 emails sent or
-  received after 5,000 sent and 20,000 received free each month.
+- Pricing: https://nightmail.dev/pricing.md, $0.20 per 1,000 emails sent or
+  received after 5,000 sent and 20,000 received free each month, paid from
+  prepaid credit. Sent mail is counted per recipient, and SES mailbox
+  simulator sends "count like any other send" (the `perThousand` and
+  `freeSentEmails` fields in openapi.json), so the Billing notice and the
+  example titles say that sending, starting a conversation and replying are
+  billed per recipient. Received mail is billed as it arrives, whether or not
+  a Sprite reads it.
 
 ### Routes
 
