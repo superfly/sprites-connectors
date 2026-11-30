@@ -57,6 +57,10 @@ Community submission (`owner: community`), not submitted by Together AI.
 
   Video job ids are UUIDs (https://docs.together.ai/docs/inference/videos/overview)
   and fit the default `:param` rule.
+- Audio uploads: Transcription and translation accept a file or a public
+  HTTP(S) audio URL in the multipart `file` field. The gateway caps the entire
+  request body at 8,000,000 bytes, including multipart overhead. Use a URL for
+  larger recordings.
 - Pricing: per token for chat, completions, Responses and Messages; per image
   or megapixel for images; per character for speech; per audio minute for
   transcription; per video for video. See
