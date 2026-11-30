@@ -147,11 +147,14 @@ Open for a reviewer with a real key:
 
 ## Icons
 
-Both icons are the Jina wordmark Jina serves on its own site:
-`icon.svg` is https://jina.ai/Jina%20-%20Light.svg (red `#EB6161` dot,
-teal `#009191` letters, yellow `#FBCB67` dot) and `mark.svg` is
-https://jina.ai/Jina%20-%20Dark.svg with its white fill replaced by
-`currentColor`. The paths are unchanged; the `viewBox` is padded from
-`0 0 235 100` to a square `0 -67.5 235 235`. Simple Icons has no Jina
-icon, and Jina publishes no brand page. The logo is Jina AI's trademark,
-used here to identify the service; no licence is claimed.
+Both icons are the red dot and the "J" from the Jina wordmark Jina
+serves on its own site, the same two shapes as its favicon
+(https://jina.ai/icons/favicon-128x128.png). `icon.svg` takes them from
+https://jina.ai/Jina%20-%20Light.svg (red `#EB6161` dot, teal `#009191`
+"J") and `mark.svg` draws the same two shapes in `currentColor`. The
+paths are unchanged; the rest of the wordmark is left out, because the
+full word is too small to read at icon size, and the `viewBox` is
+cropped to a square `-1.45 33.05 70 70` around the two shapes. Simple
+Icons has no Jina icon, and Jina publishes no brand page. The logo is
+Jina AI's trademark, used here to identify the service; no licence is
+claimed.
