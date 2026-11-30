@@ -1,0 +1,143 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "geonode",
+  "display_name": "Geonode",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://scraper.geonode.io",
+  "description": "Web page extraction, batch extraction, site crawling and mapping, and web and Google search through Geonode's Scraper API",
+  "long_description": "Bring a Geonode Scraper API key; the gateway keeps it off your Sprite and sends it in the `X-Api-Key` header. Saving, replacing or testing the key reads the account's live work-concurrency usage (GET /v1/usage/concurrency), which extracts nothing and spends no requests. A Sprite can then extract pages as Markdown or HTML, run batch extractions and site crawls, poll or cancel them and get a batch's results as a zip link, map a site's URLs, run web searches and Google Search Light, and list or read its extract, batch, crawl, map and search jobs. Page extractions and searches use your Geonode request balance (1,500 requests are free each month). Webhooks, statistics, Google Shopping, the Data API product endpoints and Geonode's proxy and account APIs are not forwarded.",
+  "website_url": "https://app.geonode.com/scraper-api",
+  "auth": {"header": "x-api-key"},
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/v1/extract"},
+    {"methods": ["GET"], "pattern": "/v1/extract/jobs"},
+    {"methods": ["GET"], "pattern": "/v1/extract/:job_id"},
+    {"methods": ["POST"], "pattern": "/v1/batch"},
+    {"methods": ["GET"], "pattern": "/v1/batch/jobs"},
+    {"methods": ["GET", "DELETE"], "pattern": "/v1/batch/:job_id"},
+    {"methods": ["GET"], "pattern": "/v1/batch/:job_id/download"},
+    {"methods": ["POST"], "pattern": "/v1/crawl"},
+    {"methods": ["GET"], "pattern": "/v1/crawl/jobs"},
+    {"methods": ["GET", "DELETE"], "pattern": "/v1/crawl/:job_id"},
+    {"methods": ["POST"], "pattern": "/v1/map"},
+    {"methods": ["GET"], "pattern": "/v1/map/jobs"},
+    {"methods": ["GET"], "pattern": "/v1/map/:job_id"},
+    {"methods": ["POST"], "pattern": "/v1/search"},
+    {"methods": ["GET"], "pattern": "/v1/search/jobs"},
+    {"methods": ["GET"], "pattern": "/v1/search/:job_id"},
+    {"methods": ["POST"], "pattern": "/v1/google/search/light"},
+    {"methods": ["GET"], "pattern": "/v1/usage/concurrency"}
+  ],
+  "forward_response_headers": ["x-correlation-id", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/usage/concurrency",
+    "label": "concurrency usage",
+    "expect": [
+      ["work_concurrency_in_use", "integer"],
+      ["work_concurrency_limit", "integer"],
+      ["code", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Extract a page as Markdown (1 request if the page is extracted)",
+      "method": "POST",
+      "path": "/v1/extract",
+      "json": {"url": "https://fly.io/docs/", "formats": ["markdown"], "timeout": 90000},
+      "notes": ["`timeout` is in milliseconds and keeps the sync call under the gateway's 120-second response deadline; Geonode's own ceiling is 140 seconds. A timed-out extraction answers 504 and is not charged. For slow pages send `processing_mode: \"async\"` without `timeout` and poll the returned `job_id`."]
+    },
+    {
+      "title": "Poll an async extraction; replace JOB_ID (free)",
+      "path": "/v1/extract/JOB_ID"
+    },
+    {
+      "title": "Start a batch extraction (1 request per extracted URL)",
+      "method": "POST",
+      "path": "/v1/batch",
+      "json": {"urls": ["https://fly.io/docs/", "https://fly.io/blog/"], "formats": ["markdown"]},
+      "notes": ["Returns 202 with a `job_id`; poll `GET /v1/batch/JOB_ID`."]
+    },
+    {
+      "title": "Get a batch job and its results; replace JOB_ID (free)",
+      "path": "/v1/batch/JOB_ID"
+    },
+    {
+      "title": "Start a crawl (1 request per extracted page, up to limit)",
+      "method": "POST",
+      "path": "/v1/crawl",
+      "json": {"url": "https://fly.io/docs/", "depth": 2, "limit": 10, "formats": ["markdown"]},
+      "notes": ["Returns 202 with a `job_id`. Keep `limit` small: it defaults to 50 pages, and each plan caps pages per crawl (10 on the free plan). `DELETE /v1/crawl/JOB_ID` stops scheduling new pages."]
+    },
+    {
+      "title": "Get a crawl job and its pages; replace JOB_ID (free)",
+      "path": "/v1/crawl/JOB_ID?page=1&page_size=20"
+    },
+    {
+      "title": "Map the URLs of a site (no page extraction)",
+      "method": "POST",
+      "path": "/v1/map",
+      "json": {"url": "https://fly.io/docs/", "search": "sprites"},
+      "notes": ["`search` filters the discovered URLs by substring; it does not query a search engine."]
+    },
+    {
+      "title": "Search the web (uses your request balance; an empty result is free)",
+      "method": "POST",
+      "path": "/v1/search",
+      "json": {"query": "Fly.io Sprites", "locale": "en-US"}
+    },
+    {
+      "title": "Google Search Light (each returned page is billed as one search)",
+      "method": "POST",
+      "path": "/v1/google/search/light",
+      "json": {"query": "Fly.io Sprites", "locale": "en-US", "pages": 1}
+    },
+    {
+      "title": "List recent crawl jobs (free)",
+      "path": "/v1/crawl/jobs?page=1&page_size=10"
+    },
+    {
+      "title": "Read work-concurrency usage (free)",
+      "path": "/v1/usage/concurrency"
+    }
+  ],
+  "messages": {
+    "402": "Geonode refused the request for billing: no request balance, no active subscription, or the key's spend cap was reached (see details.reason)",
+    "403": "Geonode refused the request: the target is on its compliance blocklist, or billing does not allow this key (see code and details.reason)",
+    "408": "Geonode timed out discovering URLs or running the search; retry or narrow the request",
+    "422": "Geonode could not validate the request or extract the page; see code or detail",
+    "429": "Geonode rate or work-concurrency limit reached; slow down and retry",
+    "504": "Geonode's synchronous extraction ran out of time (not charged); use async mode for slow pages",
+    "provider_unreachable": "Could not reach Geonode; retry later"
+  },
+  "discovery": {
+    "categories": ["web-scraping", "search"],
+    "keywords": ["geonode", "scraper api", "web scraping", "extract", "markdown", "crawl", "site map", "batch", "web search", "google search", "serp"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Extract, crawl, map and search the web from a Sprite without putting your Geonode key on it.",
+    "setup": "Sign in at app.geonode.com, open the Scraper API dashboard, click Get Code and then Copy API Key. The free tier includes 1,500 requests a month and needs no card.",
+    "key_label": "Scraper API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key reads `GET /v1/usage/concurrency` and spends no requests. On request-based plans each successfully extracted page costs one request: one per `POST /v1/extract`, one per extracted URL in a batch and one per extracted page in a crawl. JavaScript rendering, geo-targeting and output formats cost nothing extra, and failed or rejected extractions are not charged. Web searches draw on the same balance, except a search that finds nothing; Google Search Light bills each returned page as one search. Map, job lookups and job lists extract nothing. Unlimited plans bill by concurrent threads instead of requests. Paid plans start at $3.90 for 10,000 requests a month."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /v1/extract`, `POST /v1/batch`, `POST /v1/crawl`, `POST /v1/map`, `POST /v1/search` and `POST /v1/google/search/light`; `GET` on each job and job list under `/v1/extract`, `/v1/batch`, `/v1/crawl`, `/v1/map` and `/v1/search`; `GET /v1/batch/:job_id/download`; `DELETE` (cancel) on batch and crawl jobs; and `GET /v1/usage/concurrency` are forwarded. Webhooks, statistics, Google Shopping, the Data API product endpoints and Geonode's proxy and account APIs are not."
+      }
+    ],
+    "usage_notes": [
+      "Sprites waits 120 seconds for response headers. Set `timeout` (milliseconds) below that on sync `POST /v1/extract`, or use `processing_mode: \"async\"`. Map, search and multi-page Google Search Light requests have no timeout parameter; keep them narrow.",
+      "Batch and crawl are asynchronous: they answer 202 with a `job_id`, which `GET /v1/batch/:job_id` and `GET /v1/crawl/:job_id` poll. Extracted content is kept for 24 hours after a job finishes; after that `data` is null.",
+      "`GET /v1/batch/:job_id/download` returns a temporary `download_url` for a zip of the results. That link needs no key and does not pass through the gateway; it answers 202 with `Retry-After` while the zip is being built.",
+      "Errors are `{\"code\", \"message\", \"correlation_id\", \"retryable\", \"details\"}`; request validation errors are `{\"detail\": [...]}` instead. Extraction failures carry an `error` object and `tokens_charged`. The `X-Correlation-Id` response header is forwarded for support requests."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
