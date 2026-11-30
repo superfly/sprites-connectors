@@ -46,8 +46,6 @@ Community submission (`owner: community`), not submitted by Together AI.
   | `POST /v1/completions` | https://docs.together.ai/reference/completions |
   | `POST /v1/responses` | https://docs.together.ai/docs/inference/responses-api |
   | `POST /v1/messages` | https://docs.together.ai/docs/inference/messages-api |
-  | `POST /v1/embeddings` | https://docs.together.ai/docs/inference/openai-compatibility (dedicated endpoints only) |
-  | `POST /v1/rerank` | https://docs.together.ai/reference/rerank (dedicated endpoints only) |
   | `POST /v1/images/generations` | https://docs.together.ai/reference/post-images-generations |
   | `POST /v1/audio/speech` | https://docs.together.ai/reference/audio-speech |
   | `POST /v1/audio/transcriptions` | https://docs.together.ai/reference/audio-transcriptions |
@@ -57,11 +55,7 @@ Community submission (`owner: community`), not submitted by Together AI.
   | `GET /v2/videos/:id` | https://docs.together.ai/reference/get-videos-id |
 
   Video job ids are UUIDs (https://docs.together.ai/docs/inference/videos/overview)
-  and fit the default `:param` rule. The serverless catalog
-  (https://docs.together.ai/docs/serverless/models) says there are no
-  serverless embedding or rerank models. Those two routes only work with a
-  dedicated endpoint, whose `model` is `PROJECT_SLUG/ENDPOINT_SLUG`. That
-  slug comes from `GET /v3/whoami`, which is one reason whoami is forwarded.
+  and fit the default `:param` rule.
 - Pricing: per token for chat, completions, Responses and Messages; per image
   or megapixel for images; per character for speech; per audio minute for
   transcription; per video for video. See
@@ -86,6 +80,13 @@ Community submission (`owner: community`), not submitted by Together AI.
   inference routes return (seen on 2026-11-30), is forwarded for support
   requests.
 - Left out on purpose:
+  - Embeddings and rerank (`POST /v1/embeddings`, `POST /v1/rerank`). The
+    serverless catalog (https://docs.together.ai/docs/serverless/models) has
+    no embedding or rerank models, so both need a dedicated endpoint, and
+    dedicated model inference is served from `https://api-inference.together.ai`
+    (https://docs.together.ai/docs/dedicated-endpoints/requests), not this
+    connector's base URL. That host would need its own connector. The rerank
+    guide's curl examples still use `api.together.ai`.
   - API key and project management (`/v1/projects`) and billing usage
     (`/v1/billing/usage`).
   - Files (upload and delete) and batches (`/v1/files*`, `/v1/batches*`).
@@ -111,8 +112,8 @@ On 2026-11-30:
   returned HTTP 401 and was classified `invalid_api_key`.
 - With the same made-up bearer key, curl to each allowed route returned 401:
   `GET /v3/whoami`, `GET /v1/models`, `POST` to `/v1/chat/completions`,
-  `/v1/completions`, `/v1/embeddings`, `/v1/rerank`,
-  `/v1/images/generations` and `/v1/audio/speech` (with an empty JSON body),
+  `/v1/completions`, `/v1/images/generations` and `/v1/audio/speech` (with
+  an empty JSON body),
   `/v1/responses` and `/v1/messages` (with a model set; without one they
   answer 400 before checking auth), `/v1/audio/transcriptions` and
   `/v1/audio/translations` (as multipart; JSON gets 415), `POST /v2/videos`

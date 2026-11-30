@@ -6,8 +6,8 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://api.together.ai",
-  "description": "OpenAI- and Anthropic-compatible inference on open-weight models: chat, images, audio, video and rerank",
-  "long_description": "Bring a Together AI project API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key calls GET /v3/whoami, which reads the key's id, organization and project and runs no inference. A Sprite can then list models, run chat completions, text completions, the Responses API and the Anthropic-style Messages API (including SSE streaming), generate images, speech and videos, transcribe and translate audio, list text-to-speech voices, and call embeddings and rerank on dedicated endpoints. Inference is charged to your Together AI credit balance. API key and project management, billing usage, files, batches, fine-tuning, dedicated endpoint and deployment management, GPU clusters, post-training and evaluations are not forwarded.",
+  "description": "OpenAI- and Anthropic-compatible inference on open-weight models: chat, images, audio and video",
+  "long_description": "Bring a Together AI project API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key calls GET /v3/whoami, which reads the key's id, organization and project and runs no inference. A Sprite can then list models, run chat completions, text completions, the Responses API and the Anthropic-style Messages API (including SSE streaming), generate images, speech and videos, transcribe and translate audio, and list text-to-speech voices. Inference is charged to your Together AI credit balance. Embeddings and rerank (dedicated endpoints only, served from another host), API key and project management, billing usage, files, batches, fine-tuning, dedicated endpoint and deployment management, GPU clusters, post-training and evaluations are not forwarded.",
   "website_url": "https://api.together.ai/settings/projects/~current/api-keys",
   "auth": "bearer",
   "allowed_paths": [
@@ -17,8 +17,6 @@
     {"methods": ["POST"], "pattern": "/v1/completions"},
     {"methods": ["POST"], "pattern": "/v1/responses"},
     {"methods": ["POST"], "pattern": "/v1/messages"},
-    {"methods": ["POST"], "pattern": "/v1/embeddings"},
-    {"methods": ["POST"], "pattern": "/v1/rerank"},
     {"methods": ["POST"], "pattern": "/v1/images/generations"},
     {"methods": ["POST"], "pattern": "/v1/audio/speech"},
     {"methods": ["POST"], "pattern": "/v1/audio/transcriptions"},
@@ -40,11 +38,7 @@
     ]
   },
   "examples": [
-    {
-      "title": "Show the key's organization and project",
-      "path": "/v3/whoami",
-      "notes": ["`project.slug` plus a dedicated endpoint's slug, as `PROJECT_SLUG/ENDPOINT_SLUG`, is the `model` value for dedicated endpoint inference."]
-    },
+    {"title": "Show the key's organization and project", "path": "/v3/whoami"},
     {"title": "List models", "path": "/v1/models"},
     {
       "title": "Chat completion (uses your Together AI credits)",
@@ -105,7 +99,7 @@
   },
   "discovery": {
     "categories": ["ai-inference"],
-    "keywords": ["together", "together ai", "llm", "open-weight models", "openai-compatible", "anthropic-compatible", "image generation", "text to speech", "speech to text", "video generation", "rerank"]
+    "keywords": ["together", "together ai", "llm", "open-weight models", "openai-compatible", "anthropic-compatible", "image generation", "text to speech", "speech to text", "video generation"]
   },
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-pink-500/20",
@@ -116,17 +110,16 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key calls `GET /v3/whoami` and runs no inference. Chat, completions, Responses, Messages, embeddings and rerank are billed per token; images per image or megapixel; speech per character; transcription and translation per audio minute; videos per video, all from your organization's Together AI credit balance, which auto-recharge may top up. `GET /v1/models` and `GET /v1/voices` cost nothing. A passing check does not prove the balance covers inference; Together answers 402 when it does not."
+        "body": "Saving or testing the key calls `GET /v3/whoami` and runs no inference. Chat, completions, Responses and Messages are billed per token; images per image or megapixel; speech per character; transcription and translation per audio minute; videos per video, all from your organization's Together AI credit balance, which auto-recharge may top up. `GET /v1/models` and `GET /v1/voices` cost nothing. A passing check does not prove the balance covers inference; Together answers 402 when it does not."
       },
       {
         "title": "Scope",
-        "body": "Only `GET /v3/whoami`, `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/messages`, `POST /v1/embeddings`, `POST /v1/rerank`, `POST /v1/images/generations`, `POST /v1/audio/speech`, `POST /v1/audio/transcriptions`, `POST /v1/audio/translations`, `GET /v1/voices`, `POST /v2/videos` and `GET /v2/videos/:id` are forwarded. API keys, projects, billing usage, files, batches, fine-tuning, dedicated endpoint management, deployments, GPU clusters, post-training and evaluations are not."
+        "body": "Only `GET /v3/whoami`, `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/messages`, `POST /v1/images/generations`, `POST /v1/audio/speech`, `POST /v1/audio/transcriptions`, `POST /v1/audio/translations`, `GET /v1/voices`, `POST /v2/videos` and `GET /v2/videos/:id` are forwarded. Embeddings, rerank, API keys, projects, billing usage, files, batches, fine-tuning, dedicated endpoint management, deployments, GPU clusters, post-training and evaluations are not."
       }
     ],
     "usage_notes": [
       "Requests go to `api.together.ai`, not the US-only `us-api.together.ai` endpoint (which charges 1.25× and serves fewer models) or the legacy `api.together.xyz`.",
       "Sprites waits 120 seconds for response headers and Together's inference routes have no timeout parameter. For long generations set `stream` to true, which sends headers at once, or keep `max_tokens` modest. Video generation is asynchronous, so poll instead of waiting.",
-      "Embeddings and rerank have no serverless models; they only work with a dedicated endpoint's model, written `PROJECT_SLUG/ENDPOINT_SLUG`.",
       "Transcriptions and translations take `multipart/form-data` with a `file` field (direct uploads up to 80 MB) or an audio URL. Realtime WebSocket audio is not forwarded.",
       "Error bodies are `{\"error\": {\"message\", \"type\", \"code\"}}`; `/v1/messages` uses Anthropic's `{\"type\": \"error\", \"error\": {...}}`. Match on HTTP status: 400, 401, 402, 403, 404, 413, 429, 500, 503 and 504."
     ],
