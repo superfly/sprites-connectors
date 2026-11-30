@@ -8,7 +8,8 @@ Community submission (`owner: community`), not submitted by Together AI.
   `Authorization: Bearer <key>` on every request. Keys are created per
   project at https://api.together.ai/settings/projects/~current/api-keys,
   shown once, and reach only that project's resources. Legacy
-  organization-wide keys still work but Together marks them deprecated.
+  keys, scoped to the organization's default project, still work but
+  Together marks them deprecated.
   The Messages API also accepts `x-api-key`, but documents that
   `Authorization` takes precedence, so bearer works for every route.
 - Base URL: `https://api.together.ai`, the `servers` entry in Together's
