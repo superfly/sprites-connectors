@@ -49,13 +49,15 @@ not the consumer Speechify reader app at speechify.com.
   - `POST /v1/audio/speech`: https://docs.speechify.ai/build/api-reference/v1/audio/speech
     (JSON with Base64 `audio_data`, up to 2,000 spoken characters)
   - `POST /v1/audio/stream`: https://docs.speechify.ai/build/api-reference/v1/audio/stream
-    (raw chunked audio, up to 20,000 spoken characters)
+    (raw audio, up to 20,000 spoken characters). Speechify sends chunked audio.
+    The gateway buffers up to 64 MiB and delivers the audio when synthesis
+    completes.
   - `POST /v1/audio/stream/with-timestamps`: https://docs.speechify.ai/build/api-reference/v1/audio/stream/with-timestamps
     (Server-Sent Events with Base64 audio and word speech marks)
-- Timeouts: none of these routes takes a timeout parameter. `speech` caps at
-  2,000 characters, so it should answer well within Sprites' 120-second wait
-  for response headers. The two streaming routes send headers as soon as
-  audio starts, so long inputs do not hit that limit.
+- Timeouts: none of these routes takes a timeout parameter. The gateway waits
+  up to 120 seconds for upstream response headers. Both stream routes send
+  upstream headers as audio starts. Use `/v1/audio/stream/with-timestamps` to
+  receive audio incrementally through the gateway.
 - Headers: `Retry-After`, `Speechify-Request-Id`,
   `Speechify-Audio-Content-Type` (the audio format on the timestamps
   stream) and `RateLimit-Limit`/`-Remaining`/`-Reset` are forwarded. The

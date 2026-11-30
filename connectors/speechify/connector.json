@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://api.speechify.ai",
   "description": "Text-to-speech with lifelike voices in 48 languages, as files or streams",
-  "long_description": "Bring a SpeechifyAI API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key lists the models the workspace can use (GET /v1/audio/models), which is free. A Sprite can then list voices and models, read one voice, and synthesize speech as a single JSON response with Base64 audio, as a raw audio stream, or as a stream of audio with word timestamps. Synthesis is billed per spoken character against your Speechify balance. Voice cloning and deletion, consent challenges, projects and their members, webhooks, workspace entitlements and the WebSocket text-input stream are not forwarded.",
+  "long_description": "Bring a SpeechifyAI API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key lists the models the workspace can use (GET /v1/audio/models), which is free. A Sprite can then list voices and models, read one voice, and synthesize speech as Base64 audio in JSON, as a buffered audio file, or as a stream of audio and word timestamps using Server-Sent Events. Synthesis is billed per spoken character against your Speechify balance. Voice cloning and deletion, consent challenges, projects and their members, webhooks, workspace entitlements and the WebSocket text-input stream are not forwarded.",
   "website_url": "https://platform.speechify.ai/api-keys",
   "auth": "bearer",
   "allowed_paths": [
@@ -59,11 +59,11 @@
       "notes": ["The audio is Base64 in `audio_data`; `billable_characters_count` says what was billed. Up to 2,000 spoken characters per request."]
     },
     {
-      "title": "Stream long-form speech as raw MP3 (billed per spoken character against your balance)",
+      "title": "Download long-form speech as MP3 (billed per spoken character against your balance)",
       "method": "POST",
       "path": "/v1/audio/stream",
       "json": {"input": "A longer passage to read aloud.", "voice_id": "geffen_32", "model": "simba-3.5", "output_format": "mp3_24000_128"},
-      "notes": ["Up to 20,000 spoken characters. Write the body to a file, for example with curl's `-o speech.mp3`."]
+      "notes": ["Up to 20,000 spoken characters. The gateway buffers up to 64 MiB and sends the audio after synthesis completes. Save it with curl's `-o speech.mp3`. Use `/v1/audio/stream/with-timestamps` for incremental playback."]
     },
     {
       "title": "Stream speech with word timestamps (billed per spoken character against your balance)",

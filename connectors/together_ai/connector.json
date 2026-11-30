@@ -120,7 +120,7 @@
     "usage_notes": [
       "Requests go to `api.together.ai`, not the US-only `us-api.together.ai` endpoint (which charges 1.25× and serves fewer models) or the legacy `api.together.xyz`.",
       "Sprites waits 120 seconds for response headers and Together's inference routes have no timeout parameter. For long generations set `stream` to true, which sends headers at once, or keep `max_tokens` modest. Video generation is asynchronous, so poll instead of waiting.",
-      "Transcriptions and translations take `multipart/form-data` with a `file` field (direct uploads up to 80 MB) or an audio URL. Realtime WebSocket audio is not forwarded.",
+      "For transcriptions and translations, the gateway accepts up to 8,000,000 bytes for the entire multipart request, including form fields and boundaries. Put a public HTTP or HTTPS audio URL in the `file` field for larger recordings. Realtime WebSocket audio is not forwarded.",
       "Error bodies are `{\"error\": {\"message\", \"type\", \"code\"}}`; `/v1/messages` uses Anthropic's `{\"type\": \"error\", \"error\": {...}}`. Match on HTTP status: 400, 401, 402, 403, 404, 413, 429, 500, 503, 504, 524 and 529."
     ],
     "mark_svg": {"file": "mark.svg"}
