@@ -41,7 +41,11 @@ Community submission (`owner: community`), not submitted by Liquid AI.
     question type (choice, score, noul, text, number, date, spans, box,
     boxes) at https://docs.liquid.ai/lfm/models/d1. This is TypeSafe's
     System One API, so TypeSafe SDKs work with the base URL
-    `https://api.liquid.ai/decisions` routed through the gateway.
+    `https://api.liquid.ai/decisions` routed through the gateway. Two limits
+    from the guide: the TypeScript SDK needs `compression: false`, because
+    the API refuses zstd-compressed bodies, and the SDKs read only Noul,
+    Choice and Score answers, so typed questions, images and audio go over
+    plain HTTP.
   Both paths appear in Liquid's published OpenAPI document
   (https://docs.liquid.ai/api/openapi.json).
 - Pricing: https://docs.liquid.ai/lfm/models/d1#pricing and
