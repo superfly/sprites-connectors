@@ -1,0 +1,115 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "parallel",
+  "display_name": "Parallel",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.parallel.ai",
+  "description": "Web search, page extraction, grounded decisions and deep research tasks for agents",
+  "long_description": "Bring a Parallel API key; the gateway keeps it off your Sprite and sends it in the `x-api-key` header. Saving, replacing or testing the key lists at most one of your monitors (GET /v1/monitors?limit=1), which costs nothing. A Sprite can then search the web, extract page content, ask grounded Decisions questions, create Task runs and poll their status and results, and read your monitors and their events. Search, Extract, Decisions and Task runs are billed to your Parallel account. Creating, updating, triggering or cancelling monitors, Task Groups, FindAll, Memory, the Responses API, the specialised search verticals and the account API (keys, apps, balance, usage) are not forwarded.",
+  "website_url": "https://platform.parallel.ai",
+  "auth": {"header": "x-api-key"},
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/v1/search"},
+    {"methods": ["POST"], "pattern": "/v1/extract"},
+    {"methods": ["POST"], "pattern": "/v1/decisions"},
+    {"methods": ["POST"], "pattern": "/v1/tasks/runs"},
+    {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id"},
+    {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id/result"},
+    {"methods": ["GET"], "pattern": "/v1/monitors"},
+    {"methods": ["GET"], "pattern": "/v1/monitors/:monitor_id"},
+    {"methods": ["GET"], "pattern": "/v1/monitors/:monitor_id/events"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/monitors?limit=1",
+    "label": "monitor list",
+    "expect": [
+      ["monitors", "list"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Search the web ($0.001 per request in fast mode)",
+      "method": "POST",
+      "path": "/v1/search",
+      "json": {"objective": "Find out what Fly.io Sprites are and how agents use them", "search_queries": ["Fly.io Sprites", "Sprites persistent sandbox"], "mode": "fast"},
+      "notes": ["`search_queries` is required. `basic` and `advanced` (the default) modes cost $0.005 per request; results beyond the first 10 cost $0.001 each."]
+    },
+    {
+      "title": "Extract page content as Markdown ($0.001 per URL)",
+      "method": "POST",
+      "path": "/v1/extract",
+      "json": {"urls": ["https://fly.io/docs/sprites/"], "objective": "How Sprites persist state between runs"},
+      "notes": ["Up to 20 URLs per request."]
+    },
+    {
+      "title": "Ask a grounded yes/no question ($0.001 per request, up to 100 questions)",
+      "method": "POST",
+      "path": "/v1/decisions",
+      "json": {"state": {"company": "Fly.io", "website": "https://fly.io"}, "questions": {"has_cli": {"type": "noul", "instructions": "Does Fly.io offer an official command-line interface?"}}},
+      "notes": ["`noul` answers carry the estimated probability that the statement is true; `choice` and `score` questions are also supported."]
+    },
+    {
+      "title": "Start a Task run ($0.005 per successful run with lite; up to $2.40 with ultra8x)",
+      "method": "POST",
+      "path": "/v1/tasks/runs",
+      "json": {"input": "Parallel Web Systems (parallel.ai)", "task_spec": {"output_schema": "The founding date of the company in the format MM-YYYY"}, "processor": "lite"},
+      "notes": ["Returns 202 with a `run_id` (`trun_...`). Processors are `lite`, `base`, `core`, `core2x`, `pro`, `ultra`, `ultra2x`, `ultra4x` and `ultra8x`; failed runs are not billed."]
+    },
+    {
+      "title": "Check a Task run's status; replace RUN_ID",
+      "path": "/v1/tasks/runs/RUN_ID"
+    },
+    {
+      "title": "Wait up to 90 seconds for a Task run's result; replace RUN_ID",
+      "path": "/v1/tasks/runs/RUN_ID/result?timeout=90",
+      "notes": ["Parallel waits 600 seconds by default; keep `timeout` below the gateway's 120-second response deadline. A 408 means the run is still active, so call again."]
+    },
+    {
+      "title": "List your monitors",
+      "path": "/v1/monitors?limit=20"
+    },
+    {
+      "title": "List a monitor's events; replace MONITOR_ID",
+      "path": "/v1/monitors/MONITOR_ID/events?limit=20"
+    }
+  ],
+  "messages": {
+    "402": "Parallel credit balance is too low; add credit at platform.parallel.ai",
+    "403": "Parallel refused the request (%{status}); check the processor name",
+    "408": "The Parallel Task run is still active; poll the result again",
+    "422": "Parallel could not validate the request; see error.detail for the field",
+    "429": "Parallel rate limit reached; try again later",
+    "provider_unreachable": "Could not reach Parallel; retry later"
+  },
+  "discovery": {
+    "categories": ["search", "web-scraping"],
+    "keywords": ["parallel", "parallel web systems", "web search", "search", "extract", "page contents", "deep research", "task", "decisions", "monitor", "retrieval"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Search, extract and research the web with Parallel from a Sprite without putting your key on it.",
+    "setup": "Sign in at platform.parallel.ai. A default API key is created when you sign up; create and manage more under Settings.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key lists one monitor with `GET /v1/monitors?limit=1` and costs nothing. Search costs $0.001 per request in `turbo` or `fast` mode and $0.005 in `basic` or `advanced` (the default), plus $0.001 per result beyond 10. Extract costs $0.001 per URL. Decisions cost $0.001 per request. Task runs cost $0.005 (`lite`) to $2.40 (`ultra8x`) per successful run. Reading Task runs and monitors costs nothing."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /v1/search`, `POST /v1/extract`, `POST /v1/decisions`, `POST /v1/tasks/runs`, `GET /v1/tasks/runs/:run_id`, `GET /v1/tasks/runs/:run_id/result`, `GET /v1/monitors`, `GET /v1/monitors/:monitor_id` and `GET /v1/monitors/:monitor_id/events` are forwarded. Monitors are read-only here: creating, updating, triggering and cancelling them is not forwarded, nor are Task Groups, FindAll, Memory, the Responses API, the images, places, shopping, hotels and flights searches, or the account API. Parallel allows 600 search, extract and decisions requests and 2,000 Task runs a minute by default."
+      }
+    ],
+    "usage_notes": [
+      "Task runs are asynchronous: `POST /v1/tasks/runs` returns 202 with a `run_id`; poll `GET /v1/tasks/runs/:run_id` until `status` is `completed` or `failed`, or call `GET /v1/tasks/runs/:run_id/result?timeout=90`, which answers 408 if the run is still active.",
+      "Use `/v1/search` and `/v1/extract`, not the legacy `/v1beta` routes, which are not forwarded. On `/v1/search`, `max_results`, `source_policy` and `fetch_policy` go inside `advanced_settings`.",
+      "Error bodies are `{\"type\": \"error\", \"error\": {\"ref_id\", \"message\", \"detail\"}}`; a 422 explains the invalid fields."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
