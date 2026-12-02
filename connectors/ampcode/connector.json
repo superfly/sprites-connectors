@@ -17,6 +17,7 @@
     {"methods": ["GET"], "pattern": "/api/v2/threads/:thread_id/metadata"},
     {"methods": ["GET", "POST"], "pattern": "/api/v2/threads/:thread_id/messages"}
   ],
+  "forward_response_headers": ["retry-after"],
   "probe": {
     "method": "GET",
     "path": "/api/v2/actor",

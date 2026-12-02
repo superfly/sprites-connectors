@@ -66,8 +66,9 @@ products. Users see the display name "Amp".
   found or not reachable by the token), 409 (archived thread, on Post
   Thread Message), 429, 500.
 - Rate limits: the docs give 429 after 100 created threads or 100 posted
-  messages per token owner per minute. No rate-limit or `Retry-After`
-  response headers are documented, so none are forwarded.
+  messages per token owner per minute. Both 429s carry `Retry-After`
+  (seconds until the one-minute window resets), which is forwarded. No
+  other rate-limit or request-id response headers are documented.
 - Left out on purpose:
   - Operations that do not accept a personal access token (M2M or
     Sign in with Amp only): `GET /api/v2/workspace/threads` and its
