@@ -142,7 +142,7 @@
       "Sprites waits 120 seconds for response headers. Use `stream: true` for chat, Responses and Messages calls that may reason or write at length, and poll music tasks with `POST /v1/audio/music/query` (StepFun suggests every 5 seconds) instead of waiting on one request.",
       "Errors are `{\"error\": {\"message\": \"...\", \"type\": \"...\"}}`; branch on `error.type`. The `x-should-retry` response header says whether retrying can help.",
       "Speech recognition takes Base64 audio in JSON and answers with Server-Sent Events; send `Accept: text/event-stream`, which StepFun requires and the gateway forwards.",
-      "The gateway caps the whole request body at 8,000,000 bytes. Speech recognition, music cover and vocal-to-music send audio as Base64 in JSON, which adds about a third, so keep the source audio under about 5.9 MB.",
+      "The gateway caps the complete request body at 32,000,000 bytes. Speech recognition, music cover and vocal-to-music send audio as Base64, which adds about a third. Leave room for the other JSON fields and follow any limits for the StepFun endpoint and model you call.",
       "Pay-as-you-go rate limits rise with cumulative top-up: tier V0 (under $15) allows 5 concurrent requests and 100 requests per minute. Step Plan usage is limited by its monthly Credits instead."
     ],
     "mark_svg": {"file": "mark.svg"}
