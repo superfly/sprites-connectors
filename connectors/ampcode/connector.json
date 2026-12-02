@@ -1,0 +1,103 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "ampcode",
+  "display_name": "Amp",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://ampcode.com",
+  "description": "Start Amp agent threads, follow their progress and send follow-up messages",
+  "long_description": "Bring an Amp personal access token or a workspace service account token; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the token reads GET /api/v2/actor, which returns the token's user ID and scopes and costs nothing. A Sprite can then start orb threads in your projects, list your threads, poll a thread's state, read its messages and post follow-up messages. Each thread runs as the token's owner with their access, credentials and Amp credits. Workspace administration, model provider keys, groups, entitlements, members, analytics, thread deletion and inference are not forwarded. Only workspaces on ampcode.com are supported, not workspaces with a required custom domain.",
+  "website_url": "https://ampcode.com/settings/access-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v2/actor"},
+    {"methods": ["POST"], "pattern": "/api/v2/threads"},
+    {"methods": ["GET"], "pattern": "/api/v2/user/threads"},
+    {"methods": ["GET"], "pattern": "/api/v2/threads/:thread_id/metadata"},
+    {"methods": ["GET", "POST"], "pattern": "/api/v2/threads/:thread_id/messages"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v2/actor",
+    "label": "token identity",
+    "expect": [
+      ["actor", "map"],
+      ["actor.type", "eq", "user"],
+      ["actor.id", "text"],
+      ["actor.scopes", "list"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Start an orb thread (spends your Amp credits); replace NAMESPACE/PROJECT",
+      "method": "POST",
+      "path": "/api/v2/threads",
+      "json": {"project": "NAMESPACE/PROJECT", "title": "Fix CI on main", "labels": ["sprite"], "message": "Find out why CI fails on main and open a fix PR."},
+      "notes": ["Returns 201 with `thread.id` and `thread.url` once the thread is accepted; the agent keeps working afterwards. Needs the `amp.api:threads:write` scope."]
+    },
+    {
+      "title": "Poll a thread's agent state; replace THREAD_ID",
+      "path": "/api/v2/threads/THREAD_ID/metadata",
+      "notes": ["Poll until `agentState.state` is `idle`, then read the messages."]
+    },
+    {
+      "title": "Read a thread's messages; replace THREAD_ID",
+      "path": "/api/v2/threads/THREAD_ID/messages?limit=100"
+    },
+    {
+      "title": "Send a follow-up message (spends your Amp credits); replace THREAD_ID",
+      "method": "POST",
+      "path": "/api/v2/threads/THREAD_ID/messages",
+      "json": {"message": "Add a regression test for this failure."},
+      "notes": ["Returns 202 with `messageID`; the agent's reply follows that message. Only your own orb threads accept follow-ups."]
+    },
+    {
+      "title": "List the threads you created",
+      "path": "/api/v2/user/threads?limit=20"
+    },
+    {
+      "title": "Check the token's identity and scopes",
+      "path": "/api/v2/actor"
+    }
+  ],
+  "messages": {
+    "402": "The Amp token's owner is out of credits; add credits at ampcode.com",
+    "403": "Amp refused the request: the token lacks the scope this route needs, or a workspace policy blocks it",
+    "404": "Amp could not find that project or thread, or this token cannot reach it",
+    "409": "That Amp thread is archived",
+    "429": "Amp rate limit reached (100 new threads or 100 messages a minute); try again shortly",
+    "provider_unreachable": "Could not reach Amp; retry later"
+  },
+  "discovery": {
+    "categories": ["developer-tools", "ai-inference"],
+    "keywords": ["amp", "ampcode", "coding agent", "agent", "threads", "orb", "delegate", "automation"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-emerald-900/20",
+  "presentation": {
+    "tagline": "Hand work to Amp agents from a Sprite without putting your Amp token on it.",
+    "setup": "Create a personal access token at ampcode.com/settings/access-tokens, or a service account token in Workspace Settings → Service Accounts. Select `amp.api:threads.meta:read` and `amp.api:threads.contents:read` to read threads, and `amp.api:threads:write` only if the Sprite should start threads and send messages.",
+    "key_label": "Access token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the token reads `GET /api/v2/actor` and costs nothing. Reading threads and messages is free. `POST /api/v2/threads` and `POST /api/v2/threads/:thread_id/messages` start agent work that runs as the token's owner and spends their Amp credits, with no per-request cap from the gateway."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /api/v2/actor`, `POST /api/v2/threads`, `GET /api/v2/user/threads`, `GET /api/v2/threads/:thread_id/metadata` and `GET` and `POST /api/v2/threads/:thread_id/messages` are forwarded. Thread deletion and updates, workspace members, groups, entitlements, model provider keys, analytics, projects and inference are not. An agent started this way uses the owner's access and credentials and is not limited to the token's scopes."
+      },
+      {
+        "title": "ampcode.com only",
+        "body": "Requests go to `https://ampcode.com`. Workspaces with a required custom domain must use that domain, which this connector cannot reach."
+      }
+    ],
+    "usage_notes": [
+      "Thread creation and follow-ups return as soon as Amp accepts them, well within the gateway's 120-second deadline; poll `GET /api/v2/threads/:thread_id/metadata` for `agentState.state` instead of waiting on one request.",
+      "Errors are documented as `{\"error\": \"...\"}`; a missing or wrong token answers 401 `{\"status\": 401, \"message\": \"Unauthorized\"}`."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
