@@ -51,6 +51,11 @@ Systems.
     https://docs.parallel.ai/api-reference/monitor/retrieve-monitor and
     https://docs.parallel.ai/api-reference/monitor/list-monitor-events.
     Read-only; monitor ids are `monitor_<hex>`.
+  - `GET /v1/monitors/stats`,
+    https://docs.parallel.ai/api-reference/monitor/monitor-stats (aggregate
+    monitor counts, not billed). `:monitor_id` would match
+    `stats` anyway, so it is listed explicitly rather than reached by
+    accident.
 - Costs, from https://docs.parallel.ai/getting-started/pricing: Search $1 per
   1,000 requests in `turbo`/`fast`, $5 in `basic`/`advanced` (the default),
   plus $1 per 1,000 results beyond 10; Extract $1 per 1,000 URLs; Decisions $1

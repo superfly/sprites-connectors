@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://api.parallel.ai",
   "description": "Web search, page extraction, grounded decisions and deep research tasks for agents",
-  "long_description": "Bring a Parallel API key; the gateway keeps it off your Sprite and sends it in the `x-api-key` header. Saving, replacing or testing the key lists at most one of your monitors (GET /v1/monitors?limit=1), which costs nothing. A Sprite can then search the web, extract page content, ask grounded Decisions questions, create Task runs and poll their status and results, and read your monitors and their events. Search, Extract, Decisions and Task runs are billed to your Parallel account. Creating, updating, triggering or cancelling monitors, Task Groups, FindAll, Memory, the Responses API, the specialised search verticals and the account API (keys, apps, balance, usage) are not forwarded.",
+  "long_description": "Bring a Parallel API key; the gateway keeps it off your Sprite and sends it in the `x-api-key` header. Saving, replacing or testing the key lists at most one of your monitors (GET /v1/monitors?limit=1), which costs nothing. A Sprite can then search the web, extract page content, ask grounded Decisions questions, create Task runs and poll their status and results, and read your monitors, their counts and their events. Search, Extract, Decisions and Task runs are billed to your Parallel account. Creating, updating, triggering or cancelling monitors, Task Groups, FindAll, Memory, the Responses API, the specialised search verticals and the account API (keys, apps, balance, usage) are not forwarded.",
   "website_url": "https://platform.parallel.ai",
   "auth": {"header": "x-api-key"},
   "allowed_paths": [
@@ -18,6 +18,7 @@
     {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id"},
     {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id/result"},
     {"methods": ["GET"], "pattern": "/v1/monitors"},
+    {"methods": ["GET"], "pattern": "/v1/monitors/stats"},
     {"methods": ["GET"], "pattern": "/v1/monitors/:monitor_id"},
     {"methods": ["GET"], "pattern": "/v1/monitors/:monitor_id/events"}
   ],
@@ -102,7 +103,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only `POST /v1/search`, `POST /v1/extract`, `POST /v1/decisions`, `POST /v1/tasks/runs`, `GET /v1/tasks/runs/:run_id`, `GET /v1/tasks/runs/:run_id/result`, `GET /v1/monitors`, `GET /v1/monitors/:monitor_id` and `GET /v1/monitors/:monitor_id/events` are forwarded. Monitors are read-only here: creating, updating, triggering and cancelling them is not forwarded, nor are Task Groups, FindAll, Memory, the Responses API, the images, places, shopping, hotels and flights searches, or the account API. Parallel allows 600 search, extract and decisions requests and 2,000 Task runs a minute by default."
+        "body": "Only `POST /v1/search`, `POST /v1/extract`, `POST /v1/decisions`, `POST /v1/tasks/runs`, `GET /v1/tasks/runs/:run_id`, `GET /v1/tasks/runs/:run_id/result`, `GET /v1/monitors`, `GET /v1/monitors/stats`, `GET /v1/monitors/:monitor_id` and `GET /v1/monitors/:monitor_id/events` are forwarded. Monitors are read-only here: creating, updating, triggering and cancelling them is not forwarded, nor are Task Groups, FindAll, Memory, the Responses API, the images, places, shopping, hotels and flights searches, or the account API. Parallel allows 600 search, extract and decisions requests and 2,000 Task runs a minute by default."
       }
     ],
     "usage_notes": [
