@@ -73,8 +73,12 @@ Systems.
   with `{"code": 16, "message": "Invalid API key (C.1)"}` and a missing one
   with `"No API key provided (C.0)"`, still 401.
 - Request headers: the optional `parallel-beta` header is documented on
-  `POST /v1/tasks/runs` and the result route but is not needed for these v1
-  routes (its remaining values are deprecated), so it is not forwarded.
+  `POST /v1/tasks/runs` and the result route but no current guide requires
+  it for these v1 routes, so it is not forwarded. The docs say
+  `findall-2025-09-15` and `field-basis-2025-11-25` no longer change
+  behaviour; they say nothing either way about the other values in the
+  OpenAPI enum (`mcp-server-2025-07-17`, `events-sse-2025-07-24`,
+  `webhook-2025-08-12`, `search-extract-2025-10-10`).
 - Left out on purpose: monitor create, update, trigger and cancel (they
   create billed, recurring executions or change them); Task Groups and the run
   events and input routes; FindAll (`/v1beta/findall/...`, which includes a
