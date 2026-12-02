@@ -72,7 +72,8 @@ Community submission (`owner: community`), not submitted by Meshy.
 - Errors: https://docs.meshy.ai/en/api/errors. Bodies are
   `{"message": "..."}` with 400, 401, 402 (not enough credits; also most
   creates on the Free plan), 403 (IP allowlist, plan, moderation, inactive
-  team member), 404, 409 (deleting an in-progress task), 422 and 429.
+  team member), 404, 409 (only from `DELETE` on an in-progress task, which
+  is not forwarded, so the manifest has no 409 message), 422 and 429.
 - Left out on purpose:
   - `DELETE` on every task family: destructive (it removes the task and its
     files) and not needed to generate models; Meshy also warns it is not a

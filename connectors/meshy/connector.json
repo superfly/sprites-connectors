@@ -111,7 +111,6 @@
     "402": "Not enough Meshy API credits; buy credits at meshy.ai/settings/subscription",
     "403": "Meshy refused the request (%{status}): the key's IP allowlist, your plan or content moderation; see the body's message",
     "404": "Meshy task not found; tasks are deleted 3 days after they finish on non-Enterprise plans",
-    "409": "The Meshy task is in a state that does not allow this request",
     "422": "Meshy could not process the input; see the body's message",
     "429": "Meshy rate or concurrent-task limit reached; wait for Retry-After, or for a running task to finish",
     "provider_unreachable": "Could not reach Meshy; retry later"
