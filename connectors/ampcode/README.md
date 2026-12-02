@@ -76,10 +76,11 @@ products. Users see the display name "Amp".
     `GET /api/v2/threads/{threadID}/usage`, workspace projects and
     repository content and search, and inference
     (`/api/v2/inference/*`).
-  - Destructive or account-changing operations, even where a token could
-    reach them: `DELETE /api/v2/threads/{threadID}`, the experimental thread
-    update and read/unread routes, and workspace members, groups,
-    entitlements, model provider (BYOK) keys and analytics.
+  - Destructive or administrative operations, which also do not accept a
+    personal access token: `DELETE /api/v2/threads/{threadID}` (M2M only),
+    the experimental thread update and read/unread routes (Sign in with Amp
+    only), and workspace members, groups, entitlements, model provider
+    (BYOK) keys and analytics (M2M, and Sign in with Amp for members).
   - Git over HTTPS with the same token (Basic auth, a different scheme) and
     the official MCP server.
 
