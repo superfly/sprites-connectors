@@ -1,0 +1,135 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "meshy",
+  "display_name": "Meshy",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.meshy.ai",
+  "description": "AI 3D model generation: text and image to 3D, texturing, remeshing, rigging, animation and 3D printing prep",
+  "long_description": "Bring a Meshy API key to create 3D, image and 3D printing tasks through Meshy's v2 API. The gateway stores the key and uses it to read the account's credit balance for free when you save or test the connection. Meshy runs tasks in the background and provides shared routes to list tasks and poll for results. Creating a task can spend Meshy credits. Finished files are available from signed download URLs on assets.meshy.ai.",
+  "website_url": "https://www.meshy.ai/developers/keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/openapi/v2/text-to-3d"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/image-to-3d"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/multi-image-to-3d"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/retexture"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/remesh"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/convert"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/resize"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/uv-unwrap"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/rigging"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/rigging/check"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/animations"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/text-to-image"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/image-to-image"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/multi-color"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/split"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/relief"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/repair"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/analyze"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/tasks"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/tasks/:id"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/animations/library"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/balance"}
+  ],
+  "forward_response_headers": ["retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/openapi/v2/balance",
+    "label": "credit balance",
+    "expect": [
+      ["balance", "integer"],
+      ["monthly_credits", "integer"],
+      ["permanent_credits", "integer"],
+      ["message", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Read the credit balance (free)",
+      "path": "/openapi/v2/balance"
+    },
+    {
+      "title": "Create an untextured model from text (uses credits)",
+      "method": "POST",
+      "path": "/openapi/v2/text-to-3d",
+      "json": {"prompt": "a low-poly treasure chest", "ai_model": "meshy-6-lite", "should_texture": false},
+      "notes": ["Returns 202 with the new task ID in `id`. To generate a textured model in one request, set `should_texture: true` and specify a `texture_model`."]
+    },
+    {
+      "title": "Poll a Text to 3D task; replace TASK_ID",
+      "path": "/openapi/v2/tasks/TASK_ID",
+      "notes": ["Wait the `Retry-After` seconds between polls (5 if absent). When `status` is `SUCCEEDED`, download `output.model_urls.glb` directly from assets.meshy.ai. The signed URL needs no API key."]
+    },
+    {
+      "title": "Create a textured model from one image (30 credits with meshy-7.1)",
+      "method": "POST",
+      "path": "/openapi/v2/image-to-3d",
+      "json": {"image_url": "https://docs.meshy.ai/images/api/quick-start/source-photo.webp", "ai_model": "meshy-7.1", "should_texture": true, "texture_model": "meshy-7", "enable_pbr": true}
+    },
+    {
+      "title": "List your newest Image to 3D tasks",
+      "path": "/openapi/v2/tasks?type=image-to-3d&page_size=10&sort_by=-created_at",
+      "notes": ["Read tasks from `data`. If `has_more` is true, request the next `page_num`."]
+    },
+    {
+      "title": "Generate an image from text (3 credits with nano-banana)",
+      "method": "POST",
+      "path": "/openapi/v2/text-to-image",
+      "json": {"ai_model": "nano-banana", "prompt": "concept art of a brass steampunk owl"}
+    },
+    {
+      "title": "Rig a textured model (5 credits); replace INPUT_TASK_ID",
+      "method": "POST",
+      "path": "/openapi/v2/rigging",
+      "json": {"input_task_id": "INPUT_TASK_ID"}
+    },
+    {
+      "title": "Search the animation library (free)",
+      "path": "/openapi/v2/animations/library?search=walk"
+    }
+  ],
+  "messages": {
+    "400": "Meshy rejected the request (%{status}); check the response code and message",
+    "402": "Meshy rejected the request because of credits, a credit limit or a plan restriction; check the response message",
+    "403": "Meshy refused the request (%{status}): the key's IP allowlist, your plan or content moderation; see the body's message",
+    "404": "Meshy could not find the task or route; check the response code and message",
+    "422": "Meshy could not process the input; see the body's message",
+    "429": "Meshy rate or concurrent-task limit reached; wait for Retry-After, or for a running task to finish",
+    "provider_unreachable": "Could not reach Meshy; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference", "media"],
+    "keywords": ["meshy", "3d", "3d model", "text to 3d", "image to 3d", "texture", "remesh", "rigging", "animation", "glb", "fbx", "3d printing"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Generate, texture, rig and animate 3D models with Meshy from a Sprite without putting your API key on it.",
+    "setup": "Sign in at meshy.ai, open the Developer Platform's API Keys page (meshy.ai/developers/keys) and create a key (it starts with `msy_`). API tasks need prepaid API credits. Do not give the key an IP allowlist: requests reach Meshy from the Sprites gateway, not your Sprite.",
+    "key_label": "API key",
+    "key_placeholder": "msy_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key reads `GET /openapi/v2/balance` for free. Meshy charges credits when a billable task is created and refunds them if the task fails. Generation costs depend on the model, geometry and texture settings. Printability Analysis, task lists, polling and the animation library are free. Your API key's credit limit still applies. See docs.meshy.ai/en/api/pricing for per-task costs."
+      },
+      {
+        "title": "Scope",
+        "body": "Create tasks with `POST` under `/openapi/v2/` on `text-to-3d`, `image-to-3d`, `multi-image-to-3d`, `retexture`, `remesh`, `convert`, `resize`, `uv-unwrap`, `rigging`, `rigging/check`, `animations`, `text-to-image`, `image-to-image`, `print/multi-color`, `print/split`, `relief`, `print/repair` and `print/analyze`. Read with `GET` on `tasks`, `tasks/:id`, `animations/library` and `balance` under the same prefix."
+      },
+      {
+        "title": "Downloads and retention",
+        "body": "Download signed URLs from the task's `output` directly from `assets.meshy.ai`. The URLs need no API key. Meshy retains generated files for up to 3 days on non-Enterprise plans, including Text to 3D tasks whose `expires_at` is null."
+      }
+    ],
+    "usage_notes": [
+      "Create requests return 202 with the task object. Read `id` and poll `GET /openapi/v2/tasks/:id`, waiting the `Retry-After` seconds when provided. Read the results from `output` after the task succeeds.",
+      "After a create times out or returns 5xx, check `GET /openapi/v2/tasks?sort_by=-created_at` before retrying. Meshy may have already created and charged for the task.",
+      "Use the response `code` for API errors and read `message` for details. A failed task returns HTTP 200 with `status: FAILED` and a `task_error` object."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
