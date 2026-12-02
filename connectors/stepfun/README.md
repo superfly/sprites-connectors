@@ -90,7 +90,10 @@ Community submission (`owner: community`), not submitted by StepFun.
   documents an `x-should-retry` response header (`false` for 400/401/404,
   `true` for 429/500/503), which is forwarded. No request-id or rate-limit
   response headers are documented, and none appeared on the 401 responses.
-  No request headers are forwarded.
+  The `Accept` request header is forwarded, because the speech recognition
+  page (https://platform.stepfun.ai/docs/en/api-reference/audio/asr-sse)
+  lists `Accept: text/event-stream` as required. No other request headers
+  are forwarded.
 - Left out on purpose:
   - `GET /v1/accounts` (https://platform.stepfun.ai/docs/en/api-reference/accounts/get):
     account type and balance.
@@ -131,9 +134,9 @@ Still open, each needing a real key:
   completed identity verification (the pricing page says individual
   accounts must verify before tiers apply). What `GET /v1/models` returns
   then is not documented.
-- Send `POST /v1/audio/asr/sse` through the gateway. StepFun's page lists
-  `Accept: text/event-stream` as a required request header; whether the
-  gateway passes `Accept` through has not been tried.
+- Send `POST /v1/audio/asr/sse` through the gateway with
+  `Accept: text/event-stream` and confirm the transcript streams back.
+  `accept` is in `forward_request_headers`, but that has not been tried.
 - Send `POST /v1/messages` with no `anthropic-version` header. The Messages
   page does not list it, but that has not been tried.
 
