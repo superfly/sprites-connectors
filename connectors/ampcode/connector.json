@@ -41,7 +41,7 @@
     {
       "title": "Poll a thread's agent state; replace THREAD_ID",
       "path": "/api/v2/threads/THREAD_ID/metadata",
-      "notes": ["Poll until `agentState.state` is `idle`, then read the messages."]
+      "notes": ["Poll until `agentState.state` is `idle`, then read the messages. Also stop on `awaiting_approval` (a person must approve a tool call in Amp) and `error`."]
     },
     {
       "title": "Read a thread's messages; replace THREAD_ID",
