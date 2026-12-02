@@ -130,7 +130,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /openapi/v1/balance`, which Meshy documents as free. Every `POST` that creates a task spends credits when the task is created, refunded only if it ends `FAILED`: Text to 3D preview 5 to 25 and refine 10 to 15, Image to 3D 5 to 40, Multi-Image to 3D 5 to 40, Retexture 10 to 15, Remesh and UV Unwrap 5, Convert and Resize 1, Rigging 5, Rigging Check 1, Animation 3 per action, Text to Image and Image to Image 3 to 12, Multi-Color Print, Print Repair and Auto Split 10, Relief 20. Printability Analysis is free. Listing and polling tasks and reading the animation library cost nothing. A key's own monthly credit limit, if set, still applies."
+        "body": "Saving or testing the key reads `GET /openapi/v1/balance`, which Meshy documents as free. Every `POST` that creates a task spends credits when the task is created, refunded only if it ends `FAILED`: Text to 3D preview 5 to 25 and refine 10 to 15, Image to 3D 5 to 40, Multi-Image to 3D 5 to 40, Retexture 10 to 15, Remesh and UV Unwrap 5, Convert and Resize 1, Rigging 5, Rigging Check 1, Animation 3 per action, Text to Image 3 to 9, Image to Image 3 to 12, Multi-Color Print, Print Repair and Auto Split 10, Relief 20. Printability Analysis is free. Listing and polling tasks and reading the animation library cost nothing. A key's own monthly credit limit, if set, still applies."
       },
       {
         "title": "Scope",
