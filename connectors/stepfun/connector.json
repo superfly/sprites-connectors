@@ -1,0 +1,148 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "stepfun",
+  "display_name": "StepFun",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.stepfun.ai",
+  "description": "Step models through StepFun's OpenAI- and Anthropic-compatible API, plus text-to-speech, speech recognition and audio and music generation",
+  "long_description": "Bring an API key from the international StepFun Open Platform (platform.stepfun.ai); the gateway keeps it off your Sprite and sends it as a bearer token to api.stepfun.ai. Saving, replacing or testing the key lists models (GET /v1/models), which runs no inference and costs nothing. A Sprite can then call Step models through Chat Completions, Responses or the Anthropic-compatible Messages endpoint, count tokens, synthesise speech, list system and cloned voices, transcribe audio, generate sound and submit and poll music generation tasks, on pay-as-you-go balance or, through the /step_plan routes, on a Step Plan subscription. Account balance, voice cloning and preview, file upload and the WebSocket realtime endpoints are not forwarded. Keys from the China platform (platform.stepfun.com, API host api.stepfun.com) do not work here.",
+  "website_url": "https://platform.stepfun.ai/interface-key",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["GET"], "pattern": "/v1/models/:model"},
+    {"methods": ["POST"], "pattern": "/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/v1/messages"},
+    {"methods": ["POST"], "pattern": "/v1/responses"},
+    {"methods": ["POST"], "pattern": "/v1/token/count"},
+    {"methods": ["POST"], "pattern": "/v1/audio/speech"},
+    {"methods": ["GET"], "pattern": "/v1/audio/system_voices"},
+    {"methods": ["GET"], "pattern": "/v1/audio/voices"},
+    {"methods": ["POST"], "pattern": "/v1/audio/generate"},
+    {"methods": ["POST"], "pattern": "/v1/audio/asr/sse"},
+    {"methods": ["POST"], "pattern": "/v1/audio/music/submit"},
+    {"methods": ["POST"], "pattern": "/v1/audio/music/query"},
+    {"methods": ["POST"], "pattern": "/step_plan/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/step_plan/v1/messages"},
+    {"methods": ["POST"], "pattern": "/step_plan/v1/audio/speech"},
+    {"methods": ["POST"], "pattern": "/step_plan/v1/audio/asr/sse"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_response_headers": ["x-should-retry"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/models",
+    "label": "models",
+    "expect": [
+      ["object", "text"],
+      ["data", "list"],
+      ["data[].id", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "List available models", "path": "/v1/models"},
+    {"title": "Read one model; replace MODEL_ID (for example step-3.5-flash)", "path": "/v1/models/MODEL_ID"},
+    {
+      "title": "Chat completion, streamed (uses your StepFun balance)",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "json": {
+        "model": "step-5",
+        "messages": [{"role": "user", "content": "Explain what a Fly.io Sprite is in two sentences."}],
+        "reasoning_effort": "low",
+        "max_tokens": 2048,
+        "stream": true
+      },
+      "notes": ["Sprites waits 120 seconds for response headers, and Step models reason before answering, so stream long requests: `stream: true` sends headers at once. Check `GET /v1/models` for current model ids."]
+    },
+    {
+      "title": "Responses API, streamed (uses your StepFun balance)",
+      "method": "POST",
+      "path": "/v1/responses",
+      "json": {"model": "step-5", "input": "Summarise the trade-offs of persistent sandboxes for coding agents.", "reasoning": {"effort": "low"}, "max_output_tokens": 2048, "stream": true}
+    },
+    {
+      "title": "Anthropic-compatible Messages, streamed (uses your StepFun balance)",
+      "method": "POST",
+      "path": "/v1/messages",
+      "json": {"model": "step-5", "max_tokens": 1024, "output_config": {"effort": "low"}, "messages": [{"role": "user", "content": "Hello"}], "stream": true},
+      "notes": ["Point Anthropic SDKs at the gateway URL; they append `/v1/messages`. The key is sent as a bearer token, as StepFun documents; `x-api-key` and `anthropic-*` request headers are not forwarded."]
+    },
+    {
+      "title": "Chat completion on a Step Plan subscription (uses your Step Plan Credits)",
+      "method": "POST",
+      "path": "/step_plan/v1/chat/completions",
+      "json": {"model": "step-3.5-flash", "messages": [{"role": "user", "content": "Hello"}], "max_tokens": 1024, "stream": true}
+    },
+    {
+      "title": "Count the tokens in a request",
+      "method": "POST",
+      "path": "/v1/token/count",
+      "json": {"model": "step-5", "messages": [{"role": "user", "content": "Hello, what is 1+1?"}]}
+    },
+    {"title": "List system voices for StepAudio 2.5 TTS", "path": "/v1/audio/system_voices?model=stepaudio-2.5-tts"},
+    {
+      "title": "Text to speech, returns audio (bills per input character)",
+      "method": "POST",
+      "path": "/v1/audio/speech",
+      "json": {"model": "stepaudio-2.5-tts", "input": "Hello from a Sprite.", "voice": "VOICE_ID", "response_format": "mp3"},
+      "notes": ["Replace VOICE_ID with an id from `GET /v1/audio/system_voices?model=stepaudio-2.5-tts`. The response body is audio, so write it to a file with `-o speech.mp3`."]
+    },
+    {
+      "title": "Submit a music generation task (bills per second of generated audio)",
+      "method": "POST",
+      "path": "/v1/audio/music/submit",
+      "json": {"task": "text_to_music", "model_id": "stepaudio-3-music-preview", "instrumental": true, "caption": "Calm lo-fi piano with soft rain", "response_format": "mp3"}
+    },
+    {
+      "title": "Poll a music task; replace TASK_ID",
+      "method": "POST",
+      "path": "/v1/audio/music/query",
+      "json": {"task_id": "TASK_ID"}
+    }
+  ],
+  "messages": {
+    "400": "StepFun rejected the request (%{status}): check the parameters, the model id and whether this account may use that model",
+    "402": "StepFun balance insufficient; top up at platform.stepfun.ai",
+    "404": "StepFun path, model or task not found, or this account cannot use the model",
+    "429": "StepFun rate limit, concurrency limit or Credit limit reached; check error.type and retry later",
+    "451": "StepFun content review blocked the request or response",
+    "503": "StepFun is overloaded; retry shortly",
+    "provider_unreachable": "Could not reach StepFun; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference", "audio"],
+    "keywords": ["stepfun", "step", "step 5", "step-3.5-flash", "llm", "chat completions", "openai-compatible", "anthropic-compatible", "text to speech", "speech recognition", "music generation"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Call Step models and StepAudio from a Sprite without putting your StepFun key on it.",
+    "setup": "Sign in at platform.stepfun.ai and create a key on the Interface Keys page (platform.stepfun.ai/interface-key). Pay-as-you-go calls need balance on the account; Step Plan subscribers use the `/step_plan` routes with the same key. Keys from the China platform (platform.stepfun.com, API host api.stepfun.com) are separate and will not work.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key calls `GET /v1/models`, which runs no inference and costs nothing. Chat Completions, Responses and Messages bill input and output tokens (reasoning included) from your StepFun balance; the `/step_plan` routes deduct Credits from your Step Plan allowance instead. Text to speech and audio generation bill per input character, speech recognition per hour of input audio, and music generation per second of generated audio. Listing models and voices, counting tokens and polling music tasks run no inference. A passing key check does not prove the account has balance or a Step Plan; StepFun answers 402 when the balance runs out."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/models`, `GET /v1/models/:model`, `POST /v1/chat/completions`, `POST /v1/messages`, `POST /v1/responses`, `POST /v1/token/count`, `POST /v1/audio/speech`, `GET /v1/audio/system_voices`, `GET /v1/audio/voices`, `POST /v1/audio/generate`, `POST /v1/audio/asr/sse`, `POST /v1/audio/music/submit`, `POST /v1/audio/music/query`, and the Step Plan routes `POST /step_plan/v1/chat/completions`, `POST /step_plan/v1/messages`, `POST /step_plan/v1/audio/speech` and `POST /step_plan/v1/audio/asr/sse` are forwarded. Account balance, voice cloning and preview, file upload and the WebSocket realtime endpoints are not."
+      },
+      {
+        "title": "International platform only",
+        "body": "This connector calls api.stepfun.ai with keys from platform.stepfun.ai. Keys from the China platform (platform.stepfun.com, API host api.stepfun.com) are rejected here."
+      }
+    ],
+    "usage_notes": [
+      "Sprites waits 120 seconds for response headers. Use `stream: true` for chat, Responses and Messages calls that may reason or write at length, and poll music tasks with `POST /v1/audio/music/query` (StepFun suggests every 5 seconds) instead of waiting on one request.",
+      "Errors are `{\"error\": {\"message\": \"...\", \"type\": \"...\"}}`; branch on `error.type`. The `x-should-retry` response header says whether retrying can help.",
+      "Speech recognition takes Base64 audio in JSON and answers with Server-Sent Events; StepFun's docs ask for an `Accept: text/event-stream` request header.",
+      "Pay-as-you-go rate limits rise with cumulative top-up: tier V0 (under $15) allows 5 concurrent requests and 100 requests per minute. Step Plan usage is limited by its monthly Credits instead."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
