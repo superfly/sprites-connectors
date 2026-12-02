@@ -44,11 +44,12 @@ Community submission (`owner: community`), not submitted by Liquid AI.
     guide at https://docs.liquid.ai/api/guides/text-generation. It follows
     OpenAI's chat completions API (streaming, tools, `response_format`,
     images, audio input and spoken replies on the audio models), so OpenAI
-    SDKs work with the base URL `https://api.liquid.ai/openai/v1` routed
-    through the gateway. Liquid documents no timeout parameter, so the
-    example caps `max_tokens` and its notes say to stream long generations
-    (especially from the reasoning model `lfm2.5-24b-a2b`) to get headers back
-    within the gateway's 120 seconds.
+    SDKs can use the connection's gateway base URL with `/openai/v1`
+    appended and a placeholder API key such as `sprites`. The gateway
+    supplies the saved Liquid key. Liquid documents no timeout parameter,
+    so the example caps `max_tokens` and its notes say to stream long
+    generations (especially from the reasoning model `lfm2.5-24b-a2b`) to
+    get headers back within the gateway's 120 seconds.
   - `GET /decisions/v1/models`:
     https://docs.liquid.ai/api/reference/decision-models/list-decision-models
   - `POST /decisions/v1/systemone`:
@@ -56,8 +57,8 @@ Community submission (`owner: community`), not submitted by Liquid AI.
     the guide at https://docs.liquid.ai/api/guides/decisions and every
     question type (choice, score, noul, text, number, date, spans, box,
     boxes) at https://docs.liquid.ai/lfm/models/d1. This is TypeSafe's
-    System One API, so TypeSafe SDKs work with the base URL
-    `https://api.liquid.ai/decisions` routed through the gateway. Two limits
+    System One API, so TypeSafe SDKs can use the connection's gateway base
+    URL with `/decisions` appended and a placeholder API key. Two limits
     from the guide: the TypeScript SDK needs `compression: false`, because
     the API refuses zstd-compressed bodies, and the SDKs read only Noul,
     Choice and Score answers, so typed questions, images and audio go over

@@ -59,7 +59,7 @@
         "temperature": 0.1,
         "stream": false
       },
-      "notes": ["Set `stream: true` for Server-Sent Events. The gateway waits 120 seconds for response headers and Liquid has no timeout parameter, so stream long generations (especially from the reasoning model `lfm2.5-24b-a2b`) and cap `max_tokens`.", "OpenAI SDKs work with the base URL `https://api.liquid.ai/openai/v1`; `top_k` and `repetition_penalty` are Liquid extensions."]
+      "notes": ["Set `stream: true` for Server-Sent Events. The gateway waits 120 seconds for response headers and Liquid has no timeout parameter, so stream long generations (especially from the reasoning model `lfm2.5-24b-a2b`) and cap `max_tokens`.", "For OpenAI SDKs, append `/openai/v1` to this connection's gateway base URL and use a placeholder API key such as `sprites`. `top_k` and `repetition_penalty` are Liquid extensions."]
     },
     {
       "title": "List the decision models your organization can call (no charge)",
@@ -155,7 +155,7 @@
       }
     ],
     "usage_notes": [
-      "Chat follows OpenAI's chat completions API: point an OpenAI client at `https://api.liquid.ai/openai/v1` through the gateway. Stream long generations; the gateway waits 120 seconds for response headers and Liquid has no timeout parameter.",
+      "For OpenAI clients, append `/openai/v1` to this connection's gateway base URL and use a placeholder API key such as `sprites`. The gateway supplies the saved Liquid key. Stream long generations; the gateway waits 120 seconds for response headers and Liquid has no timeout parameter.",
       "Chat request bodies may be up to 4 MB (16 MB for audio models); send images as URLs. Decision requests may be up to 4.5 MB and 128 questions, with images and audio inline as base64 `data:` URLs. Decision validation errors return 422.",
       "Errors use OpenAI's shape: `{\"error\": {\"message\", \"type\", \"param\", \"code\"}}`."
     ],
