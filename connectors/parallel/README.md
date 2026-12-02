@@ -68,7 +68,9 @@ Systems.
 - Errors: https://docs.parallel.ai/resources/warnings-and-errors. The OpenAPI
   document shows `{"type": "error", "error": {"ref_id", "message", "detail"}}`
   with 401, 402 (insufficient credit), 403 (invalid processor), 404, 408,
-  422 and 429. A wrong key is 401, so no `errors` rule is needed; the 403 is
+  422 and 429 (`detail` is optional; the 422 on `GET /v1/monitors` and
+  `GET /v1/monitors/{monitor_id}` is FastAPI's `{"detail": [...]}`
+  instead). A wrong key is 401, so no `errors` rule is needed; the 403 is
   about the processor, not the key. In practice the edge answers a wrong key
   with `{"code": 16, "message": "Invalid API key (C.1)"}` and a missing one
   with `"No API key provided (C.0)"`, still 401.

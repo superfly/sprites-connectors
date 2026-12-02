@@ -82,7 +82,7 @@
     "402": "Parallel credit balance is too low; add credit at platform.parallel.ai",
     "403": "Parallel refused the request (%{status}); check the processor name",
     "408": "The Parallel Task run is still active; poll the result again",
-    "422": "Parallel could not validate the request; see error.detail for the field",
+    "422": "Parallel could not validate the request; check the fields against the API reference",
     "429": "Parallel rate limit reached; try again later",
     "provider_unreachable": "Could not reach Parallel; retry later"
   },
@@ -109,7 +109,7 @@
     "usage_notes": [
       "Task runs are asynchronous: `POST /v1/tasks/runs` returns 202 with a `run_id`; poll `GET /v1/tasks/runs/:run_id` until `status` is `completed` or `failed`, or call `GET /v1/tasks/runs/:run_id/result?timeout=90`, which answers 408 if the run is still active.",
       "Use `/v1/search` and `/v1/extract`, not the legacy `/v1beta` routes, which are not forwarded. On `/v1/search`, `max_results`, `source_policy` and `fetch_policy` go inside `advanced_settings`.",
-      "Error bodies are `{\"type\": \"error\", \"error\": {\"ref_id\", \"message\", \"detail\"}}`; a 422 explains the invalid fields."
+      "Error bodies are `{\"type\": \"error\", \"error\": {\"ref_id\", \"message\", \"detail\"}}`, where `detail` is optional; a 422 from `GET /v1/monitors` or `GET /v1/monitors/:monitor_id` is `{\"detail\": [{\"loc\", \"msg\", \"type\"}]}` instead."
     ],
     "mark_svg": {"file": "mark.svg"}
   }
