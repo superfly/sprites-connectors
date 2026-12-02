@@ -77,6 +77,12 @@ Community submission (`owner: community`), not submitted by StepFun.
   asynchronous: submit returns a `task_id` and the docs recommend polling
   `query` every 5 seconds, which the examples follow. Speech recognition
   streams its results as SSE.
+- Audio uploads: speech recognition (`audio.data`), music cover
+  (`song_audio`) and vocal-to-music (`vocal_audio`) take Base64 audio in
+  the JSON body, and StepFun documents no audio URL alternative. The
+  gateway caps the entire request body at 8,000,000 bytes, so the source
+  audio must stay under about 5.9 MB once Base64's third is added. A usage
+  note says so.
 - Rate limits: the pricing page above, "Tiered Rate Limits". Pay-as-you-go
   limits rise with cumulative top-up, from V0 (under $15: 5 concurrent, 100
   RPM, 2M TPM) to V4; Step Plan usage is limited by its Credits. 429 covers
