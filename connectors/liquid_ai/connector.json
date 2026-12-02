@@ -1,0 +1,166 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "liquid_ai",
+  "display_name": "Liquid AI",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.liquid.ai",
+  "description": "Chat with LFM models and classify, route, score and extract with Liquid AI decision models",
+  "long_description": "Bring a Liquid API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key lists the decision models your organization can call (GET /decisions/v1/models), which runs no model. A Sprite can then list and read models, generate text with LFM models through the OpenAI-compatible chat completions endpoint (with streaming, tools, structured output, images and audio), and ask decision models such as d1.2 and d1.2-ultra typed questions (choice, score, yes/no, values, spans and boxes) about text, images and audio through TypeSafe's System One API. Chat completions and decisions are billed per token to your Liquid organization. Files, batches and presigned batch uploads are not forwarded.",
+  "website_url": "https://console.liquid.ai/dashboard/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/openai/v1/models"},
+    {"methods": ["GET"], "pattern": "/openai/v1/models/:model"},
+    {"methods": ["POST"], "pattern": "/openai/v1/chat/completions"},
+    {"methods": ["GET"], "pattern": "/decisions/v1/models"},
+    {"methods": ["POST"], "pattern": "/decisions/v1/systemone"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_response_headers": ["retry-after", "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests", "x-ratelimit-reset-requests", "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"],
+  "probe": {
+    "method": "GET",
+    "path": "/decisions/v1/models",
+    "label": "decision models",
+    "expect": [
+      ["models", "list"],
+      ["models[].name", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "List the models your organization can call (no charge)",
+      "path": "/openai/v1/models",
+      "notes": ["Returns generation and decision model ids under `data[].id`."]
+    },
+    {
+      "title": "Read one model; replace MODEL_ID (no charge)",
+      "path": "/openai/v1/models/MODEL_ID"
+    },
+    {
+      "title": "Chat with LFM3-1.7B (billed per input and output token)",
+      "method": "POST",
+      "path": "/openai/v1/chat/completions",
+      "json": {
+        "model": "lfm3-1.7b",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a concise assistant."
+          },
+          {
+            "role": "user",
+            "content": "Explain what a liquid neural network is in two sentences."
+          }
+        ],
+        "max_tokens": 512,
+        "temperature": 0.1,
+        "stream": false
+      },
+      "notes": ["Set `stream: true` for Server-Sent Events. The gateway waits 120 seconds for response headers and Liquid has no timeout parameter, so stream long generations (especially from the reasoning model `lfm2.5-24b-a2b`) and cap `max_tokens`.", "For OpenAI SDKs, append `/openai/v1` to this connection's gateway base URL and use a placeholder API key such as `sprites`. `top_k` and `repetition_penalty` are Liquid extensions."]
+    },
+    {
+      "title": "List the decision models your organization can call (no charge)",
+      "path": "/decisions/v1/models",
+      "notes": ["Each entry has `name`, `description`, `release_date` and `input_modalities`; use a `name` as `model` below."]
+    },
+    {
+      "title": "Route a support message with choice, yes/no and score questions (billed on input tokens)",
+      "method": "POST",
+      "path": "/decisions/v1/systemone",
+      "json": {
+        "model": "d1.2",
+        "state": "Help! My payouts have been failing for 3 days.",
+        "questions": {
+          "department": {
+            "type": "choice",
+            "instructions": "Which team should handle this?",
+            "criteria": {
+              "billing": "Payments, invoicing, refunds",
+              "technical": "Bugs, outages, integrations",
+              "sales": "Pricing, upgrades, new accounts"
+            }
+          },
+          "is_urgent": {
+            "type": "noul",
+            "instructions": "Does this convey urgency?"
+          },
+          "frustration": {
+            "type": "score",
+            "instructions": "How frustrated is the customer?",
+            "criteria": ["Calm", "Frustrated", "Very angry"]
+          }
+        }
+      },
+      "notes": ["A request is billed its state once plus each question's own tokens, so ask several questions in one request. `usage.input_tokens` (and `usage.cost` for priced models) shows what it cost.", "Use `d1.2-ultra` for harder decisions at about twice the price."]
+    },
+    {
+      "title": "Read values from a document (billed on input tokens)",
+      "method": "POST",
+      "path": "/decisions/v1/systemone",
+      "json": {
+        "model": "d1.2",
+        "state": "ACME SA\nInvoice 2026-117\nTotal due: 1 234,50 EUR\nPay before 03/04/2026 (day/month/year)",
+        "questions": {
+          "payee": {
+            "type": "text",
+            "instructions": "Who issued the invoice?"
+          },
+          "total": {
+            "type": "number",
+            "instructions": "How much is due?"
+          },
+          "due": {
+            "type": "date",
+            "instructions": "By when must it be paid?"
+          }
+        }
+      }
+    }
+  ],
+  "messages": {
+    "400": "Liquid rejected the request (%{status}); see error.param and error.message",
+    "402": "Liquid organization has no credit left or a payment failed; settle it on the Billing page of Liquid Console",
+    "403": "This Liquid organization cannot use that feature",
+    "404": "Liquid model not found, or your organization cannot call it; list models with GET /openai/v1/models",
+    "413": "Liquid request body too large: 4.5 MB for decisions, 4 MB for chat (16 MB for audio models)",
+    "422": "Liquid could not validate the decision request; see error.param and error.message",
+    "429": "Liquid rate limit reached for this model; wait for the Retry-After header and retry",
+    "503": "Liquid model is at capacity; wait for the Retry-After header and retry",
+    "504": "Liquid model backend timed out; retry, or stream long chat generations",
+    "provider_unreachable": "Could not reach Liquid AI; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["liquid ai", "liquid", "lfm", "lfm3", "chat completions", "openai compatible", "decision models", "d1", "classification", "routing", "scoring", "extraction", "calibrated probabilities", "typesafe", "system one"]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Chat with LFM models and run Liquid AI decision models from a Sprite without putting your Liquid key on it.",
+    "setup": "Sign in to Liquid Console and create a key on the API keys page (console.liquid.ai/dashboard/api-keys). It is shown once. New organizations start with $2 of free credit.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key lists decision models with `GET /decisions/v1/models`, which runs no model and is not billed; listing and reading models is free. Chat completions are billed per input and output token, for example $0.08 in and $0.20 out per million tokens on `lfm3-1.7b` and $0.05 in and $0.70 out on `lfm2.5-24b-a2b`; audio input and output on `lfm3-audio-2b` and `lfm3-omni-2b` cost $2 and $10 per million tokens. Decisions are billed on input tokens only: $0.02 per million on `d1.2` and $0.042 on `d1.2-ultra`, with images at 1.5 tokens per 32×32-pixel patch and audio at 10 tokens per second. Responses report `usage`, with `cost` in USD for priced models. See liquid.ai/pricing and the Models page of Liquid Console."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /openai/v1/models`, `GET /openai/v1/models/:model`, `POST /openai/v1/chat/completions`, `GET /decisions/v1/models` and `POST /decisions/v1/systemone` are forwarded. OpenAI-compatible files and batches under `/openai/v1` and presigned batch uploads under `/v1/files` are not. Rate limits apply per organization and model, and `Retry-After` and the `x-ratelimit-*` headers are passed back."
+      }
+    ],
+    "usage_notes": [
+      "For OpenAI clients, append `/openai/v1` to this connection's gateway base URL and use a placeholder API key such as `sprites`. The gateway supplies the saved Liquid key. Stream long generations; the gateway waits 120 seconds for response headers and Liquid has no timeout parameter.",
+      "Chat request bodies may be up to 4 MB (16 MB for audio models); send images as URLs. Decision requests may be up to 4.5 MB and 128 questions, with images and audio inline as base64 `data:` URLs. Decision validation errors return 422.",
+      "Errors use OpenAI's shape: `{\"error\": {\"message\", \"type\", \"param\", \"code\"}}`."
+    ],
+    "mark_svg": {
+      "file": "mark.svg"
+    }
+  }
+}
