@@ -7,53 +7,37 @@
   "owner": "community",
   "base_url": "https://api.meshy.ai",
   "description": "AI 3D model generation: text and image to 3D, texturing, remeshing, rigging, animation and 3D printing prep",
-  "long_description": "Bring a Meshy API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key reads the account's credit balance (GET /openapi/v1/balance), which Meshy documents as free. A Sprite can then create, list and poll Meshy's asynchronous tasks: Text to 3D, Image to 3D, Multi-Image to 3D, Retexture, Remesh, Convert, Resize, UV Unwrap, Rigging and Rigging Check, Animation, Text to Image, Image to Image, and the 3D printing tasks (Multi-Color Print, Auto Split, Relief, Print Repair, Printability Analysis), plus read the animation library. Creating a task spends your Meshy credits; finished models are signed download URLs on assets.meshy.ai that need no key. Task deletion, SSE streaming, usage records, Creative Lab, Text to Motion, webhooks and API key management are not forwarded.",
+  "long_description": "Bring a Meshy API key to create 3D, image and 3D printing tasks through Meshy's v2 API. The gateway stores the key and uses it to read the account's credit balance for free when you save or test the connection. Meshy runs tasks in the background and provides shared routes to list tasks and poll for results. Creating a task can spend Meshy credits. Finished files are available from signed download URLs on assets.meshy.ai.",
   "website_url": "https://www.meshy.ai/developers/keys",
   "auth": "bearer",
   "allowed_paths": [
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v2/text-to-3d"},
-    {"methods": ["GET"], "pattern": "/openapi/v2/text-to-3d/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/image-to-3d"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/image-to-3d/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/multi-image-to-3d"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/multi-image-to-3d/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/retexture"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/retexture/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/remesh"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/remesh/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/convert"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/convert/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/resize"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/resize/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/uv-unwrap"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/uv-unwrap/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/rigging"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/rigging/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/rigging/check"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/rigging/check/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/animations"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/animations/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/text-to-image"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/text-to-image/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/image-to-image"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/image-to-image/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/print/multi-color"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/print/multi-color/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/print/split"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/print/split/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/relief"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/relief/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/print/repair"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/print/repair/:id"},
-    {"methods": ["GET", "POST"], "pattern": "/openapi/v1/print/analyze"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/print/analyze/:id"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/animations/library"},
-    {"methods": ["GET"], "pattern": "/openapi/v1/balance"}
+    {"methods": ["POST"], "pattern": "/openapi/v2/text-to-3d"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/image-to-3d"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/multi-image-to-3d"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/retexture"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/remesh"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/convert"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/resize"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/uv-unwrap"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/rigging"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/rigging/check"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/animations"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/text-to-image"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/image-to-image"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/multi-color"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/split"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/relief"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/repair"},
+    {"methods": ["POST"], "pattern": "/openapi/v2/print/analyze"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/tasks"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/tasks/:id"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/animations/library"},
+    {"methods": ["GET"], "pattern": "/openapi/v2/balance"}
   ],
   "forward_response_headers": ["retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
   "probe": {
     "method": "GET",
-    "path": "/openapi/v1/balance",
+    "path": "/openapi/v2/balance",
     "label": "credit balance",
     "expect": [
       ["balance", "integer"],
@@ -65,52 +49,53 @@
   "examples": [
     {
       "title": "Read the credit balance (free)",
-      "path": "/openapi/v1/balance"
+      "path": "/openapi/v2/balance"
     },
     {
-      "title": "Create a cheap untextured Text to 3D preview (5 credits with meshy-6-lite)",
+      "title": "Create an untextured model from text (uses credits)",
       "method": "POST",
       "path": "/openapi/v2/text-to-3d",
-      "json": {"mode": "preview", "prompt": "a low-poly treasure chest", "ai_model": "meshy-6-lite"},
-      "notes": ["Returns 202 with the new task id in `result`. `meshy-7.1` (the default, `latest`) costs 20 credits. Texture it with `mode: \"refine\"` and `preview_task_id` (10 credits at 2K or 4K)."]
+      "json": {"prompt": "a low-poly treasure chest", "ai_model": "meshy-6-lite", "should_texture": false},
+      "notes": ["Returns 202 with the new task ID in `id`. To generate a textured model in one request, set `should_texture: true` and specify a `texture_model`."]
     },
     {
       "title": "Poll a Text to 3D task; replace TASK_ID",
-      "path": "/openapi/v2/text-to-3d/TASK_ID",
-      "notes": ["Wait the `Retry-After` seconds between polls (5 if absent). When `status` is `SUCCEEDED`, download `model_urls.glb` directly from assets.meshy.ai; it needs no key and is deleted after 3 days on non-Enterprise plans."]
+      "path": "/openapi/v2/tasks/TASK_ID",
+      "notes": ["Wait the `Retry-After` seconds between polls (5 if absent). When `status` is `SUCCEEDED`, download `output.model_urls.glb` directly from assets.meshy.ai. The signed URL needs no API key."]
     },
     {
       "title": "Create a textured model from one image (30 credits with meshy-7.1)",
       "method": "POST",
-      "path": "/openapi/v1/image-to-3d",
-      "json": {"image_url": "https://example.com/photo.jpg", "should_texture": true, "enable_pbr": true}
+      "path": "/openapi/v2/image-to-3d",
+      "json": {"image_url": "https://docs.meshy.ai/images/api/quick-start/source-photo.webp", "ai_model": "meshy-7.1", "should_texture": true, "texture_model": "meshy-7", "enable_pbr": true}
     },
     {
       "title": "List your newest Image to 3D tasks",
-      "path": "/openapi/v1/image-to-3d?page_size=10&sort_by=-created_at"
+      "path": "/openapi/v2/tasks?type=image-to-3d&page_size=10&sort_by=-created_at",
+      "notes": ["Read tasks from `data`. If `has_more` is true, request the next `page_num`."]
     },
     {
       "title": "Generate an image from text (3 credits with nano-banana)",
       "method": "POST",
-      "path": "/openapi/v1/text-to-image",
+      "path": "/openapi/v2/text-to-image",
       "json": {"ai_model": "nano-banana", "prompt": "concept art of a brass steampunk owl"}
     },
     {
       "title": "Rig a textured model (5 credits); replace INPUT_TASK_ID",
       "method": "POST",
-      "path": "/openapi/v1/rigging",
+      "path": "/openapi/v2/rigging",
       "json": {"input_task_id": "INPUT_TASK_ID"}
     },
     {
       "title": "Search the animation library (free)",
-      "path": "/openapi/v1/animations/library?search=walk"
+      "path": "/openapi/v2/animations/library?search=walk"
     }
   ],
   "messages": {
-    "400": "Meshy rejected the request (%{status}); check the body's message",
-    "402": "Not enough Meshy API credits; buy credits at meshy.ai/settings/subscription",
+    "400": "Meshy rejected the request (%{status}); check the response code and message",
+    "402": "Meshy rejected the request because of credits, a credit limit or a plan restriction; check the response message",
     "403": "Meshy refused the request (%{status}): the key's IP allowlist, your plan or content moderation; see the body's message",
-    "404": "Meshy task not found; tasks are deleted 3 days after they finish on non-Enterprise plans",
+    "404": "Meshy could not find the task or route; check the response code and message",
     "422": "Meshy could not process the input; see the body's message",
     "429": "Meshy rate or concurrent-task limit reached; wait for Retry-After, or for a running task to finish",
     "provider_unreachable": "Could not reach Meshy; retry later"
@@ -129,21 +114,21 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /openapi/v1/balance`, which Meshy documents as free. Every `POST` that creates a task spends credits when the task is created, refunded only if it ends `FAILED`: Text to 3D preview 5 to 25 and refine 10 to 15, Image to 3D 5 to 40, Multi-Image to 3D 5 to 40, Retexture 10 to 15, Remesh and UV Unwrap 5, Convert and Resize 1, Rigging 5, Rigging Check 1, Animation 3 per action, Text to Image 3 to 9, Image to Image 3 to 12, Multi-Color Print, Print Repair and Auto Split 10, Relief 20. Printability Analysis is free. Listing and polling tasks and reading the animation library cost nothing. A key's own monthly credit limit, if set, still applies."
+        "body": "Saving or testing the key reads `GET /openapi/v2/balance` for free. Meshy charges credits when a billable task is created and refunds them if the task fails. Generation costs depend on the model, geometry and texture settings. Printability Analysis, task lists, polling and the animation library are free. Your API key's credit limit still applies. See docs.meshy.ai/en/api/pricing for per-task costs."
       },
       {
         "title": "Scope",
-        "body": "Forwarded: `POST` (create) and `GET` (list) on `/openapi/v2/text-to-3d` and on `/openapi/v1/` `image-to-3d`, `multi-image-to-3d`, `retexture`, `remesh`, `convert`, `resize`, `uv-unwrap`, `rigging`, `rigging/check`, `animations`, `text-to-image`, `image-to-image`, `print/multi-color`, `print/split`, `relief`, `print/repair` and `print/analyze`; `GET` on each of those with `/:id` to poll a task; `GET /openapi/v1/animations/library`; and `GET /openapi/v1/balance`. Not forwarded: `DELETE` on tasks, the `/:id/stream` SSE routes, usage records, Creative Lab, Text to Motion and the `X-Meshy-Metadata` header. Meshy allows 20 requests a second (100 on Enterprise) and 10 to 100 concurrent tasks depending on plan, shared by all of a team's keys."
+        "body": "Create tasks with `POST` under `/openapi/v2/` on `text-to-3d`, `image-to-3d`, `multi-image-to-3d`, `retexture`, `remesh`, `convert`, `resize`, `uv-unwrap`, `rigging`, `rigging/check`, `animations`, `text-to-image`, `image-to-image`, `print/multi-color`, `print/split`, `relief`, `print/repair` and `print/analyze`. Read with `GET` on `tasks`, `tasks/:id`, `animations/library` and `balance` under the same prefix."
       },
       {
         "title": "Downloads and retention",
-        "body": "Finished models, textures and thumbnails are signed URLs on `assets.meshy.ai`. Fetch them directly; they need no key and do not go through the gateway. On non-Enterprise plans Meshy deletes tasks and their files 3 days after they finish."
+        "body": "Download signed URLs from the task's `output` directly from `assets.meshy.ai`. The URLs need no API key. Meshy retains generated files for up to 3 days on non-Enterprise plans, including Text to 3D tasks whose `expires_at` is null."
       }
     ],
     "usage_notes": [
-      "Every create request returns 202 at once with the task id in `result`; nothing long-running holds the request open. Poll `GET .../:id` and wait the `Retry-After` seconds between polls. A task can take 20 minutes or more when Meshy is busy.",
-      "Do not resend a create request after a timeout or 5xx: the task may exist and already be charged. List the newest tasks (`?sort_by=-created_at`) first.",
-      "Errors are `{\"message\": \"...\"}`. A failed task answers 200 with `status: FAILED` and a `task_error` object."
+      "Create requests return 202 with the task object. Read `id` and poll `GET /openapi/v2/tasks/:id`, waiting the `Retry-After` seconds when provided. Read the results from `output` after the task succeeds.",
+      "After a create times out or returns 5xx, check `GET /openapi/v2/tasks?sort_by=-created_at` before retrying. Meshy may have already created and charged for the task.",
+      "Use the response `code` for API errors and read `message` for details. A failed task returns HTTP 200 with `status: FAILED` and a `task_error` object."
     ],
     "mark_svg": {"file": "mark.svg"}
   }

@@ -5,103 +5,94 @@ Community submission (`owner: community`), not submitted by Meshy.
 ## Docs
 
 - Authentication: https://docs.meshy.ai/en/api/authentication. Base URL
-  `https://api.meshy.ai`, every route under `/openapi/`
-  (the OpenAPI document's server is `https://api.meshy.ai/openapi`,
-  https://docs.meshy.ai/openapi.json). `Authorization: Bearer msy_...`; keys
+  `https://api.meshy.ai`, with every route under `/openapi/v2/`.
+  See the [v2 OpenAPI specification](https://docs.meshy.ai/api/v2/openapi.json).
+  The gateway sends `Authorization: Bearer msy_...`. Keys
   are created at https://www.meshy.ai/developers/keys. A key can carry an IP
   allowlist; a request from outside it answers 403 `ip_not_authorized`. The
   gateway's addresses would not be on a user's list, so the setup text asks
   users not to set one.
-- Probe: `GET /openapi/v1/balance`, https://docs.meshy.ai/en/api/balance.
-  "Calling this endpoint is free", it has no side effects, and Balance
-  requests do not count toward the concurrent-task limit
-  (https://docs.meshy.ai/en/api/rate-limits). Returns
+- Probe: [`GET /openapi/v2/balance`](https://docs.meshy.ai/en/api/v2/balance).
+  The call is free and has no side effects. It returns
   `{"balance", "monthly_credits", "permanent_credits", "monthly_resets_at"}`;
   the probe asserts the first three are integers and `message` (the error
   field) is absent. `monthly_resets_at` can be null, so it is not asserted.
-  A wrong or missing key answers 401 (`Invalid API key` / `Missing API key`),
-  so no `errors` rule is needed.
-- Routes. Every task family follows the same shape in the OpenAPI document:
-  `POST` creates a task (202 with `{"result": "<task id>"}`), `GET` lists
-  tasks (`page_num`, `page_size`, `sort_by`), `GET /:id` retrieves one. Task
-  ids are UUIDs and fit the default `:param` rule. `/openapi/v1/rigging/check`
-  is listed literally, so `/openapi/v1/rigging/:id` never matches `check`.
+  A wrong or missing key returns 401, which the gateway already classifies.
+- Routes. Each create returns HTTP 202 and a task object with an `id`.
+  List tasks with `GET /openapi/v2/tasks`, optionally filtering by `type`
+  and paging through `data` using `has_more` and `page_num`. Poll any task
+  with `GET /openapi/v2/tasks/:id`. Task IDs are UUIDs and fit the default
+  gateway parameter pattern. See the
+  [v2 migration guide](https://docs.meshy.ai/en/api/migrate-to-v2).
 
   | Routes | Docs |
   | --- | --- |
-  | `POST`, `GET` `/openapi/v2/text-to-3d`; `GET /openapi/v2/text-to-3d/:id` | https://docs.meshy.ai/en/api/text-to-3d |
-  | `POST`, `GET` `/openapi/v1/image-to-3d`; `GET .../:id` | https://docs.meshy.ai/en/api/image-to-3d |
-  | `POST`, `GET` `/openapi/v1/multi-image-to-3d`; `GET .../:id` | https://docs.meshy.ai/en/api/multi-image-to-3d |
-  | `POST`, `GET` `/openapi/v1/retexture`; `GET .../:id` | https://docs.meshy.ai/en/api/retexture |
-  | `POST`, `GET` `/openapi/v1/remesh`; `GET .../:id` | https://docs.meshy.ai/en/api/remesh |
-  | `POST`, `GET` `/openapi/v1/convert`; `GET .../:id` | https://docs.meshy.ai/en/api/convert |
-  | `POST`, `GET` `/openapi/v1/resize`; `GET .../:id` | https://docs.meshy.ai/en/api/resize |
-  | `POST`, `GET` `/openapi/v1/uv-unwrap`; `GET .../:id` | https://docs.meshy.ai/en/api/uv-unwrap |
-  | `POST`, `GET` `/openapi/v1/rigging`; `GET .../:id` | https://docs.meshy.ai/en/api/rigging |
-  | `POST`, `GET` `/openapi/v1/rigging/check`; `GET .../:id` | https://docs.meshy.ai/en/api/rigging-check |
-  | `POST`, `GET` `/openapi/v1/animations`; `GET .../:id` | https://docs.meshy.ai/en/api/animation |
-  | `GET /openapi/v1/animations/library` | https://docs.meshy.ai/en/api/animation-library |
-  | `POST`, `GET` `/openapi/v1/text-to-image`; `GET .../:id` | https://docs.meshy.ai/en/api/text-to-image |
-  | `POST`, `GET` `/openapi/v1/image-to-image`; `GET .../:id` | https://docs.meshy.ai/en/api/image-to-image |
-  | `POST`, `GET` `/openapi/v1/print/multi-color`; `GET .../:id` | https://docs.meshy.ai/en/api/multi-color-print |
-  | `POST`, `GET` `/openapi/v1/print/split`; `GET .../:id` | https://docs.meshy.ai/en/api/auto-split |
-  | `POST`, `GET` `/openapi/v1/relief`; `GET .../:id` | https://docs.meshy.ai/en/api/relief |
-  | `POST`, `GET` `/openapi/v1/print/repair`; `GET .../:id` | https://docs.meshy.ai/en/api/repair-printability |
-  | `POST`, `GET` `/openapi/v1/print/analyze`; `GET .../:id` | https://docs.meshy.ai/en/api/analyze-printability |
-  | `GET /openapi/v1/balance` | https://docs.meshy.ai/en/api/balance |
+  | `POST /openapi/v2/text-to-3d` | https://docs.meshy.ai/en/api/v2/text-to-3d |
+  | `POST /openapi/v2/image-to-3d` | https://docs.meshy.ai/en/api/v2/image-to-3d |
+  | `POST /openapi/v2/multi-image-to-3d` | https://docs.meshy.ai/en/api/v2/multi-image-to-3d |
+  | `POST /openapi/v2/retexture` | https://docs.meshy.ai/en/api/v2/retexture |
+  | `POST /openapi/v2/remesh` | https://docs.meshy.ai/en/api/v2/remesh |
+  | `POST /openapi/v2/convert` | https://docs.meshy.ai/en/api/v2/convert |
+  | `POST /openapi/v2/resize` | https://docs.meshy.ai/en/api/v2/resize |
+  | `POST /openapi/v2/uv-unwrap` | https://docs.meshy.ai/en/api/v2/uv-unwrap |
+  | `POST /openapi/v2/rigging` | https://docs.meshy.ai/en/api/v2/rigging |
+  | `POST /openapi/v2/rigging/check` | https://docs.meshy.ai/en/api/v2/rigging-check |
+  | `POST /openapi/v2/animations` | https://docs.meshy.ai/en/api/v2/animation |
+  | `GET /openapi/v2/animations/library` | [v2 OpenAPI specification](https://docs.meshy.ai/api/v2/openapi.json) |
+  | `POST /openapi/v2/text-to-image` | https://docs.meshy.ai/en/api/v2/text-to-image |
+  | `POST /openapi/v2/image-to-image` | https://docs.meshy.ai/en/api/v2/image-to-image |
+  | `POST /openapi/v2/print/multi-color` | https://docs.meshy.ai/en/api/v2/multi-color-print |
+  | `POST /openapi/v2/print/split` | https://docs.meshy.ai/en/api/v2/auto-split |
+  | `POST /openapi/v2/relief` | https://docs.meshy.ai/en/api/v2/relief |
+  | `POST /openapi/v2/print/repair` | https://docs.meshy.ai/en/api/v2/repair-printability |
+  | `POST /openapi/v2/print/analyze` | https://docs.meshy.ai/en/api/v2/analyze-printability |
+  | `GET /openapi/v2/tasks`, `GET /openapi/v2/tasks/:id` | https://docs.meshy.ai/en/api/v2/tasks |
+  | `GET /openapi/v2/balance` | https://docs.meshy.ai/en/api/v2/balance |
 
-- Long-running work. Creates return 202 at once and tasks are polled, so no
-  forwarded request holds the connection near the gateway's 120-second
-  header deadline; there is no vendor timeout parameter to set. Meshy says
-  to wait the `Retry-After` seconds between polls and up to 60 minutes per
-  task (https://docs.meshy.ai/en/api/task-lifecycle).
-- Downloads: `model_urls`, `texture_urls` and `thumbnail_url` are signed URLs
-  on `assets.meshy.ai` that need no key; non-Enterprise tasks are deleted 3
-  days after they finish (https://docs.meshy.ai/en/api/asset-retention).
+- Long-running work. Create requests queue work and return 202. Wait the
+  `Retry-After` seconds when that header is present and poll until the task
+  reaches a terminal status. Use the common task route even if Text to 3D
+  returns a legacy `Location` header. [Task docs](https://docs.meshy.ai/en/api/v2/tasks)
+- Downloads. Fields such as `output.model_urls`, `output.texture_urls` and
+  `output.thumbnail_url` contain signed links to `assets.meshy.ai` and need
+  no key. Meshy retains generated files for up to 3 days on non-Enterprise
+  plans, including Text to 3D tasks with a null `expires_at`.
+  [Asset retention](https://docs.meshy.ai/en/api/v2/asset-retention)
 - Pricing: https://docs.meshy.ai/en/api/pricing, summarised in the Billing
   notice. Credits are charged when a task is created and refunded only when
   it ends `FAILED`. Model ids in the examples (`meshy-6-lite`, `meshy-7.1`,
-  `nano-banana`) are from https://docs.meshy.ai/en/api/models and the
-  OpenAPI enums; `meshy-7` for geometry retires 2026-12-31
-  (https://docs.meshy.ai/en/api/deprecations), so the examples do not use it.
-- Rate limits: https://docs.meshy.ai/en/api/rate-limits. 20 requests a
+  `nano-banana`) are from https://docs.meshy.ai/en/api/v2/models and the
+  OpenAPI enums. The textured Image to 3D example uses `meshy-7` as its
+  texture model and `meshy-7.1` for geometry.
+- Rate limits: https://docs.meshy.ai/en/api/v2/rate-limits. 20 requests a
   second (100 on Enterprise), 10 to 100 concurrent tasks by plan, shared
   across a team's keys. 429 `Rate limit exceeded` carries `Retry-After`; 429
   `NoMorePendingTasks...` (concurrent tasks) does not. `Retry-After` and the
   three `X-RateLimit-*` headers are forwarded.
-- Errors: https://docs.meshy.ai/en/api/errors. Bodies are
-  `{"message": "..."}` with 400, 401, 402 (not enough credits; also most
-  creates on the Free plan), 403 (IP allowlist, plan, moderation, inactive
-  team member), 404, 409 (only from `DELETE` on an in-progress task, which
-  is not forwarded, so the manifest has no 409 message), 422 and 429.
+- Errors. v2 error responses include `type`, `code`, `message` and an
+  optional `doc_url`. Some early Text to 3D errors return just `message`.
+  A failed task can return HTTP 200 with a `task_error` object.
+  [Error docs](https://docs.meshy.ai/en/api/v2/errors)
 - Left out on purpose:
-  - `DELETE` on every task family: destructive (it removes the task and its
+  - `DELETE /openapi/v2/tasks/:id` is destructive (it removes the task and its
     files) and not needed to generate models; Meshy also warns it is not a
     cancel for running tasks.
-  - The `GET .../:id/stream` SSE routes: polling covers the same updates,
-    and a stream stays open for the whole task (often minutes), which a
-    reviewer may not want held through the gateway. They answered 401 to a
-    made-up key and can be added if wanted.
-  - `GET /openapi/v1/usage/tasks` (https://docs.meshy.ai/en/api/usage):
+  - `GET /openapi/v2/tasks/:id/stream` streams updates while the task
+    runs. The connector reads those updates through polling.
+  - `GET /openapi/v2/usage/tasks` (https://docs.meshy.ai/en/api/v2/usage):
     account usage records with per-task costs, Studio and Enterprise only.
-  - Creative Lab and Text to Motion: not in the OpenAPI document; left out
-    rather than guessed.
+  - Creative Lab runs on v1. This connector also omits creation of
+    Text to Motion tasks. The shared v2 task routes can read existing
+    v2 tasks the key can access.
   - The `X-Meshy-Metadata` request header (Studio and Enterprise only), API
     key and webhook management (dashboard only, no API), and the remote MCP
     server at `https://mcp.meshy.ai/mcp` (OAuth).
 
 ## Verification
 
-On 2026-12-02 `node scripts/probe.mjs meshy --key-env BOGUS` with a made-up
-key returned HTTP 401 `{"message":"Invalid API key"}` and was classified
-`invalid_api_key`; with no key the same route answers 401
-`{"message":"Missing API key"}`. With a made-up key every allowed route
-answered 401. That covers `POST` and `GET` on each task family, `GET` with
-a UUID task id, the animation library and balance. An unknown path answers
-404 `NoMatchingRoute`, so the 401s show the paths exist. **The probe has not
-been run with a real key**; the assertions follow the documented balance
-response and the OpenAPI `BalanceResponse` schema.
-`node scripts/check-connectors.mjs meshy` and the ajv schema check pass.
+The manifest routes and balance assertions follow Meshy's v2 OpenAPI
+specification. The updated connector was checked locally. Live connector
+tests were skipped.
 
 ## Icons
 
