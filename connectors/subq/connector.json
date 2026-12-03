@@ -1,0 +1,118 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "subq",
+  "display_name": "SubQ",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.subq.ai",
+  "description": "Long-context SubQ Savant text generation and SubQ Snap typed decisions through an OpenAI-compatible API",
+  "long_description": "Bring a SubQ API key; the gateway keeps it off your Sprite and sends it as a bearer token to api.subq.ai. Saving, replacing or testing the key lists one of your organization's uploaded files (GET /v1/files?limit=1), which runs no inference and costs nothing. A Sprite can then generate text with SubQ Savant (4M-token context) through the OpenAI-compatible Chat Completions and Responses endpoints, ask SubQ Snap yes/no, choice and score questions through the Decisions API, list models, upload, list, read and delete files, and read stored Responses conversations and read or delete their items. Savant and Snap requests are charged per token to your SubQ credits. Deleting a whole conversation, creating, retagging or adding to conversations, and API key, billing and organization management in the console are not forwarded.",
+  "website_url": "https://console.subq.ai/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["POST"], "pattern": "/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/v1/responses"},
+    {"methods": ["POST"], "pattern": "/v1/systemone"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/files"},
+    {"methods": ["GET", "DELETE"], "pattern": "/v1/files/:file_id"},
+    {"methods": ["GET"], "pattern": "/v1/conversations/:conversation_id"},
+    {"methods": ["GET"], "pattern": "/v1/conversations/:conversation_id/items"},
+    {"methods": ["GET", "DELETE"], "pattern": "/v1/conversations/:conversation_id/items/:item_id"}
+  ],
+  "forward_response_headers": ["x-request-id"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/files?limit=1",
+    "label": "files",
+    "expect": [
+      ["object", "eq", "list"],
+      ["data", "list"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Chat completion with SubQ Savant (charged per token to your SubQ credits)",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "json": {
+        "model": "subq-savant-1.4",
+        "messages": [{"role": "user", "content": "In three bullets, explain what a force majeure clause does."}],
+        "reasoning_effort": "low"
+      },
+      "notes": ["Savant always reasons first and bills reasoning as output. Omit `temperature` or send `1`; other values return 400. SubQ has no request timeout parameter and the gateway waits 120 seconds for response headers, so send `stream: true` for long inputs or `reasoning_effort: \"max\"`."]
+    },
+    {
+      "title": "Create a response with SubQ Savant (charged per token to your SubQ credits)",
+      "method": "POST",
+      "path": "/v1/responses",
+      "json": {
+        "model": "subq-savant-1.4",
+        "input": "Summarize the trade-offs of long-context models versus retrieval in two sentences.",
+        "reasoning": {"effort": "low"}
+      },
+      "notes": ["Every response is stored with a `conversation.id`; continue with `previous_response_id` or `conversation`. Add `tools: [{\"type\": \"web_search_preview\"}]` for server-side web search; each search round bills the input tokens again. Set `stream: true` for long requests."]
+    },
+    {
+      "title": "Ask SubQ Snap a yes/no question (charged per input token to your SubQ credits)",
+      "method": "POST",
+      "path": "/v1/systemone",
+      "json": {
+        "model": "subq-snap-1.2",
+        "state": "Asthma patient, short of breath since breakfast.",
+        "questions": {
+          "escalate": {"type": "noul", "instructions": "Should a nurse see this today?"}
+        }
+      },
+      "notes": ["`noul` is the probability of yes. Questions can also be `choice` (named options in `criteria`) or `score` (2 to 10 ordered levels). Output tokens are free."]
+    },
+    {"title": "List the models your key can use", "path": "/v1/models"},
+    {"title": "List your organization's uploaded files", "path": "/v1/files?limit=20&order=desc"},
+    {"title": "Read one file's metadata; replace FILE_ID", "path": "/v1/files/FILE_ID"},
+    {"title": "Read a stored conversation; replace CONVERSATION_ID", "path": "/v1/conversations/CONVERSATION_ID"},
+    {"title": "List a conversation's items; replace CONVERSATION_ID", "path": "/v1/conversations/CONVERSATION_ID/items?limit=20"}
+  ],
+  "messages": {
+    "402": "SubQ credits exhausted; add credits in the SubQ console",
+    "403": "SubQ refused the request: the model is not enabled for your organization, the organization is suspended, or zero data retention blocks stored conversations",
+    "404": "SubQ could not find that file, conversation, item or response for this organization",
+    "429": "SubQ rate limit reached or model busy; retry with backoff (rate-limited requests are not charged)",
+    "529": "SubQ is overloaded; retry with backoff",
+    "provider_unreachable": "Could not reach SubQ; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["subq", "subquadratic", "savant", "snap", "llm", "long context", "chat completions", "responses", "openai-compatible", "decisions", "classification"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-yellow-500/20",
+  "presentation": {
+    "tagline": "Long-context generation and typed decisions from a Sprite without putting your SubQ key on it.",
+    "setup": "Sign in at console.subq.ai, open API keys and create a key (it starts with `sk-`). Paste it here. Requests spend your organization's SubQ credits.",
+    "key_label": "API key",
+    "key_placeholder": "sk-...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key calls `GET /v1/files?limit=1`, which runs no inference and costs nothing. SubQ Savant on `POST /v1/chat/completions` and `POST /v1/responses` costs $0.10 per million input tokens, $0.01 per million cached input tokens and $0.50 per million output tokens, and reasoning tokens bill as output. With the `web_search_preview` tool, Responses counts the input tokens again for each search round. SubQ Snap on `POST /v1/systemone` costs $0.04 per million input tokens and output is free. Listing models, and uploading, listing, reading and deleting files and conversation items run no inference. A request refused with 429 is not charged. A passing key check does not prove the organization has credits; SubQ answers 402 when they run out."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/responses`, `POST /v1/systemone`, `GET` and `POST /v1/files`, `GET` and `DELETE /v1/files/:file_id`, `GET /v1/conversations/:conversation_id`, `GET /v1/conversations/:conversation_id/items` and `GET` and `DELETE /v1/conversations/:conversation_id/items/:item_id` are forwarded. Deleting a whole conversation, creating, retagging or adding items to conversations, and API key, billing and organization management are not. Rate limits are per organization and per model, in requests, tokens and concurrent requests per minute."
+      },
+      {
+        "title": "Stored data",
+        "body": "Files a Sprite uploads and every Responses turn stay stored by SubQ until deleted. A Sprite can delete a file (`DELETE /v1/files/:file_id`) or one conversation item (`DELETE /v1/conversations/:conversation_id/items/:item_id`); deleting a whole conversation, which also deletes every response in it, is not forwarded, so do that with your key outside Sprites (`DELETE /v1/conversations/:conversation_id`). Chat Completions and Decisions inputs are deleted within 60 days, except a PDF or Word file sent inline as `file_data` on Chat Completions, which SubQ keeps and the API cannot delete; upload such files instead."
+      }
+    ],
+    "usage_notes": [
+      "Chat Completions and Responses are OpenAI-compatible: point an OpenAI SDK at the gateway URL plus `/v1`. Model ids are `subq-savant-1.4` (alias `subq-savant-latest`) and `subq-snap-1.2` (alias `subq-snap-latest`); Savant is in preview.",
+      "Upload a file as multipart form data (`curl -F purpose=assistants -F file=@report.pdf`), then pass its `file_id` in an `input_file` part on Responses or a `file` part on Chat Completions. Files are up to 50 MiB, or 10 MiB for an image.",
+      "Errors on Chat Completions, Responses, Files and Conversations are `{\"error\": {\"message\", \"type\", \"code\"}}`; use `code`. Decisions errors are `{\"detail\": {\"error_type\", \"message\"}}`. A response that spent `max_tokens` on reasoning returns 200 with `content: null` and `finish_reason: \"length\"`.",
+      "SubQ sends no `Retry-After` or rate-limit headers; back off on 429. `x-request-id` is forwarded for support requests."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
