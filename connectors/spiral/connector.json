@@ -118,7 +118,7 @@
     {
       "title": "Transcribe up to 10 video ads (0.20 credits per minute, once per ad); replace AD_UUID",
       "path": "/v1/ads/meta/transcripts?uuids=AD_UUID",
-      "notes": ["Transcription runs inside the request. Send a few ads at a time so the response starts within the gateway's 120-second limit; Spiral has no timeout parameter. Repeat requests for an ad are free."]
+      "notes": ["Transcription runs inside the request. Send a few ads at a time so the response starts within the gateway's 120-second limit; Spiral has no timeout parameter. Starting a transcription needs a balance of at least 3 credits. Repeat requests for an ad are free."]
     },
     {
       "title": "List your connected Meta ad accounts (free)",
@@ -171,7 +171,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /v1/usage`, which is free. Over the API most data reads spend credits per item returned (0.002 to 0.50 credits each; an empty result is free), while your apps, collections list, ad accounts list, concepts and generation polling are free. Transcripts cost 0.20 credits per video minute and creative analyses 0.05 (image) or 0.20 (video), once per ad per organization. Generating, remixing or adapting an ad costs 3 credits per image, resize, translate and AI edit 2 per image, and animation 2 per generated second. Spiral refuses a request up front with 402 when the balance cannot cover it. Each response reports `X-Credits-Charged` and `X-Credits-Remaining`."
+        "body": "Saving or testing the key reads `GET /v1/usage`, which is free. Over the API most data reads spend credits per item or report returned (0.002 to 0.50 credits each; an empty result is free), while your apps, collections list, ad accounts list, creative-map categories, concepts and generation polling are free. Brand review insights cost 1 credit per call. Creative patterns cost 2 credits per brand, and creative maps cost 2 per brand or 5 per category or subcategory, each charged once per scope per rolling 7 days. Transcripts cost 0.20 credits per video minute and need a balance of at least 3 credits to start. Creative analyses cost 0.05 (image) or 0.20 (video), once per ad per organization. Generating, remixing or adapting an ad costs 3 credits per image, resize, translate and AI edit 2 per image, and animation 2 per generated second. Spiral refuses a request up front with 402 when the balance cannot cover it. Each response reports `X-Credits-Charged` and `X-Credits-Remaining`."
       },
       {
         "title": "Scope",

@@ -87,8 +87,15 @@ Community submission (`owner: community`), not submitted by Spiral.
     (`generations/get-animation`). Writes return a UUID immediately; the two
     polling routes are free.
 - Credits: https://docs.spiral.ad/docs/public/getting-started/plans-and-credits.
-  Most reads are billed per item returned (empty results are free); usage,
-  ad-account listing, apps, collections list, concepts and polling are free.
+  Most reads are billed per item or report returned (empty results are
+  free); usage, ad-account listing, apps, collections list, creative-map
+  categories, concepts and polling are free. The creative research page
+  (https://docs.spiral.ad/docs/public/api-reference/mcp-tools/research)
+  prices the rest per call or per scope: review insights 1 credit per call,
+  insight reviews 0.02 per review, creative patterns 2 credits per brand and
+  creative maps 2 per brand or 5 per category or subcategory, the last two
+  charged once per scope per rolling 7 days. A transcription needs a balance
+  of at least 3 credits to start.
   Generation is 3 credits per image (remix, adapt, create), 2 per image for
   resize, translate and AI edit, and 2 per second for animation. Spiral
   refuses a request with 402 up front if the balance cannot cover it.
