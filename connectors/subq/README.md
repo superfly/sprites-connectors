@@ -11,9 +11,9 @@ below was checked against SubQ's own documentation
   https://docs.subq.ai/using-the-api/savant-faq/ ("How do I create and use an
   API key?"). Base URL `https://api.subq.ai` (SDK base `https://api.subq.ai/v1`),
   `Authorization: Bearer <key>`. Keys are created at
-  https://console.subq.ai/api-keys and start with `sk-`. The Decisions API also
-  accepts an `X-API-Key` header (stated in its 401 message); the connector uses
-  bearer for every route. One key works for Savant and Snap.
+  https://console.subq.ai/api-keys and start with `sk-`. Every documented
+  route, the Decisions API included, takes the bearer header. One key works for
+  Savant and Snap.
 - Probe: `GET /v1/files?limit=1`, https://docs.subq.ai/endpoints/files-api/#list-files.
   Returns `{"object": "list", "data": [...], "first_id", "last_id", "has_more"}`;
   `data` is empty for an organization with no uploads. It runs no inference, so
@@ -103,10 +103,13 @@ On 2026-12-03:
   `GET /v1/files`, `POST /v1/files`, `GET /v1/files/file_abc123`,
   `POST /v1/chat/completions`, `POST /v1/responses`, `POST /v1/systemone`
   (401 with the Decisions `detail` shape), and the three conversation reads.
-  **This does not prove the paths exist:** SubQ authenticates before routing,
-  so undocumented paths such as `/v1/nonexistent` and `/nope` also answer 401,
-  and CORS preflights answer 204 everywhere. Each route rests on the
-  documentation links above.
+  The three `POST` routes validate the body before the key, so they need a
+  valid body to reach the 401; an empty body gets 400 (`validation_error`) or,
+  on Decisions, 422. Unknown routes answer 404
+  `{"error": {"code": "not_found", "message": "Route GET /v1/nonexistent not found"}}`,
+  as do `GET /nope`, `GET /v1/chat/completions` and `GET /v1/responses/resp_abc`,
+  so the 401s confirm each listed path and method exists (rechecked
+  2026-12-03).
 - **The probe has not been run with a real key**; no SubQ key was available.
   The assertions follow the documented list-files response.
 - `node scripts/check-connectors.mjs subq` and the ajv schema check pass.
