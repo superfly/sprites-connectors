@@ -6,17 +6,27 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://api.parallel.ai",
-  "description": "Web search, page extraction, grounded decisions and deep research tasks for agents",
-  "long_description": "Bring a Parallel API key; the gateway keeps it off your Sprite and sends it in the `x-api-key` header. Saving, replacing or testing the key lists at most one of your monitors (GET /v1/monitors?limit=1), which costs nothing. A Sprite can then search the web, extract page content, ask grounded Decisions questions, create Task runs and poll their status and results, and read your monitors, their counts and their events. Search, Extract, Decisions and Task runs are billed to your Parallel account. Creating, updating, triggering or cancelling monitors, Task Groups, FindAll, Memory, the Responses API, the specialised search verticals and the account API (keys, apps, balance, usage) are not forwarded.",
+  "description": "Web, image, place, shopping, flight and hotel search, page extraction, grounded decisions and deep research tasks for agents",
+  "long_description": "Bring a Parallel API key; the gateway keeps it off your Sprite and sends it in the `x-api-key` header. Saving, replacing or testing the key lists at most one of your monitors (GET /v1/monitors?limit=1), which costs nothing. A Sprite can then search the web, images, places, products, flights and hotels, extract page content, ask grounded Decisions questions, create Task runs singly or in Task Groups, poll their status, inputs and results, and read your monitors, their counts and their events. Searches, Extract, Decisions and Task runs are billed to your Parallel account. Creating, updating, triggering or cancelling monitors, Task Group and run event streams, FindAll, Memory, the Responses API and the account API (keys, apps, balance, usage) are not forwarded.",
   "website_url": "https://platform.parallel.ai",
   "auth": {"header": "x-api-key"},
   "allowed_paths": [
     {"methods": ["POST"], "pattern": "/v1/search"},
     {"methods": ["POST"], "pattern": "/v1/extract"},
     {"methods": ["POST"], "pattern": "/v1/decisions"},
+    {"methods": ["POST"], "pattern": "/v1/images/search"},
+    {"methods": ["POST"], "pattern": "/v1/places/search"},
+    {"methods": ["POST"], "pattern": "/v1/shopping/search"},
+    {"methods": ["POST"], "pattern": "/v1/flights/search"},
+    {"methods": ["POST"], "pattern": "/v1/hotels/search"},
     {"methods": ["POST"], "pattern": "/v1/tasks/runs"},
     {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id"},
     {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id/result"},
+    {"methods": ["GET"], "pattern": "/v1/tasks/runs/:run_id/input"},
+    {"methods": ["POST"], "pattern": "/v1/tasks/groups"},
+    {"methods": ["GET"], "pattern": "/v1/tasks/groups/:taskgroup_id"},
+    {"methods": ["POST"], "pattern": "/v1/tasks/groups/:taskgroup_id/runs"},
+    {"methods": ["GET"], "pattern": "/v1/tasks/groups/:taskgroup_id/runs/:run_id"},
     {"methods": ["GET"], "pattern": "/v1/monitors"},
     {"methods": ["GET"], "pattern": "/v1/monitors/stats"},
     {"methods": ["GET"], "pattern": "/v1/monitors/:monitor_id"},
@@ -54,11 +64,32 @@
       "notes": ["`noul` answers carry the estimated probability that the statement is true; `choice` and `score` questions are also supported."]
     },
     {
+      "title": "Search for images ($0.001 per request in fast mode)",
+      "method": "POST",
+      "path": "/v1/images/search",
+      "json": {"objective": "Photos of the Fly.io Sprites launch", "search_queries": ["Fly.io Sprites"], "mode": "fast"},
+      "notes": ["`/v1/places/search` takes the same `fast` and `advanced` modes; `/v1/shopping/search`, `/v1/flights/search` and `/v1/hotels/search` cost $0.005 per request."]
+    },
+    {
       "title": "Start a Task run ($0.005 per successful run with lite; up to $2.40 with ultra8x)",
       "method": "POST",
       "path": "/v1/tasks/runs",
       "json": {"input": "Parallel Web Systems (parallel.ai)", "task_spec": {"output_schema": "The founding date of the company in the format MM-YYYY"}, "processor": "lite"},
       "notes": ["Returns 202 with a `run_id` (`trun_...`). Processors are `lite`, `base`, `core`, `core2x`, `pro`, `ultra`, `ultra2x`, `ultra4x` and `ultra8x`; failed runs are not billed."]
+    },
+    {
+      "title": "Create a Task Group for a batch of runs",
+      "method": "POST",
+      "path": "/v1/tasks/groups",
+      "json": {"metadata": {"source": "sprite"}},
+      "notes": ["Returns a `taskgroup_id`. Creating the group costs nothing."]
+    },
+    {
+      "title": "Add runs to a Task Group (each successful run is billed like a single run); replace TASKGROUP_ID",
+      "method": "POST",
+      "path": "/v1/tasks/groups/TASKGROUP_ID/runs",
+      "json": {"default_task_spec": {"output_schema": "The founding date of the company in the format MM-YYYY"}, "inputs": [{"input": "Parallel Web Systems (parallel.ai)", "processor": "lite"}, {"input": "Fly.io (fly.io)", "processor": "lite"}]},
+      "notes": ["Up to 1,000 runs per request. Poll `GET /v1/tasks/groups/TASKGROUP_ID` for the group's status counts, then read each run with `GET /v1/tasks/runs/RUN_ID/result`."]
     },
     {
       "title": "Check a Task run's status; replace RUN_ID",
@@ -88,7 +119,7 @@
   },
   "discovery": {
     "categories": ["search", "web-scraping"],
-    "keywords": ["parallel", "parallel web systems", "web search", "search", "extract", "page contents", "deep research", "task", "decisions", "monitor", "retrieval"]
+    "keywords": ["parallel", "parallel web systems", "web search", "search", "extract", "page contents", "deep research", "task", "decisions", "monitor", "retrieval", "image search", "places", "shopping", "flights", "hotels", "batch"]
   },
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-neutral-500/20",
@@ -99,11 +130,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key lists one monitor with `GET /v1/monitors?limit=1` and costs nothing. Search costs $0.001 per request in `turbo` or `fast` mode and $0.005 in `basic` or `advanced` (the default), plus $0.001 per result beyond 10. Extract costs $0.001 per URL. Decisions cost $0.001 per request. Task runs cost $0.005 (`lite`) to $2.40 (`ultra8x`) per successful run. Reading Task runs and monitors costs nothing."
+        "body": "Saving or testing the key lists one monitor with `GET /v1/monitors?limit=1` and costs nothing. Search costs $0.001 per request in `turbo` or `fast` mode and $0.005 in `basic` or `advanced` (the default), plus $0.001 per result beyond 10. Extract costs $0.001 per URL. Decisions cost $0.001 per request. Image and place searches cost $0.001 per request in `fast` mode and $0.005 in `advanced`; shopping, flight and hotel searches cost $0.005 per request. Task runs cost $0.005 (`lite`) to $2.40 (`ultra8x`) per successful run, whether started singly or in a Task Group, and one `POST /v1/tasks/groups/:taskgroup_id/runs` can start up to 1,000 runs. Reading Task runs, Task Groups and monitors costs nothing."
       },
       {
         "title": "Scope",
-        "body": "Only `POST /v1/search`, `POST /v1/extract`, `POST /v1/decisions`, `POST /v1/tasks/runs`, `GET /v1/tasks/runs/:run_id`, `GET /v1/tasks/runs/:run_id/result`, `GET /v1/monitors`, `GET /v1/monitors/stats`, `GET /v1/monitors/:monitor_id` and `GET /v1/monitors/:monitor_id/events` are forwarded. Monitors are read-only here: creating, updating, triggering and cancelling them is not forwarded, nor are Task Groups, FindAll, Memory, the Responses API, the images, places, shopping, hotels and flights searches, or the account API. Parallel allows 600 search, extract and decisions requests and 2,000 Task runs a minute by default."
+        "body": "Only `POST /v1/search`, `POST /v1/extract`, `POST /v1/decisions`, `POST` on `/v1/images/search`, `/v1/places/search`, `/v1/shopping/search`, `/v1/flights/search` and `/v1/hotels/search`, `POST /v1/tasks/runs`, `GET /v1/tasks/runs/:run_id`, `GET /v1/tasks/runs/:run_id/result`, `GET /v1/tasks/runs/:run_id/input`, `POST /v1/tasks/groups`, `GET /v1/tasks/groups/:taskgroup_id`, `POST /v1/tasks/groups/:taskgroup_id/runs`, `GET /v1/tasks/groups/:taskgroup_id/runs/:run_id`, `GET /v1/monitors`, `GET /v1/monitors/stats`, `GET /v1/monitors/:monitor_id` and `GET /v1/monitors/:monitor_id/events` are forwarded. Monitors are read-only here: creating, updating, triggering and cancelling them is not forwarded, nor are the Task run and Task Group event streams (`GET /v1/tasks/runs/:run_id/events`, `GET /v1/tasks/groups/:taskgroup_id/events` and `GET /v1/tasks/groups/:taskgroup_id/runs`), FindAll, Memory, the Responses API or the account API. Parallel allows 600 search, extract and decisions requests and 2,000 Task runs a minute by default."
       }
     ],
     "usage_notes": [

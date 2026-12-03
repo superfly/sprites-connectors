@@ -45,6 +45,21 @@ Systems.
     passes, then answers 408 "Request timed out; run still active". Sprites
     waits 120 seconds for response headers, so the example sets
     `timeout=90`.
+  - `POST /v1/images/search`, `/v1/places/search`, `/v1/shopping/search`,
+    `/v1/flights/search` and `/v1/hotels/search`,
+    https://docs.parallel.ai/api-reference/search/image-search and the
+    matching place-, shopping-, flight- and hotel-search pages. Synchronous,
+    1–20 seconds.
+  - `GET /v1/tasks/runs/:run_id/input`,
+    https://docs.parallel.ai/api-reference/tasks/retrieve-task-run-input
+    (free, read-only).
+  - Task Groups, https://docs.parallel.ai/task-api/group-api:
+    `POST /v1/tasks/groups`, `GET /v1/tasks/groups/:taskgroup_id`,
+    `POST /v1/tasks/groups/:taskgroup_id/runs` (up to 1,000 runs per
+    request; its `parallel-beta` header is optional and not forwarded) and
+    `GET /v1/tasks/groups/:taskgroup_id/runs/:run_id`. Results come from
+    the single-run result route. `GET /v1/tasks/groups/:taskgroup_id/runs`
+    is left out because it answers only as an event stream.
   - `GET /v1/monitors`, `GET /v1/monitors/:monitor_id` and
     `GET /v1/monitors/:monitor_id/events`,
     https://docs.parallel.ai/api-reference/monitor/list-monitors,
@@ -59,7 +74,9 @@ Systems.
 - Costs, from https://docs.parallel.ai/getting-started/pricing: Search $1 per
   1,000 requests in `turbo`/`fast`, $5 in `basic`/`advanced` (the default),
   plus $1 per 1,000 results beyond 10; Extract $1 per 1,000 URLs; Decisions $1
-  per 1,000 requests; Task runs $5 (`lite`) to $2,400 (`ultra8x`) per 1,000
+  per 1,000 requests; Images and Places $1 per 1,000 requests in `fast`,
+  $5 in `advanced`; Shopping, Flights and Hotels $5 per 1,000 requests;
+  Task runs, single or in a group, $5 (`lite`) to $2,400 (`ultra8x`) per 1,000
   successful runs, failed runs not billed.
 - Rate limits: https://docs.parallel.ai/getting-started/rate-limits. 600 a
   minute for Search, Extract and Decisions, 2,000 Task runs a minute; only
@@ -82,11 +99,13 @@ Systems.
   OpenAPI enum (`mcp-server-2025-07-17`, `events-sse-2025-07-24`,
   `webhook-2025-08-12`, `search-extract-2025-10-10`).
 - Left out on purpose: monitor create, update, trigger and cancel (they
-  create billed, recurring executions or change them); Task Groups and the run
-  events and input routes; FindAll (`/v1beta/findall/...`, which includes a
+  create billed, recurring executions or change them); the event streams
+  (`GET /v1/tasks/runs/:run_id/events`, `GET
+  /v1/tasks/groups/:taskgroup_id/events` and `GET
+  /v1/tasks/groups/:taskgroup_id/runs`), which stay open longer than a
+  gateway request should; FindAll (`/v1beta/findall/...`, which includes a
   cancel route); Memory (`/v1beta/memory/...`, which includes clear and
-  evict); the Responses API; the images, places, shopping, hotels and flights
-  search verticals; the account API at `/account/service/v1/...` (apps, keys,
+  evict); the Responses API; the account API at `/account/service/v1/...` (apps, keys,
   OAuth credentials, balance and usage, and a different auth scheme); and the
   hosted MCP server at `mcp.parallel.ai`.
 
@@ -94,13 +113,15 @@ Systems.
 
 On 2026-12-02 `BOGUS=not-a-real-key node scripts/probe.mjs parallel --key-env
 BOGUS` returned HTTP 401 and was classified `invalid_api_key`. The same
-made-up key sent with curl to every allowed route (`POST /v1/search`,
+made-up key sent with curl to every route allowed at the time (`POST /v1/search`,
 `/v1/extract`, `/v1/decisions`, `/v1/tasks/runs`; `GET
 /v1/tasks/runs/trun_ABC`, `.../result?timeout=1`, `/v1/monitors`,
 `/v1/monitors/MONITOR_ID`, `.../events`) answered 401 `{"code": 16, "message":
 "Invalid API key (C.1)"}`. Parallel checks the key before routing (an unknown
 path also answers 401 to a bad key), so the 401s do not prove the paths
-exist; each route is taken from the OpenAPI document above instead. **The
+exist; each route is taken from the OpenAPI document above instead. The
+search verticals, run input and Task Group routes were added on 2026-12-03
+from the same OpenAPI document and have not been called. **The
 probe has not been run with a real key**; the assertions follow the
 documented `PaginatedMonitorResponse`. `node scripts/check-connectors.mjs
 parallel` and the ajv schema check pass.
