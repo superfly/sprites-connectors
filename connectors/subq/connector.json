@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://api.subq.ai",
   "description": "Long-context SubQ Savant text generation and SubQ Snap typed decisions through an OpenAI-compatible API",
-  "long_description": "Bring a SubQ API key; the gateway keeps it off your Sprite and sends it as a bearer token to api.subq.ai. Saving, replacing or testing the key lists one of your organization's uploaded files (GET /v1/files?limit=1), which runs no inference and costs nothing. A Sprite can then generate text with SubQ Savant (4M-token context) through the OpenAI-compatible Chat Completions and Responses endpoints, ask SubQ Snap yes/no, choice and score questions through the Decisions API, list models, upload, list and read files, and read stored Responses conversations and their items. Savant and Snap requests are charged per token to your SubQ credits. File and conversation deletion, creating, retagging or adding to conversations, and API key, billing and organization management in the console are not forwarded.",
+  "long_description": "Bring a SubQ API key; the gateway keeps it off your Sprite and sends it as a bearer token to api.subq.ai. Saving, replacing or testing the key lists one of your organization's uploaded files (GET /v1/files?limit=1), which runs no inference and costs nothing. A Sprite can then generate text with SubQ Savant (4M-token context) through the OpenAI-compatible Chat Completions and Responses endpoints, ask SubQ Snap yes/no, choice and score questions through the Decisions API, list models, upload, list, read and delete files, and read stored Responses conversations and read or delete their items. Savant and Snap requests are charged per token to your SubQ credits. Deleting a whole conversation, creating, retagging or adding to conversations, and API key, billing and organization management in the console are not forwarded.",
   "website_url": "https://console.subq.ai/api-keys",
   "auth": "bearer",
   "allowed_paths": [
@@ -16,10 +16,10 @@
     {"methods": ["POST"], "pattern": "/v1/responses"},
     {"methods": ["POST"], "pattern": "/v1/systemone"},
     {"methods": ["GET", "POST"], "pattern": "/v1/files"},
-    {"methods": ["GET"], "pattern": "/v1/files/:file_id"},
+    {"methods": ["GET", "DELETE"], "pattern": "/v1/files/:file_id"},
     {"methods": ["GET"], "pattern": "/v1/conversations/:conversation_id"},
     {"methods": ["GET"], "pattern": "/v1/conversations/:conversation_id/items"},
-    {"methods": ["GET"], "pattern": "/v1/conversations/:conversation_id/items/:item_id"}
+    {"methods": ["GET", "DELETE"], "pattern": "/v1/conversations/:conversation_id/items/:item_id"}
   ],
   "forward_response_headers": ["x-request-id"],
   "probe": {
@@ -96,15 +96,15 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key calls `GET /v1/files?limit=1`, which runs no inference and costs nothing. SubQ Savant on `POST /v1/chat/completions` and `POST /v1/responses` costs $0.10 per million input tokens, $0.01 per million cached input tokens and $0.50 per million output tokens, and reasoning tokens bill as output. With the `web_search_preview` tool, Responses counts the input tokens again for each search round. SubQ Snap on `POST /v1/systemone` costs $0.04 per million input tokens and output is free. Listing models, and uploading, listing and reading files and conversations run no inference. A request refused with 429 is not charged. A passing key check does not prove the organization has credits; SubQ answers 402 when they run out."
+        "body": "Saving or testing the key calls `GET /v1/files?limit=1`, which runs no inference and costs nothing. SubQ Savant on `POST /v1/chat/completions` and `POST /v1/responses` costs $0.10 per million input tokens, $0.01 per million cached input tokens and $0.50 per million output tokens, and reasoning tokens bill as output. With the `web_search_preview` tool, Responses counts the input tokens again for each search round. SubQ Snap on `POST /v1/systemone` costs $0.04 per million input tokens and output is free. Listing models, and uploading, listing, reading and deleting files and conversation items run no inference. A request refused with 429 is not charged. A passing key check does not prove the organization has credits; SubQ answers 402 when they run out."
       },
       {
         "title": "Scope",
-        "body": "Only `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/responses`, `POST /v1/systemone`, `GET` and `POST /v1/files`, `GET /v1/files/:file_id`, `GET /v1/conversations/:conversation_id`, `GET /v1/conversations/:conversation_id/items` and `GET /v1/conversations/:conversation_id/items/:item_id` are forwarded. Deleting files or conversations, creating, retagging or adding items to conversations, and API key, billing and organization management are not. Rate limits are per organization and per model, in requests, tokens and concurrent requests per minute."
+        "body": "Only `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/responses`, `POST /v1/systemone`, `GET` and `POST /v1/files`, `GET` and `DELETE /v1/files/:file_id`, `GET /v1/conversations/:conversation_id`, `GET /v1/conversations/:conversation_id/items` and `GET` and `DELETE /v1/conversations/:conversation_id/items/:item_id` are forwarded. Deleting a whole conversation, creating, retagging or adding items to conversations, and API key, billing and organization management are not. Rate limits are per organization and per model, in requests, tokens and concurrent requests per minute."
       },
       {
         "title": "Stored data",
-        "body": "Files a Sprite uploads and every Responses turn stay stored by SubQ until deleted, and this connector does not forward deletes. Delete them with your key outside Sprites (`DELETE /v1/files/:file_id`, `DELETE /v1/conversations/:conversation_id`). Chat Completions and Decisions inputs are deleted within 60 days, except a PDF or Word file sent inline as `file_data` on Chat Completions, which SubQ keeps and the API cannot delete; upload such files instead."
+        "body": "Files a Sprite uploads and every Responses turn stay stored by SubQ until deleted. A Sprite can delete a file (`DELETE /v1/files/:file_id`) or one conversation item (`DELETE /v1/conversations/:conversation_id/items/:item_id`); deleting a whole conversation, which also deletes every response in it, is not forwarded, so do that with your key outside Sprites (`DELETE /v1/conversations/:conversation_id`). Chat Completions and Decisions inputs are deleted within 60 days, except a PDF or Word file sent inline as `file_data` on Chat Completions, which SubQ keeps and the API cannot delete; upload such files instead."
       }
     ],
     "usage_notes": [

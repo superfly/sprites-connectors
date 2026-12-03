@@ -36,15 +36,16 @@ below was checked against SubQ's own documentation
     `web_search_preview` tool, SSE)
   - `POST /v1/systemone`: https://docs.subq.ai/endpoints/decisions-api/
     (SubQ Snap noul, choice and score questions; not OpenAI-compatible)
-  - `GET` and `POST /v1/files`, `GET /v1/files/:file_id`:
+  - `GET` and `POST /v1/files`, `GET` and `DELETE /v1/files/:file_id`:
     https://docs.subq.ai/endpoints/files-api/ (multipart upload with
-    `purpose=assistants`, list, retrieve). File ids look like `file_abc123` and
+    `purpose=assistants`, list, retrieve, delete). File ids look like `file_abc123` and
     fit the default `:param` rule.
   - `GET /v1/conversations/:conversation_id`,
     `GET /v1/conversations/:conversation_id/items`,
-    `GET /v1/conversations/:conversation_id/items/:item_id`:
-    https://docs.subq.ai/endpoints/conversations-api/ (read-only access to the
-    conversations that `POST /v1/responses` creates; ids `conv_...`).
+    `GET` and `DELETE /v1/conversations/:conversation_id/items/:item_id`:
+    https://docs.subq.ai/endpoints/conversations-api/ (reads of the
+    conversations that `POST /v1/responses` creates, and deleting one item;
+    ids `conv_...`).
 - Timeouts: neither Chat Completions nor Responses documents a server-side
   timeout parameter, and Savant always reasons before answering (default
   `high` effort, 4M-token context). Sprites waits 120 seconds for response
@@ -75,13 +76,18 @@ below was checked against SubQ's own documentation
   files and Responses turns are kept until deleted; Chat Completions and
   Decisions inputs are deleted within 60 days, except PDF and Word files sent
   inline as `file_data` on Chat Completions, which are kept and cannot be
-  deleted through the API. Because deletes are not forwarded, a "Stored data"
-  notice tells users this, including the inline-file exception.
+  deleted through the API. A "Stored data" notice tells users this, including
+  the inline-file exception, and that whole conversations can only be deleted
+  outside Sprites.
+- Deletes (https://docs.subq.ai/endpoints/files-api/#delete-file and
+  https://docs.subq.ai/endpoints/conversations-api/#items):
+  `DELETE /v1/files/:file_id` and
+  `DELETE /v1/conversations/:conversation_id/items/:item_id` are forwarded
+  so a Sprite can clean up what it stored. Both run no inference.
 - Left out on purpose:
-  - `DELETE /v1/files/:file_id`, `DELETE /v1/conversations/:conversation_id`
-    and `DELETE /v1/conversations/:conversation_id/items/:item_id`:
-    destructive. A reviewer may decide a Sprite should be able to clean up what
-    it uploaded; that is a judgment call.
+  - `DELETE /v1/conversations/:conversation_id`: it deletes every item and
+    response in the conversation, including responses other turns may
+    continue from, and cannot be undone.
   - `POST /v1/conversations`, `POST /v1/conversations/:conversation_id`
     (replaces metadata) and `POST /v1/conversations/:conversation_id/items`:
     writes to stored history that a Sprite does not need, since
@@ -110,6 +116,9 @@ On 2026-12-03:
   as do `GET /nope`, `GET /v1/chat/completions` and `GET /v1/responses/resp_abc`,
   so the 401s confirm each listed path and method exists (rechecked
   2026-12-03).
+- The two `DELETE` routes were added on 2026-12-03 from the docs. A made-up
+  key gets 401 on both, but `DELETE /v1/nonexistent` also gets 401, so that
+  does not confirm the paths; they rest on the docs.
 - **The probe has not been run with a real key**; no SubQ key was available.
   The assertions follow the documented list-files response.
 - `node scripts/check-connectors.mjs subq` and the ajv schema check pass.
