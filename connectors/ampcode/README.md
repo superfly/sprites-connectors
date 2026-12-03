@@ -58,7 +58,11 @@ products. Users see the display name "Amp".
   limited to the token's other scopes". The Billing and Scope notices say so,
   and the setup text tells users to grant `amp.api:threads:write` only when a
   Sprite should start threads. Post Thread Message accepts only the owner's
-  own orb threads.
+  own orb threads. `POST /api/v2/threads` also takes `orbSize`,
+  `orbProvider` and `agentMode`, which change what a thread costs; the
+  gateway cannot restrict body fields, so the Billing notice names them.
+  Its `spaceID` field, which puts the thread in a Space and gives it that
+  Space's sharing, is accepted as is.
 - Errors: documented as `{"error": "..."}` (`v2.ErrorResponse`). A rejected
   token answers 401 `{"status": 401, "message": "Unauthorized"}` instead,
   before routing. Statuses used: 400, 401, 402 (owner out of credits),

@@ -84,7 +84,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the token reads `GET /api/v2/actor` and costs nothing. Reading threads and messages is free. `POST /api/v2/threads` and `POST /api/v2/threads/:thread_id/messages` start agent work that runs as the token's owner and spends their Amp credits, with no per-request cap from the gateway."
+        "body": "Saving or testing the token reads `GET /api/v2/actor` and costs nothing. Reading threads and messages is free. `POST /api/v2/threads` and `POST /api/v2/threads/:thread_id/messages` start agent work that runs as the token's owner and spends their Amp credits, with no per-request cap from the gateway. A Sprite can pick what that work costs: `POST /api/v2/threads` accepts `orbSize` (from `a1.tiny` up to `a1.3xlarge`), `orbProvider` and `agentMode`, and the gateway forwards them unchanged, so a Sprite can choose a larger orb or a more expensive agent mode than the project default."
       },
       {
         "title": "Scope",
