@@ -68,11 +68,21 @@ Community submission (`owner: community`), not submitted by Spiral.
     `creative-analysis`, `daily` and `breakdowns` (`analytics/get-ad-accounts`
     and the other `analytics/get-*` pages). `account_id` is a string of up to
     128 characters; Meta's `act_<digits>` fits the default `:param` rule.
-  - Your workspace, read-only `GET`: `/v1/apps`, `/v1/apps/:app_uuid`,
-    `/v1/apps/:app_uuid/competitors` (`apps/my-apps`, `apps/app-detail`,
-    `apps/app-competitors`), `/v1/collections` and
-    `/v1/collections/:collection_uuid/ads` (`collections/my-collections`,
-    `collections/collection-ads`).
+  - Your workspace: `GET /v1/apps` and `/v1/apps/:app_uuid` (`apps/my-apps`,
+    `apps/app-detail`); `GET` and `POST /v1/apps/:app_uuid/competitors`
+    (`apps/app-competitors`, `apps/add-app-competitor`; adds an existing
+    brand, 200 if already listed); `GET` and `POST /v1/collections`
+    (`collections/my-collections`, `collections/create-collection`); `GET`
+    and `POST /v1/collections/:collection_uuid/ads`
+    (`collections/collection-ads`, `collections/save-ads-to-collection`, up
+    to 50 ads of one platform). The writes are free
+    (https://docs.spiral.ad/docs/public/api-reference/mcp-tools/workspace)
+    and attributed to the key's creator in the dashboard.
+  - `POST /v1/pages/meta/submit` (`meta-pages/meta-page-submit`): the
+    documented next step when `find-by-url` finds no tracked page. Free,
+    returns 202 with a workflow run id, capped at 10 an hour per
+    organization
+    (https://docs.spiral.ad/docs/public/api-reference/mcp-tools/page-tracking).
   - Creative production
     (https://docs.spiral.ad/docs/public/api-reference/mcp-tools/creative-production):
     `GET /v1/concepts` (`concepts/find-concepts`); `POST
@@ -117,15 +127,12 @@ Community submission (`owner: community`), not submitted by Spiral.
 - Generated media come back as signed `media_url`, `thumbnail_url` and
   `download_url` links that need no API key; the docs do not name their host.
 - Left out on purpose:
-  - `PATCH /v1/apps/{app_uuid}`, `POST /v1/apps/{app_uuid}/offers`,
-    `PATCH /v1/apps/{app_uuid}/offers/{offer_uuid}` and
-    `POST /v1/apps/{app_uuid}/competitors`: they rewrite the app profiles that
-    drive generation, which a Sprite should not change behind the user's back.
-  - `POST /v1/collections` and `POST /v1/collections/{collection_uuid}/ads`:
-    workspace writes attributed to the key's creator in the dashboard.
-  - `POST /v1/pages/meta/submit` and `POST /v1/pages/meta/track-requests`:
-    they enqueue tracking work for the organization and are capped at 10 an
-    hour.
+  - `PATCH /v1/apps/{app_uuid}`, `POST /v1/apps/{app_uuid}/offers` and
+    `PATCH /v1/apps/{app_uuid}/offers/{offer_uuid}`: they rewrite the app
+    profiles that drive generation, which a Sprite should not change behind
+    the user's back.
+  - `POST /v1/pages/meta/track-requests`: it only records a request that
+    Spiral approves separately; `submit` covers the agent's use.
   - `/mcp`: the MCP server uses OAuth with sign-in, not the API key.
   - There are no key, billing, member or user endpoints in the API.
 
@@ -141,6 +148,12 @@ answer 404 (`GET /v1/brands/<uuid>/nope`) or 405 (`POST
 not been run with a real key; the assertions follow the documented
 `PublicApiUsageSummary` schema. `node scripts/check-connectors.mjs spiral` and
 the ajv schema check pass.
+
+The four write routes added on 2026-12-03 (`POST /v1/collections`,
+`/v1/collections/<uuid>/ads`, `/v1/apps/<uuid>/competitors` and
+`/v1/pages/meta/submit`) also answered 401 to a made-up key, while `POST
+/v1/pages/meta/nope-route` answered 404, so they exist too. With the earlier
+routes that makes 58 `GET` and 12 `POST` method and path pairs.
 
 ## Icons
 

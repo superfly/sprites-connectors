@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://public-api.spiral.ad",
   "description": "Ad intelligence for Meta, TikTok, Snapchat and Google ads, Meta account analytics, and AI ad creative production",
-  "long_description": "Bring a Spiral public API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key reads the free `GET /v1/usage` balance. A Sprite can then search and rank brands, read Meta, TikTok, Snapchat and Google ads, EU reach, promoted links, creative patterns, creative maps and review insights, transcribe and analyze ads, read your connected Meta ad accounts, and create, edit and animate ad images for your apps, polling the results. Most data reads and every generation spend Spiral credits. Editing apps, offers and competitor lists, creating or filling collections, submitting Meta pages for tracking and the OAuth-only MCP server are not forwarded.",
+  "long_description": "Bring a Spiral public API key; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the key reads the free `GET /v1/usage` balance. A Sprite can then search and rank brands, read Meta, TikTok, Snapchat and Google ads, EU reach, promoted links, creative patterns, creative maps and review insights, transcribe and analyze ads, read your connected Meta ad accounts, create collections and save ads to them, add brands to an app's competitor list, submit Meta pages for tracking, and create, edit and animate ad images for your apps, polling the results. Most data reads and every generation spend Spiral credits. Editing apps and offers, Meta page track requests and the OAuth-only MCP server are not forwarded.",
   "website_url": "https://app.spiral.ad",
   "auth": "bearer",
   "allowed_paths": [
@@ -55,6 +55,7 @@
     {"methods": ["GET"], "pattern": "/v1/pages/meta/:meta_page_uuid/promoted-links"},
     {"methods": ["GET"], "pattern": "/v1/pages/meta/:meta_page_uuid/eu-reach"},
     {"methods": ["POST"], "pattern": "/v1/pages/meta/find-by-url"},
+    {"methods": ["POST"], "pattern": "/v1/pages/meta/submit"},
     {"methods": ["GET"], "pattern": "/v1/pages/tiktok/:page_uuid/ads"},
     {"methods": ["GET"], "pattern": "/v1/pages/snapchat/:page_uuid/ads"},
     {"methods": ["GET"], "pattern": "/v1/pages/google/:page_uuid/ads"},
@@ -70,9 +71,9 @@
 
     {"methods": ["GET"], "pattern": "/v1/apps"},
     {"methods": ["GET"], "pattern": "/v1/apps/:app_uuid"},
-    {"methods": ["GET"], "pattern": "/v1/apps/:app_uuid/competitors"},
-    {"methods": ["GET"], "pattern": "/v1/collections"},
-    {"methods": ["GET"], "pattern": "/v1/collections/:collection_uuid/ads"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/apps/:app_uuid/competitors"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/collections"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/collections/:collection_uuid/ads"},
 
     {"methods": ["GET"], "pattern": "/v1/concepts"},
     {"methods": ["POST"], "pattern": "/v1/generations/adapt-to-target"},
@@ -125,6 +126,20 @@
       "path": "/v1/ad-accounts"
     },
     {
+      "title": "Create a collection (free)",
+      "method": "POST",
+      "path": "/v1/collections",
+      "json": {"name": "Competitor research", "description": "Ads a Sprite found worth keeping"},
+      "notes": ["Returns the new collection's UUID. Set `is_private` to `true` to hide it from the rest of your organization."]
+    },
+    {
+      "title": "Save Meta ads to a collection (free); replace COLLECTION_UUID and AD_UUID",
+      "method": "POST",
+      "path": "/v1/collections/COLLECTION_UUID/ads",
+      "json": {"ad_platform": "meta", "ad_uuids": ["AD_UUID"]},
+      "notes": ["Up to 50 ads of one platform per request."]
+    },
+    {
       "title": "Create one ad image from a brief (3 credits per image)",
       "method": "POST",
       "path": "/v1/generations/create",
@@ -171,11 +186,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /v1/usage`, which is free. Over the API most data reads spend credits per item or report returned (0.002 to 0.50 credits each; an empty result is free), while your apps, collections list, ad accounts list, creative-map categories, concepts and generation polling are free. Brand review insights cost 1 credit per call. Creative patterns cost 2 credits per brand, and creative maps cost 2 per brand or 5 per category or subcategory, each charged once per scope per rolling 7 days. Transcripts cost 0.20 credits per video minute and need a balance of at least 3 credits to start. Creative analyses cost 0.05 (image) or 0.20 (video), once per ad per organization. Generating, remixing or adapting an ad costs 3 credits per image, resize, translate and AI edit 2 per image, and animation 2 per generated second. Spiral refuses a request up front with 402 when the balance cannot cover it. Each response reports `X-Credits-Charged` and `X-Credits-Remaining`."
+        "body": "Saving or testing the key reads `GET /v1/usage`, which is free. Over the API most data reads spend credits per item or report returned (0.002 to 0.50 credits each; an empty result is free), while your apps, collections list, ad accounts list, creative-map categories, concepts and generation polling are free, as are creating collections, saving ads to them, adding app competitors and submitting Meta pages. Brand review insights cost 1 credit per call. Creative patterns cost 2 credits per brand, and creative maps cost 2 per brand or 5 per category or subcategory, each charged once per scope per rolling 7 days. Transcripts cost 0.20 credits per video minute and need a balance of at least 3 credits to start. Creative analyses cost 0.05 (image) or 0.20 (video), once per ad per organization. Generating, remixing or adapting an ad costs 3 credits per image, resize, translate and AI edit 2 per image, and animation 2 per generated second. Spiral refuses a request up front with 402 when the balance cannot cover it. Each response reports `X-Credits-Charged` and `X-Credits-Remaining`."
       },
       {
         "title": "Scope",
-        "body": "Forwarded: `GET /v1/usage`; `GET` on brand search, discover and detail and their ad copy, EU reach, winners, top ads, promoted links, creative patterns and review insights; creative maps; Meta, TikTok, Snapchat and Google ad details, transcripts and creative analysis, Meta search, similar ads and EU reach; Meta, TikTok, Snapchat and Google page ads, Meta page promoted links and EU reach, and `POST /v1/pages/meta/find-by-url`; connected Meta ad accounts and ad insights; your apps, app competitors, collections and collection ads, read-only; `GET /v1/concepts`; `POST` on `/v1/generations/adapt-to-target`, `remix`, `create` and `/v1/generations/:generation_uuid/resize`, `translate`, `ai-edit` and `animate`; `GET /v1/generations/:concept_uuid` and `GET /v1/animations/:animation_uuid`. Editing apps and offers, adding competitors, creating or filling collections, Meta page tracking submissions and the MCP server are not forwarded."
+        "body": "Forwarded: `GET /v1/usage`; `GET` on brand search, discover and detail and their ad copy, EU reach, winners, top ads, promoted links, creative patterns and review insights; creative maps; Meta, TikTok, Snapchat and Google ad details, transcripts and creative analysis, Meta search, similar ads and EU reach; Meta, TikTok, Snapchat and Google page ads, Meta page promoted links and EU reach, and `POST /v1/pages/meta/find-by-url`; `POST /v1/pages/meta/submit`; connected Meta ad accounts and ad insights; your apps (read-only); `GET` and `POST` on your app competitors (`/v1/apps/:app_uuid/competitors`), collections (`/v1/collections`) and collection ads (`/v1/collections/:collection_uuid/ads`); `GET /v1/concepts`; `POST` on `/v1/generations/adapt-to-target`, `remix`, `create` and `/v1/generations/:generation_uuid/resize`, `translate`, `ai-edit` and `animate`; `GET /v1/generations/:concept_uuid` and `GET /v1/animations/:animation_uuid`. Editing apps and offers, Meta page track requests and the MCP server are not forwarded. Collections, competitors and page submissions a Sprite creates are attributed in the Spiral dashboard to the key's creator."
       },
       {
         "title": "Limits",
