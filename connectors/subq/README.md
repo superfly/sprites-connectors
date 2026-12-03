@@ -64,7 +64,10 @@ below was checked against SubQ's own documentation
 - Pricing (https://docs.subq.ai/using-the-api/models/): Savant 1.4 $0.10 per
   million input tokens, $0.01 cached input, $0.50 output (reasoning bills as
   output); Snap 1.2 $0.04 per million input tokens, output free. A 429 is not
-  charged. The Responses web search tool documents no separate charge.
+  charged. The Responses web search tool has no separate fee, but its usage
+  fields say a web search loop counts the input tokens once per round
+  (https://docs.subq.ai/endpoints/responses-api/#usage-fields), so the
+  Billing notice and the Responses example say so.
 - Rate limits (https://docs.subq.ai/using-the-api/rate-limits/): per
   organization and per model, in requests, tokens and concurrent requests per
   minute (Snap 1,200 RPM and 100 concurrent; Savant 250 RPM and 10 concurrent).

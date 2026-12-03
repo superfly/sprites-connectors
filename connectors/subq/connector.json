@@ -53,7 +53,7 @@
         "input": "Summarize the trade-offs of long-context models versus retrieval in two sentences.",
         "reasoning": {"effort": "low"}
       },
-      "notes": ["Every response is stored with a `conversation.id`; continue with `previous_response_id` or `conversation`. Add `tools: [{\"type\": \"web_search_preview\"}]` for server-side web search. Set `stream: true` for long requests."]
+      "notes": ["Every response is stored with a `conversation.id`; continue with `previous_response_id` or `conversation`. Add `tools: [{\"type\": \"web_search_preview\"}]` for server-side web search; each search round bills the input tokens again. Set `stream: true` for long requests."]
     },
     {
       "title": "Ask SubQ Snap a yes/no question (charged per input token to your SubQ credits)",
@@ -96,7 +96,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key calls `GET /v1/files?limit=1`, which runs no inference and costs nothing. SubQ Savant on `POST /v1/chat/completions` and `POST /v1/responses` costs $0.10 per million input tokens, $0.01 per million cached input tokens and $0.50 per million output tokens, and reasoning tokens bill as output. SubQ Snap on `POST /v1/systemone` costs $0.04 per million input tokens and output is free. Listing models, and uploading, listing and reading files and conversations run no inference. A request refused with 429 is not charged. A passing key check does not prove the organization has credits; SubQ answers 402 when they run out."
+        "body": "Saving or testing the key calls `GET /v1/files?limit=1`, which runs no inference and costs nothing. SubQ Savant on `POST /v1/chat/completions` and `POST /v1/responses` costs $0.10 per million input tokens, $0.01 per million cached input tokens and $0.50 per million output tokens, and reasoning tokens bill as output. With the `web_search_preview` tool, Responses counts the input tokens again for each search round. SubQ Snap on `POST /v1/systemone` costs $0.04 per million input tokens and output is free. Listing models, and uploading, listing and reading files and conversations run no inference. A request refused with 429 is not charged. A passing key check does not prove the organization has credits; SubQ answers 402 when they run out."
       },
       {
         "title": "Scope",
