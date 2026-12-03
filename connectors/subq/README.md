@@ -70,8 +70,10 @@ below was checked against SubQ's own documentation
   minute (Snap 1,200 RPM and 100 concurrent; Savant 250 RPM and 10 concurrent).
 - Data retention (https://docs.subq.ai/using-the-api/data-retention/): uploaded
   files and Responses turns are kept until deleted; Chat Completions and
-  Decisions inputs are deleted within 60 days. Because deletes are not
-  forwarded, a "Stored data" notice tells users this.
+  Decisions inputs are deleted within 60 days, except PDF and Word files sent
+  inline as `file_data` on Chat Completions, which are kept and cannot be
+  deleted through the API. Because deletes are not forwarded, a "Stored data"
+  notice tells users this, including the inline-file exception.
 - Left out on purpose:
   - `DELETE /v1/files/:file_id`, `DELETE /v1/conversations/:conversation_id`
     and `DELETE /v1/conversations/:conversation_id/items/:item_id`:

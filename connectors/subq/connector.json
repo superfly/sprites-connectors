@@ -104,7 +104,7 @@
       },
       {
         "title": "Stored data",
-        "body": "Files a Sprite uploads and every Responses turn stay stored by SubQ until deleted, and this connector does not forward deletes. Delete them with your key outside Sprites (`DELETE /v1/files/:file_id`, `DELETE /v1/conversations/:conversation_id`), or use Chat Completions, whose inputs SubQ deletes within 60 days."
+        "body": "Files a Sprite uploads and every Responses turn stay stored by SubQ until deleted, and this connector does not forward deletes. Delete them with your key outside Sprites (`DELETE /v1/files/:file_id`, `DELETE /v1/conversations/:conversation_id`). Chat Completions and Decisions inputs are deleted within 60 days, except a PDF or Word file sent inline as `file_data` on Chat Completions, which SubQ keeps and the API cannot delete; upload such files instead."
       }
     ],
     "usage_notes": [
