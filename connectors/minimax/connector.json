@@ -1,0 +1,112 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "minimax",
+  "display_name": "MiniMax",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.minimax.io",
+  "description": "MiniMax-M4 and other MiniMax language models through OpenAI-compatible Chat Completions and Anthropic-compatible Messages",
+  "long_description": "Bring an API key from the international MiniMax API Platform (platform.minimax.io); the gateway keeps it off your Sprite and sends it as a bearer token to api.minimax.io. Saving, replacing or testing the key lists models (GET /v1/models), which runs no inference and costs nothing. A Sprite can then call MiniMax-M4, MiniMax-M3.1-Flash and MiniMax-M3 through the OpenAI-compatible Chat Completions endpoint or the Anthropic-compatible Messages endpoint, with streaming, tool calls and image and video input. Chat completions and messages are billed per token to your MiniMax balance, or to your M Plan quota and then your M Plan Credits. The Responses API, token counting, speech, video, image and music generation, files, voice management, and account, key and billing pages are not forwarded. Keys from the China platform (api.minimax.cn) do not work here.",
+  "website_url": "https://platform.minimax.io/user-center/basic-information/interface-key",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["POST"], "pattern": "/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/anthropic/v1/messages"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/models",
+    "label": "models",
+    "expect": [
+      ["object", "text"],
+      ["data", "list"],
+      ["data[].id", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "List available models", "path": "/v1/models"},
+    {
+      "title": "Chat completion with MiniMax-M4, streamed (billed per token)",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "json": {
+        "model": "MiniMax-M4",
+        "messages": [{"role": "user", "content": "Explain what a Fly.io Sprite is in two sentences."}],
+        "reasoning_effort": "low",
+        "max_completion_tokens": 2048,
+        "stream": true,
+        "stream_options": {"include_usage": true}
+      },
+      "notes": ["MiniMax-M4 always thinks and defaults to `reasoning_effort: \"max\"`. Sprites waits 120 seconds for response headers and MiniMax has no request timeout parameter, so stream long requests and lower the effort. Thinking arrives on `reasoning_content`, the answer on `content`."]
+    },
+    {
+      "title": "Chat completion with MiniMax-M3.1-Flash (billed per token, cheaper)",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "json": {
+        "model": "MiniMax-M3.1-Flash",
+        "messages": [{"role": "user", "content": "Which is bigger, 9.11 or 9.9?"}],
+        "reasoning_effort": "low",
+        "max_completion_tokens": 1024
+      }
+    },
+    {
+      "title": "Anthropic-compatible Messages with MiniMax-M4, streamed (billed per token)",
+      "method": "POST",
+      "path": "/anthropic/v1/messages",
+      "json": {
+        "model": "MiniMax-M4",
+        "max_tokens": 2048,
+        "output_config": {"effort": "low"},
+        "messages": [{"role": "user", "content": "Explain what a Fly.io Sprite is in two sentences."}],
+        "stream": true
+      },
+      "notes": ["Point Anthropic SDKs at the gateway URL plus `/anthropic`. The key is sent as a bearer token, which MiniMax recommends over `x-api-key`; `anthropic-version` and other request headers are not forwarded and MiniMax does not require them. `output_config.effort` defaults to `max`, so lower it and stream to get response headers within 120 seconds. Thinking arrives as `thinking` content blocks; keep them unchanged in later turns."]
+    }
+  ],
+  "messages": {
+    "400": "MiniMax rejected the request (%{status}); check error.message; code 2013 is an invalid parameter, such as disabling thinking on MiniMax-M4 or MiniMax-M3.1-Flash",
+    "403": "MiniMax refused access to this model or path (permission_error); check that your key or M Plan covers the model",
+    "404": "MiniMax route or model not found; check GET /v1/models for current model ids",
+    "429": "MiniMax rate limit reached (200 requests a minute for the M-series models); retry later",
+    "500": "MiniMax server error; retry later",
+    "529": "MiniMax model overloaded; retry later",
+    "provider_unreachable": "Could not reach MiniMax; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["minimax", "minimax-m4", "minimax m3", "llm", "chat completions", "openai-compatible", "anthropic-compatible", "messages", "reasoning", "multimodal"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-pink-500/20",
+  "presentation": {
+    "tagline": "Call MiniMax-M4 from a Sprite without putting your MiniMax key on it.",
+    "setup": "Sign in at platform.minimax.io, open Account Management > API Keys and choose Create new secret key, then top up under Billing > Balance. M Plan subscribers can instead use the Subscription Key shown under Billing > M Plan. Keys from the China platform (minimaxi.com, API host api.minimax.cn) are separate and will not work.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key calls `GET /v1/models`, which runs no inference and costs nothing. `POST /v1/chat/completions` and `POST /anthropic/v1/messages` bill input, output and thinking tokens to your MiniMax balance (pay-as-you-go API key), or with a Subscription Key counts against your M Plan quota and, once that is used up, spends any purchased M Plan Credits at the pay-as-you-go price. Pay-as-you-go prices per million tokens: MiniMax-M4 $0.80 input, $3.10 output, $0.05 cache read; MiniMax-M3.1-Flash $0.15, $0.60 and $0.015; legacy MiniMax-M3 $0.30, $1.20 and $0.06 up to 512K input tokens and double above, with `service_tier: \"priority\"` costing 1.5 times that. Thinking is always on for these models and its tokens count as output. A passing key check does not prove the account has balance; MiniMax reports insufficient balance as error 1008."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/models`, `POST /v1/chat/completions` and `POST /anthropic/v1/messages` are forwarded. Anthropic-compatible token counting and model routes, the Responses API, speech, video, image and music generation, files, voice management, and API key, billing and account pages are not."
+      },
+      {
+        "title": "International platform only",
+        "body": "This connector calls api.minimax.io with keys from platform.minimax.io. Keys from MiniMax's China platform (API host api.minimax.cn) are rejected here."
+      }
+    ],
+    "usage_notes": [
+      "Point OpenAI SDKs at the gateway URL plus `/v1`. Supported models are `MiniMax-M4`, `MiniMax-M3.1-Flash` and `MiniMax-M3`; an M Plan Subscription Key covers only M4 and M3.1-Flash. `temperature`, `top_p`, `presence_penalty` and `frequency_penalty` are ignored, `n` must be 1, and the old `function_call` is not supported (use `tools`).",
+      "`reasoning_effort` accepts `low`, `medium`, `high`, `xhigh` and `max` (default `max`). `none` and `thinking: {\"type\": \"disabled\"}` answer 400 on M4 and M3.1-Flash. Thinking tokens count toward `max_completion_tokens`, so a small limit can end with `finish_reason: \"length\"` and empty `content`.",
+      "On `/anthropic/v1/messages`, use `output_config.effort` (`low` to `max`, default `max`) and `max_tokens`, which thinking tokens count toward. `tool_choice` supports only `auto`; `temperature`, `top_p`, `top_k`, `stop_sequences`, `mcp_servers`, `context_management` and `container` are ignored. MiniMax-M3 does not think on this route unless `thinking: {\"type\": \"adaptive\"}` is set.",
+      "Errors are `{\"type\": \"error\", \"error\": {\"type\": \"...\", \"message\": \"... (code)\", \"http_code\": \"...\"}, \"request_id\": \"...\"}`; a wrong key is 401 `authorized_error` (1004), or `authentication_error` on the Messages route, which also uses Anthropic's `permission_error` (403), `not_found_error` (404), `rate_limit_error` (429) and an overloaded 529. Completion responses carry `base_resp.status_code`, where 0 is success and other values follow MiniMax's error code list (1002 rate limit, 1008 insufficient balance, 1026 and 1027 sensitive content).",
+      "Images (up to 10 MB) and videos (up to 50 MB) can be sent as URLs or base64 data URLs in `image_url` and `video_url` content parts, or as `image` and `video` blocks on the Messages route. The Files API, which larger videos need, is not forwarded."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
