@@ -13,7 +13,13 @@ Community submission (`owner: community`), not submitted by MiniMax.
 - Authentication: `Authorization: Bearer <key>`. Every OpenAPI page used
   here declares `servers: https://api.minimax.io` and a `bearerAuth`
   security scheme. The OpenAI SDK base is `https://api.minimax.io/v1`
-  (https://platform.minimax.io/docs/api-reference/text-openai-api).
+  (https://platform.minimax.io/docs/api-reference/text-openai-api) and the
+  Anthropic SDK base `https://api.minimax.io/anthropic`
+  (https://platform.minimax.io/docs/api-reference/text-anthropic-api). The
+  Messages OpenAPI also accepts `x-api-key` but calls Bearer the
+  recommended scheme, and Bearer wins when both are sent. It lists only
+  `Content-Type` as a required header, so `anthropic-version` is not
+  needed; no request headers are forwarded.
 - International platform only. The China platform (API host
   `api.minimax.cn`) has its own keys and would be a separate connector.
 - Probe: `GET /v1/models`,
@@ -29,7 +35,14 @@ Community submission (`owner: community`), not submitted by MiniMax.
 - Routes:
   - `GET /v1/models`: https://platform.minimax.io/docs/api-reference/models/openai/list-models
   - `POST /v1/chat/completions`: https://platform.minimax.io/docs/api-reference/text-chat-openai
-  Supported models on this route are `MiniMax-M4`, `MiniMax-M3.1-Flash`
+  - `POST /anthropic/v1/messages`: https://platform.minimax.io/docs/api-reference/text-chat-anthropic
+    (guide: https://platform.minimax.io/docs/api-reference/text-anthropic-api).
+    MiniMax calls this the recommended path. Thinking depth is
+    `output_config.effort`, thinking comes back as `thinking` blocks,
+    `tool_choice` supports only `auto`, and several Anthropic parameters
+    are ignored (listed in a usage note). MiniMax-M3 does not think here
+    unless `thinking.type` is `adaptive`.
+  Supported models on both inference routes are `MiniMax-M4`, `MiniMax-M3.1-Flash`
   and `MiniMax-M3` (https://platform.minimax.io/docs/guides/text-generation,
   https://platform.minimax.io/docs/guides/models-intro; M4 was released on
   2026-12-03, https://platform.minimax.io/docs/release-notes/models). The
@@ -49,10 +62,10 @@ Community submission (`owner: community`), not submitted by MiniMax.
   also says.
 - Timeouts: Sprites waits 120 seconds for response headers. M4 and
   M3.1-Flash always think and default to `reasoning_effort: "max"`; the
-  Chat Completions API has no request timeout parameter. The M4 example
-  therefore streams, sets `reasoning_effort: "low"` and caps
-  `max_completion_tokens`; the Flash example sets low effort and a small
-  cap.
+  Chat Completions and Messages APIs have no request timeout parameter.
+  The M4 examples therefore stream, set low effort (`reasoning_effort` or
+  `output_config.effort`) and cap the output tokens; the Flash example
+  sets low effort and a small cap.
 - Rate limits: https://platform.minimax.io/docs/guides/rate-limits. The
   M-series models share 200 RPM and 10,000,000 TPM. No rate-limit or
   request-id response headers are documented, so none are forwarded
@@ -64,12 +77,18 @@ Community submission (`owner: community`), not submitted by MiniMax.
   `authorized_error` "... (1004)". Completion responses also carry
   `base_resp.status_code` (0 success; 1002 rate limit, 1008 insufficient
   balance, 1026/1027 sensitive content, 2013 invalid parameters).
-  Disabling thinking on M4 or M3.1-Flash is a 400 (2013).
+  Disabling thinking on M4 or M3.1-Flash is a 400 (2013). The Messages
+  route uses Anthropic-style types instead: 400
+  `invalid_request_error`, 401 `authentication_error`, 403
+  `permission_error` (no access to the model or path), 404
+  `not_found_error`, 413 `request_too_large`, 429 `rate_limit_error`,
+  500 `api_error` and 529 overloaded. The probe uses `GET /v1/models`, so
+  the Messages 403 does not affect the key check.
 - Left out on purpose (later slices or never):
-  - The Anthropic-compatible routes under `/anthropic` (Messages, models),
-    the Responses API and input-token estimation: MiniMax recommends the
-    Anthropic route, but this first slice keeps to the OpenAI-compatible
-    one the candidate named. They are on the same origin and can be added.
+  - The other Anthropic-compatible routes (`/anthropic/v1/messages/count_tokens`
+    and the Anthropic-format model list and detail), the Responses API and
+    its input-token estimation: not needed for inference in this slice;
+    they are on the same origin and can be added.
   - `GET /v1/models/{model}`: not needed beyond the list.
   - Speech (T2A, async T2A, speech-to-text), voice cloning, design and
     deletion, video and image generation, music and lyrics: separate
@@ -90,7 +109,11 @@ answered 401 `{"type": "error", "error": {"type": "authorized_error",
 "request_id": "..."}` on `GET /v1/models`, and the made-up key answered the
 same 401 on `POST /v1/chat/completions`. Unknown paths (`GET
 /v1/does-not-exist`) and `GET /v1/chat/completions` answered 404, so the
-401s show both allowed routes exist.
+401s show both routes exist. On 2026-12-04 `POST /anthropic/v1/messages`
+with the made-up key as a bearer token and no `anthropic-version` header
+answered 401 `{"type": "error", "error": {"type": "authentication_error",
+...}}`, while `GET` on it and `POST /anthropic/v1/nope` answered 404, so
+that route exists too.
 
 **The probe has not been run with a real key**, and no fixture is
 recorded; no MiniMax key was available. The assertions follow the
@@ -104,6 +127,9 @@ Still open, each needing a real key:
 - Run it with an M Plan Subscription Key, and with a key from an account
   with no balance. The docs do not say what `GET /v1/models` returns for
   either.
+- Send `POST /anthropic/v1/messages` with a real key and no
+  `anthropic-version` header and confirm 200; the docs do not require the
+  header, but that has only been tried with a made-up key.
 
 `node scripts/check-connectors.mjs minimax` and the ajv schema check pass.
 
