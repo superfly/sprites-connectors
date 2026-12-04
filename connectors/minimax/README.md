@@ -34,6 +34,9 @@ Community submission (`owner: community`), not submitted by MiniMax.
   https://platform.minimax.io/docs/guides/models-intro; M4 was released on
   2026-12-03, https://platform.minimax.io/docs/release-notes/models). The
   chat OpenAPI enum still lists only M3.1-Flash and M3; the guides use M4.
+  M Plan covers only M4 and M3.1-Flash
+  (https://platform.minimax.io/docs/m-plan/intro), so a usage note says a
+  Subscription Key cannot call M3.
 - Pricing (https://platform.minimax.io/docs/pricing/overview), per million
   tokens: MiniMax-M4 $0.80 input, $3.10 output, $0.05 cache read;
   MiniMax-M3.1-Flash $0.15, $0.60, $0.015. Legacy MiniMax-M3 is $0.30,

@@ -85,7 +85,7 @@
       }
     ],
     "usage_notes": [
-      "Point OpenAI SDKs at the gateway URL plus `/v1`. Supported models are `MiniMax-M4`, `MiniMax-M3.1-Flash` and `MiniMax-M3`; `temperature`, `top_p`, `presence_penalty` and `frequency_penalty` are ignored, `n` must be 1, and the old `function_call` is not supported (use `tools`).",
+      "Point OpenAI SDKs at the gateway URL plus `/v1`. Supported models are `MiniMax-M4`, `MiniMax-M3.1-Flash` and `MiniMax-M3`; an M Plan Subscription Key covers only M4 and M3.1-Flash. `temperature`, `top_p`, `presence_penalty` and `frequency_penalty` are ignored, `n` must be 1, and the old `function_call` is not supported (use `tools`).",
       "`reasoning_effort` accepts `low`, `medium`, `high`, `xhigh` and `max` (default `max`). `none` and `thinking: {\"type\": \"disabled\"}` answer 400 on M4 and M3.1-Flash. Thinking tokens count toward `max_completion_tokens`, so a small limit can end with `finish_reason: \"length\"` and empty `content`.",
       "Errors are `{\"type\": \"error\", \"error\": {\"type\": \"...\", \"message\": \"... (code)\", \"http_code\": \"...\"}, \"request_id\": \"...\"}`; a wrong key is 401 `authorized_error` (1004). Completion responses carry `base_resp.status_code`, where 0 is success and other values follow MiniMax's error code list (1002 rate limit, 1008 insufficient balance, 1026 and 1027 sensitive content).",
       "Images (up to 10 MB) and videos (up to 50 MB) can be sent as URLs or base64 data URLs in `image_url` and `video_url` content parts. The Files API, which larger videos need, is not forwarded."
