@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://api.minimax.io",
   "description": "MiniMax-M4 and other MiniMax language models through the OpenAI-compatible Chat Completions API",
-  "long_description": "Bring an API key from the international MiniMax API Platform (platform.minimax.io); the gateway keeps it off your Sprite and sends it as a bearer token to api.minimax.io. Saving, replacing or testing the key lists models (GET /v1/models), which runs no inference and costs nothing. A Sprite can then call MiniMax-M4, MiniMax-M3.1-Flash and MiniMax-M3 through the OpenAI-compatible Chat Completions endpoint, with streaming, tool calls and image and video input. Chat completions are billed per token to your MiniMax balance or M Plan. The Anthropic-compatible and Responses endpoints, speech, video, image and music generation, files, voice management, and account, key and billing pages are not forwarded. Keys from the China platform (api.minimax.cn) do not work here.",
+  "long_description": "Bring an API key from the international MiniMax API Platform (platform.minimax.io); the gateway keeps it off your Sprite and sends it as a bearer token to api.minimax.io. Saving, replacing or testing the key lists models (GET /v1/models), which runs no inference and costs nothing. A Sprite can then call MiniMax-M4, MiniMax-M3.1-Flash and MiniMax-M3 through the OpenAI-compatible Chat Completions endpoint, with streaming, tool calls and image and video input. Chat completions are billed per token to your MiniMax balance, or to your M Plan quota and then your M Plan Credits. The Anthropic-compatible and Responses endpoints, speech, video, image and music generation, files, voice management, and account, key and billing pages are not forwarded. Keys from the China platform (api.minimax.cn) do not work here.",
   "website_url": "https://platform.minimax.io/user-center/basic-information/interface-key",
   "auth": "bearer",
   "allowed_paths": [
@@ -73,7 +73,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key calls `GET /v1/models`, which runs no inference and costs nothing. `POST /v1/chat/completions` bills input, output and thinking tokens to your MiniMax balance (pay-as-you-go) or counts against your M Plan limits (Subscription Key). Pay-as-you-go prices per million tokens: MiniMax-M4 $0.80 input, $3.10 output, $0.05 cache read; MiniMax-M3.1-Flash $0.15, $0.60 and $0.015. Thinking is always on for these models and its tokens count as output. A passing key check does not prove the account has balance; MiniMax reports insufficient balance as error 1008."
+        "body": "Saving or testing the key calls `GET /v1/models`, which runs no inference and costs nothing. `POST /v1/chat/completions` bills input, output and thinking tokens to your MiniMax balance (pay-as-you-go API key), or with a Subscription Key counts against your M Plan quota and, once that is used up, spends any purchased M Plan Credits at the pay-as-you-go price. Pay-as-you-go prices per million tokens: MiniMax-M4 $0.80 input, $3.10 output, $0.05 cache read; MiniMax-M3.1-Flash $0.15, $0.60 and $0.015; legacy MiniMax-M3 $0.30, $1.20 and $0.06 up to 512K input tokens and double above, with `service_tier: \"priority\"` costing 1.5 times that. Thinking is always on for these models and its tokens count as output. A passing key check does not prove the account has balance; MiniMax reports insufficient balance as error 1008."
       },
       {
         "title": "Scope",

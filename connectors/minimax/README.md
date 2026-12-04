@@ -36,10 +36,14 @@ Community submission (`owner: community`), not submitted by MiniMax.
   chat OpenAPI enum still lists only M3.1-Flash and M3; the guides use M4.
 - Pricing (https://platform.minimax.io/docs/pricing/overview), per million
   tokens: MiniMax-M4 $0.80 input, $3.10 output, $0.05 cache read;
-  MiniMax-M3.1-Flash $0.15, $0.60, $0.015. MiniMax-M3 is a legacy model with
-  a 1.5x `service_tier: "priority"` option. The Billing notice states the
-  M4 and M3.1-Flash prices. M Plan usage is counted against 5-hour and
-  weekly limits instead (https://platform.minimax.io/docs/m-plan/intro).
+  MiniMax-M3.1-Flash $0.15, $0.60, $0.015. Legacy MiniMax-M3 is $0.30,
+  $1.20, $0.06 up to 512K input tokens and double above, with a 1.5x
+  `service_tier: "priority"` option. The Billing notice states all three.
+  M Plan usage is counted against 5-hour and weekly limits instead
+  (https://platform.minimax.io/docs/m-plan/intro); once those are used
+  up, purchased Credits are spent by default at the pay-as-you-go price
+  (https://platform.minimax.io/docs/m-plan/faq), which the Billing notice
+  also says.
 - Timeouts: Sprites waits 120 seconds for response headers. M4 and
   M3.1-Flash always think and default to `reasoning_effort: "max"`; the
   Chat Completions API has no request timeout parameter. The M4 example
