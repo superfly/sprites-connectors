@@ -1,15 +1,15 @@
-# ZeroGPU
+# Herogpu
 
-Submitted by ZeroGPU (owner: vendor).
+Submitted by herogpu (owner: vendor). Herogpu is the new name of ZeroGPU. The
+connector keeps its `zerogpu` name, so existing connections keep working; only
+what users read, the base URL and the icons changed.
 
 ## API documentation
 
-- `POST /v1/chat/completions`: https://docs.zerogpu.ai/api-reference/chat-completions
-- `POST /v1/responses`: https://docs.zerogpu.ai/api-reference/responses
-- `GET /v1/me` (the probe): https://docs.zerogpu.ai/integrations/sprites#how-key-validation-works
-  (our Sprites guide, which we publish when this connector ships; "The probe" below
-  documents the endpoint in full until then)
-- Model IDs used in the examples: https://docs.zerogpu.ai/docs/model-catalog
+- `POST /v1/chat/completions`: https://docs.herogpu.com/api-reference/chat-completions
+- `POST /v1/responses`: https://docs.herogpu.com/api-reference/responses
+- `GET /v1/me` (the probe): https://docs.herogpu.com/integrations/sprites#how-key-validation-works
+- Model IDs used in the examples: https://docs.herogpu.com/docs/model-catalog
 
 ## The probe
 
@@ -28,7 +28,7 @@ replaced by placeholders.
 
 ## Project scoping
 
-Each ZeroGPU API key belongs to exactly one project, and the API derives the
+Each herogpu API key belongs to exactly one project, and the API derives the
 project from the key. The `x-project-id` header is ignored by the API, so it is
 not in `forward_request_headers`.
 
@@ -39,9 +39,8 @@ request). `retry-after` comes back on `429` rate-limit responses.
 
 ## Icons
 
-Both icons come from ZeroGPU's own logo, the dark favicon served by our
-dashboard at https://platform.zerogpu.ai/assets/favicon_dark.svg. ZeroGPU owns the mark and submits it here for
-this listing. `icon.svg` is the logo as we draw it (black disc, green ring and
-halves) without the square favicon background, cropped to the circle.
-`mark.svg` is the ring and the two halves alone, with every fill set to
-`currentColor`.
+Both icons come from the herogpu brand kit, which herogpu owns and submits
+here for this listing. `icon.svg` is the brand kit's ink avatar: the bolt
+(cream top, vermilion bottom) on the ink disc. `mark.svg` is the same bolt
+with both halves filled with `currentColor`, as in the brand kit's one-colour
+marks.
