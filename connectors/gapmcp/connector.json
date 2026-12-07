@@ -70,7 +70,8 @@
         {"name": "mcp-session-id", "value": "SESSION_ID"},
         {"name": "mcp-protocol-version", "value": "2025-06-18"}
       ],
-      "json": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "account_status", "arguments": {}}}
+      "json": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "account", "arguments": {"action": "account_status"}}},
+      "notes": ["GapMCP groups its actions into 15 tools (`account`, `email`, `sms_fax`, `postal_mail` and so on), each taking an `action` argument; its docs page lists the actions by name. Take the tool names and schemas from `tools/list`."]
     },
     {
       "title": "Read what happened since you last looked (free); replace SESSION_ID",
@@ -81,7 +82,7 @@
         {"name": "mcp-session-id", "value": "SESSION_ID"},
         {"name": "mcp-protocol-version", "value": "2025-06-18"}
       ],
-      "json": {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "events_recent", "arguments": {}}},
+      "json": {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "account", "arguments": {"action": "events_recent"}}},
       "notes": ["Form answers, votes, signatures, bookings, payments, emails, texts and faxes. Pass the returned cursor next time. To end a session, send `DELETE /mcp` with its `Mcp-Session-Id` header."]
     }
   ],
@@ -116,13 +117,13 @@
       },
       {
         "title": "Events",
-        "body": "GapMCP can tell an agent when someone replies, votes, signs, books or pays. Polling (`events/poll`, or the `events_recent` tool) and the `events/stream` push stream go through the gateway like any other MCP request; the gateway may close a long-lived stream, so reconnect or fall back to polling. `events/subscribe` delivers by webhook, which needs a public URL on the Sprite that GapMCP can reach; the gateway does not receive webhooks."
+        "body": "GapMCP can tell an agent when someone replies, votes, signs, books or pays. Polling (`events/poll`, or the `account` tool's `events_recent` action) and the `events/stream` push stream go through the gateway like any other MCP request; the gateway may close a long-lived stream, so reconnect or fall back to polling. `events/subscribe` delivers by webhook, which needs a public URL on the Sprite that GapMCP can reach; the gateway does not receive webhooks."
       }
     ],
     "usage_notes": [
       "GapMCP speaks MCP Streamable HTTP at `/mcp`. Send `Accept: application/json, text/event-stream`; a response may be JSON or a server-sent event stream. With `initialize`, keep the `Mcp-Session-Id` header it returns and send it, with `Mcp-Protocol-Version`, on every later request. Clients on protocol `2026-07-28`, which GapMCP's server card advertises, skip `initialize` and send `Mcp-Method` (and `Mcp-Name` for `tools/call` and `events/*`) instead; both are forwarded. `GET /mcp` is not supported by GapMCP (405).",
       "A wrong or missing key is HTTP 401 with JSON-RPC error code `-32001`.",
-      "Some tools, such as `postcard_send` and `gap_respond`, are built to show the user a draft and wait for a yes. An agent on the Sprite should not confirm them without asking you."
+      "Some actions, such as `postcard_send` and `gap_respond`, are built to show the user a draft and wait for a yes. An agent on the Sprite should not confirm them without asking you."
     ],
     "mark_svg": {"file": "mark.svg"}
   }

@@ -13,8 +13,14 @@ Community submission (`owner: community`), not submitted by GapMCP.
   of scope.
 - Tools and events: the same docs page lists every tool and the events of the
   MCP events extension (`io.modelcontextprotocol/events`: `events/list`,
-  `events/poll`, `events/stream`, `events/subscribe`), plus the
-  `events_recent` tool for clients without the extension.
+  `events/poll`, `events/stream`, `events/subscribe`), plus
+  `events_recent` for clients without the extension. The docs page lists
+  actions such as `account_status` as if each were a tool, but the server
+  card (https://gapmcp.com/.well-known/mcp/server-card.json, checked
+  2026-12-07) has 15 tools that each take an `action` argument: `account`
+  (`account_status`, `events_recent`), `email`, `sms_fax`, `postal_mail`,
+  `web`, `payments` and so on. The examples follow the server card. Without a
+  key, `tools/list` itself could not be checked.
 - Prices: https://www.gapmcp.com/pricing. 1 credit = 1 US cent. Texts, faxes,
   fax numbers, paper mail and domains spend credits; the rest is free within
   daily limits.
