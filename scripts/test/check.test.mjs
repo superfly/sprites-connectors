@@ -66,6 +66,82 @@ test("fixtures/ holds directories named after connectors with probe_<status>.jso
   }
 });
 
+// Icons are checked against an allowlist on a parsed tree. Each payload
+// below passed the regex denylist this replaced (superfly/security-findings
+// #39, #40, #41).
+test("icons may use only allowed SVG elements, attributes and local references", () => {
+  const root = sandbox();
+  const icon = (body) =>
+    writeFileSync(join(root, "examples", "exa", "icon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${body}</svg>`);
+  const png = "data:image/png;base64,iVBORw0KGgo=";
+  try {
+    for (const body of [
+      '<defs><linearGradient id="exa-g"><stop offset="0" stop-color="#fff"/></linearGradient></defs><path d="M0 0h24v24H0z" fill="url(#exa-g)"/>',
+      "<g id='exa-a'><rect width=\"24\" height=\"24\" rx=\"4\"/></g><use href=\"#exa-a\"/>",
+      `<image width="24" height="24" href="${png}"/>`,
+      '<title>Exa</title><circle cx="12" cy="12" r="10"/>',
+    ]) {
+      icon(body);
+      assert.deepEqual(messages(root), [], body);
+    }
+    const rejected = [
+      ['<rect width="24" height="24" onclick ="alert(1)"/>', /<rect> has onclick=/],
+      ['<animate attributeName="x" dur="1s" onbegin ="alert(1)"/>', /<animate>, which is not/],
+      ['<path d="M0 0" fill="x"onload="alert(1)"/>', /<path> is malformed/],
+      ['<script href="https://evil.example/x.js"></script>', /<script>, which is not an allowed SVG element/],
+      ['<foreignObject><div/></foreignObject>', /<foreignObject>, which is not/],
+      ['<a href="javascript:alert(1)"><rect width="24" height="24"/></a>', /<a>, which is not/],
+      ['<use href="data:image/svg+xml;base64,PHN2Zz4=#x"/>', /<use> href must be/],
+      ['<image href="data:image/svg+xml;base64,PHN2Zz4="/>', /<image> href must be/],
+      ['<image href="https://evil.example/t.png"/>', /<image> href must be/],
+      ["<image href=https://evil.example/t.png />", /<image> is malformed/],
+      ['<use xlink:href="#other-x"/>', /<use> xlink:href must be a #exa-/],
+      ['<a href="java&#115;cript:alert(1)"/>', /contains &/],
+      ["<style>@import url(https://evil.example/x.css);</style>", /text in <style>/],
+      ['<rect class="fixed inset-0 z-50" width="24" height="24"/>', /<rect> has class=/],
+      ['<rect style="position:fixed" width="24" height="24"/>', /<rect> has style=/],
+      ['<rect fill="url(https://evil.example/t.gif)" width="24" height="24"/>', /may only use url\(#exa-/],
+      ['<rect fill="url(#other-g)" width="24" height="24"/>', /may only use url\(#exa-/],
+      ['<rect mask="u\\72l(https://evil.example/m.svg)"/>', /<rect> is malformed/],
+      ["<rect mask=\"image-set('https://evil.example/m.png' 1x)\"/>", /<rect> is malformed/],
+      ["<g id='anything'/>", /id "anything" must start with "exa-"/],
+      ["<!-- hi --><path d=\"M0 0\"/>", /markup that is not an element/],
+      ["alert(1)", /has text in <svg>; only <title> and <desc> hold text/],
+    ];
+    for (const [body, why] of rejected) {
+      icon(body);
+      assert.match(messages(root).join("\n"), why, body);
+    }
+    for (const [file, why] of [
+      ["<svg/onload=alert(1)></svg>", /<svg> is malformed/],
+      ['<svg xmlns="https://evil.example/ns"></svg>', /xmlns must be http:\/\/www\.w3\.org\/2000\/svg/],
+      ['<svg viewBox="0 0 1 1"></svg><iframe srcdoc="x"></iframe>', /more than one top-level element/],
+      ['<svg viewBox="0 0 1 1"></svg>&lt;script&gt;', /contains &/],
+      ['<g><path d="M0 0"/></g>', /must be a single <svg> element/],
+      ['<svg viewBox="0 0 1 1"><g></svg>', /misplaced closing tag/],
+    ]) {
+      writeFileSync(join(root, "examples", "exa", "icon.svg"), file);
+      assert.match(messages(root).join("\n"), why, file);
+    }
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("a mark draws only in currentColor outside its masks", () => {
+  const root = sandbox();
+  const mark = (body) =>
+    writeFileSync(join(root, "examples", "exa", "mark.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">${body}</svg>`);
+  try {
+    mark('<mask id="exa-m"><rect width="24" height="24" fill="#fff"/></mask><path d="M0 0h9v9z" mask="url(#exa-m)"/>');
+    assert.deepEqual(messages(root), []);
+    mark('<path d="M0 0h9v9z" stroke="#000"/>');
+    assert.match(messages(root)[0], /mark\.svg mixes inks: #000/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
 test("a community connector and a fixture for it pass together", () => {
   const root = sandbox();
   try {

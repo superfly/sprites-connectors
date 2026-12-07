@@ -32,21 +32,136 @@ export function listConnectors(root) {
   });
 }
 
-function svgChecks(fail, name, file, svg, { singleInk }) {
-  if (!svg.includes("<svg")) fail(`${file} does not contain <svg`);
-  if (/<script|\son\w+=|<foreignObject|javascript:/i.test(svg))
-    fail(`${file} contains script, event handlers or foreignObject`);
-  // Embedded raster marks (data:image/...) are fine; anything fetched is not.
-  if (/\bhref\s*=\s*["'](?!#|data:image\/)/i.test(svg)) fail(`${file} references an external resource`);
-  for (const [, id] of svg.matchAll(/\sid="([^"]*)"/g)) {
-    if (!id.startsWith(`${name}-`)) fail(`${file} id "${id}" must start with "${name}-"`);
-  }
-  if (singleInk && svg.includes("currentColor")) {
-    const body = svg.replace(/<mask\b[\s\S]*?<\/mask>/g, "");
-    for (const [, value] of body.matchAll(/(?:fill|stroke|stop-color|color)="([^"]+)"/g)) {
-      if (value !== "none" && value !== "currentColor")
-        fail(`${file} mixes inks: ${value} (a mark uses only currentColor and none)`);
+// Icons ship to every Sprites user and some dashboards inline them, so an
+// icon is parsed and every element and attribute must be on these lists.
+// Anything else, including script, event handlers, <style>, style=, class=,
+// links, animation and foreign content, fails. The parser is deliberately
+// stricter than XML or HTML (no comments, entities, CDATA or processing
+// instructions; quoted attribute values separated by whitespace) so that a
+// browser cannot read the file differently from this check.
+const SVG_ELEMENTS = new Set([
+  "svg", "g", "defs", "title", "desc", "symbol", "use", "image",
+  "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
+  "linearGradient", "radialGradient", "stop", "clipPath", "mask",
+  "filter", "feBlend", "feColorMatrix", "feComponentTransfer", "feComposite",
+  "feFlood", "feFuncA", "feFuncB", "feFuncG", "feFuncR", "feGaussianBlur",
+  "feMerge", "feMergeNode", "feOffset",
+]);
+const SVG_ATTRIBUTES = new Set([
+  "id", "xmlns", "xmlns:xlink", "version", "viewBox", "preserveAspectRatio",
+  "x", "y", "width", "height", "d", "points", "cx", "cy", "r", "rx", "ry",
+  "x1", "y1", "x2", "y2", "fx", "fy", "fr", "transform",
+  "fill", "fill-opacity", "fill-rule", "clip-rule", "clip-path", "mask", "filter", "opacity",
+  "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
+  "stroke-dasharray", "stroke-dashoffset", "stroke-opacity", "vector-effect",
+  "color", "shape-rendering", "offset", "stop-color", "stop-opacity",
+  "gradientUnits", "gradientTransform", "spreadMethod",
+  "clipPathUnits", "maskUnits", "maskContentUnits", "filterUnits", "primitiveUnits",
+  "color-interpolation-filters", "in", "in2", "result", "type", "values", "operator",
+  "k1", "k2", "k3", "k4", "mode", "flood-color", "flood-opacity", "stdDeviation", "dx", "dy",
+  "slope", "intercept", "amplitude", "exponent", "tableValues",
+  "href", "xlink:href",
+]);
+const NAMESPACES = { xmlns: "http://www.w3.org/2000/svg", "xmlns:xlink": "http://www.w3.org/1999/xlink" };
+// Embedded raster images are fine; an embedded SVG could hide markup from these checks.
+const RASTER_DATA_URL = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+// Parses `text` into {name, attrs: Map, children}; throws a message on
+// anything outside the subset described above.
+export function parseSvg(text) {
+  if (/[^\t\n\r\u0020-\u007e\u00a0-\uffff]/.test(text)) throw "contains control characters";
+  if (text.includes("&")) throw "contains & (entities and character references are not allowed)";
+  const ws = /[\t\n\r ]*/y;
+  const name = /[A-Za-z][A-Za-z0-9]*/y;
+  // Values hold no quotes or backslashes, so CSS read from a presentation
+  // attribute has no strings (image-set('...')) or escapes (u\72l(...)).
+  const attr = /[\t\n\r ]+([A-Za-z][A-Za-z0-9:-]*)[\t\n\r ]*=[\t\n\r ]*(?:"([^"'<\\]*)"|'([^"'<\\]*)')/y;
+  const close = /<\/([A-Za-z][A-Za-z0-9]*)[\t\n\r ]*>/y;
+  const textRun = /[^<]*/y;
+  const at = (re, pos) => ((re.lastIndex = pos), re.exec(text));
+  let pos = at(ws, 0)[0].length;
+  const root = { children: [] };
+  const stack = [root];
+  while (pos < text.length) {
+    const parent = stack.at(-1);
+    if (text.startsWith("</", pos)) {
+      const m = at(close, pos);
+      if (!m || stack.length === 1 || m[1] !== parent.name) throw `has a misplaced closing tag at offset ${pos}`;
+      stack.pop();
+      pos += m[0].length;
+    } else if (text[pos] === "<") {
+      const m = at(name, pos + 1);
+      if (!m) throw `has markup that is not an element at offset ${pos}`;
+      if (stack.length === 1 && root.children.length) throw "has more than one top-level element";
+      const node = { name: m[0], attrs: new Map(), children: [] };
+      pos += 1 + m[0].length;
+      for (let a; (a = at(attr, pos)); pos += a[0].length) {
+        if (node.attrs.has(a[1])) throw `<${node.name}> repeats ${a[1]}`;
+        node.attrs.set(a[1], a[2] ?? a[3]);
+      }
+      pos += at(ws, pos)[0].length;
+      parent.children.push(node);
+      if (text.startsWith("/>", pos)) pos += 2;
+      else if (text[pos] === ">") (pos += 1), stack.push(node);
+      else throw `<${node.name}> is malformed at offset ${pos}`;
+    } else {
+      const run = at(textRun, pos)[0];
+      if (run.trim() && !["title", "desc"].includes(parent.name))
+        throw `has text ${parent.name ? `in <${parent.name}>` : "outside <svg>"}; only <title> and <desc> hold text`;
+      pos += run.length;
     }
+  }
+  if (stack.length > 1) throw `<${stack.at(-1).name}> is not closed`;
+  if (root.children.length !== 1 || root.children[0].name !== "svg") throw "must be a single <svg> element";
+  return root.children[0];
+}
+
+const walk = (node, visit) => {
+  visit(node);
+  for (const child of node.children) walk(child, visit);
+};
+
+function svgChecks(fail, name, file, svg, { singleInk }) {
+  let root;
+  try {
+    root = parseSvg(svg);
+  } catch (message) {
+    fail(`${file} ${message}`);
+    return;
+  }
+  const localRef = new RegExp(`^#${name}-[A-Za-z0-9_-]+$`);
+  const localUrl = new RegExp(`^url\\(#${name}-[A-Za-z0-9_-]+\\)$`);
+  walk(root, ({ name: element, attrs }) => {
+    if (!SVG_ELEMENTS.has(element)) {
+      fail(`${file} has <${element}>, which is not an allowed SVG element`);
+      return;
+    }
+    for (const [attribute, value] of attrs) {
+      if (!SVG_ATTRIBUTES.has(attribute)) {
+        fail(`${file} <${element}> has ${attribute}=, which is not an allowed attribute`);
+      } else if (attribute in NAMESPACES) {
+        if (value !== NAMESPACES[attribute]) fail(`${file} ${attribute} must be ${NAMESPACES[attribute]}`);
+      } else if (attribute === "href" || attribute === "xlink:href") {
+        const ok = element === "use" ? localRef.test(value) : element === "image" && RASTER_DATA_URL.test(value);
+        if (!ok) fail(`${file} <${element}> ${attribute} must be a #${name}-... reference on <use> or a base64 png, jpeg, webp or gif on <image>`);
+      } else if (/url\s*\(/i.test(value) && !localUrl.test(value)) {
+        fail(`${file} <${element}> ${attribute}="${value}" may only use url(#${name}-...)`);
+      } else if (attribute === "id" && !value.startsWith(`${name}-`)) {
+        fail(`${file} id "${value}" must start with "${name}-"`);
+      }
+    }
+  });
+  if (singleInk && svg.includes("currentColor")) {
+    const paint = (node) => {
+      if (node.name === "mask") return;
+      for (const key of ["fill", "stroke", "stop-color", "color", "flood-color"]) {
+        const value = node.attrs.get(key);
+        if (value !== undefined && value !== "none" && value !== "currentColor")
+          fail(`${file} mixes inks: ${value} (a mark uses only currentColor and none)`);
+      }
+      node.children.forEach(paint);
+    };
+    paint(root);
   }
 }
 
