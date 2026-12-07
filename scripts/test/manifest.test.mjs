@@ -57,6 +57,9 @@ const GOOD_BASE_URLS = [
   "https://api.z.ai/api/paas/v4",
   "https://api.vendor.dev:8443/v1",
   "https://a-b.c0.vendor.io/x_y.z~",
+  "https://api.vendor.dev:65535",
+  "https://api.vendor.dev:1/.well-known/..x",
+  `https://${"a".repeat(63)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(57)}.com`, // 253 characters
 ];
 const BAD_BASE_URLS = [
   "http://api.stripe.com", // cleartext
@@ -88,7 +91,13 @@ const BAD_BASE_URLS = [
   "https://api.stripe.com#frag",
   "https://api.stripe.com:",
   "https://api.stripe.com:0",
+  "https://api.stripe.com:65536",
   "https://api.stripe.com:99999",
+  "https://api.stripe.com/a/../v1", // WHATWG sends /v1, Elixir's URI keeps /a/../v1
+  "https://api.stripe.com/./v1",
+  "https://api.stripe.com/v1/..",
+  `https://${"a".repeat(63)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(58)}.com`, // 254 characters
+  `https://${"a".repeat(63)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(63)}.com`,
   "https://api.stripe.com/%2e%2e",
   " https://api.stripe.com",
   "https://api.stripe.com\n",
@@ -107,14 +116,28 @@ test("base_url must be one public HTTPS host, written in ASCII", () => {
 });
 
 // CI checks base_url with ajv and the schema's pattern, scripts with
-// manifest.mjs; they must agree on every case above except the out-of-range
-// port, which only the URL parser catches. ajv compiles patterns with the u
-// flag.
+// manifest.mjs; they must agree on every case above. ajv compiles patterns
+// with the u flag.
 test("the schema's base_url pattern is manifest.mjs's", () => {
   const pattern = new RegExp(read("v1/schema.json").properties.base_url.pattern, "u");
   assert.equal(pattern.source, BASE_URL.source);
-  for (const url of [...GOOD_BASE_URLS, ...BAD_BASE_URLS.filter((u) => typeof u === "string")])
-    assert.equal(pattern.test(url), baseUrlProblem(url) === null || url.endsWith(":99999"), JSON.stringify(url));
+  for (const url of GOOD_BASE_URLS) assert.ok(pattern.test(url), url);
+  for (const url of BAD_BASE_URLS.filter((u) => typeof u === "string")) assert.ok(!pattern.test(url), JSON.stringify(url));
+});
+
+// The probe's Host must be base_url's; on a shared endpoint another Host
+// header could route the request to a different virtual host.
+test("test_request_headers may not set Host, in either check", () => {
+  const schema = read("v1/schema.json");
+  const name = new RegExp(schema.$defs.headers.items.properties.name.pattern, "u");
+  for (const host of ["host", "Host", "HOST", "hOsT"]) {
+    assert.match(manifestProblems({ ...base, test_request_headers: [{ name: host, value: "evil.io" }] })[0], /may not set .*host comes from base_url/i, host);
+    assert.ok(!name.test(host), host);
+  }
+  for (const ok of ["accept", "x-host", "hosts", "anthropic-version"]) {
+    assert.deepEqual(manifestProblems({ ...base, test_request_headers: [{ name: ok, value: "1" }] }), [], ok);
+    assert.ok(name.test(ok), ok);
+  }
 });
 
 test("probe and example paths must be forwarded routes", () => {

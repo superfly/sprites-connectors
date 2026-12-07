@@ -22,7 +22,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evaluate, ok as expectOk } from "./lib/expect.mjs";
 import { apply as applyCredential, credential, holdsKey, redactText } from "./lib/credential.mjs";
-import { baseUrlProblem } from "./lib/manifest.mjs";
+import { baseUrlProblem, testHeaderProblem } from "./lib/manifest.mjs";
 
 export const USER_AGENT = "Sprites-API-Gateway";
 export const DEFAULT_RECEIVE_TIMEOUT = 10_000;
@@ -44,12 +44,12 @@ export function authHeader(auth, key) {
 // would otherwise send text/plain and */*. A query credential goes into the
 // URL instead of the headers, replacing any parameter of its name the
 // probe's path already carried. Throws, before the key is placed anywhere,
-// when base_url is not one public HTTPS host or the probe's path would move
-// the request to another origin: this runs on manifests from pull requests,
+// when base_url is not one public HTTPS host, a test header sets Host, or the
+// probe's path would move the request to another origin: this runs on manifests from pull requests,
 // before the schema has been checked.
 export function buildProbeRequest(manifest, key) {
   const probe = manifest.probe;
-  const why = baseUrlProblem(manifest.base_url);
+  const why = baseUrlProblem(manifest.base_url) ?? testHeaderProblem(manifest.test_request_headers);
   if (why) throw new TypeError(why);
   const target = manifest.base_url + probe.path;
   const origin = new URL(manifest.base_url).origin;

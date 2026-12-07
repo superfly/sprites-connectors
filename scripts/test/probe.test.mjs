@@ -296,6 +296,8 @@ test("the probe refuses an unsafe base_url or a path that leaves its origin, bef
     [{}, { base_url: "https://api.stub.d\u0435v" }, /base_url must be/],
     [{}, { base_url: "https://127.0.0.1" }, /base_url must be/],
     [{}, { base_url: "https://" }, /base_url must be/],
+    [{}, { base_url: "https://api.stub.dev/a/../v1" }, /base_url must be/],
+    [{}, { test_request_headers: [{ name: "Host", value: "evil.io" }] }, /may not set Host/],
     [{ path: "@evil.io/x" }, {}, /does not stay on https:\/\/api\.stub\.dev/],
     [{ path: ".evil.io/x" }, {}, /does not stay on/],
     [{ path: ":8443/x" }, {}, /does not stay on/],

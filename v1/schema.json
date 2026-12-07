@@ -52,8 +52,8 @@
     },
     "base_url": {
       "type": "string",
-      "pattern": "^https://(?:(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?!(?:localhost|local|localdomain|internal|intranet|private|corp|home|lan|arpa|flycast)(?:[:/]|$))[a-z]{2,63}(?::[1-9][0-9]{0,4})?(?:/[A-Za-z0-9._~-]+)*$",
-      "description": "The one HTTPS origin, plus an optional path prefix, that every request and its key go to: https://host[:port][/path] with a lower-case ASCII DNS host of two or more labels and an alphabetic top-level label. No userinfo, IP address, non-ASCII or xn-- label, special-use internal name, query, fragment or trailing slash."
+      "pattern": "^https://(?=[a-z0-9.-]{1,253}(?:[:/]|$))(?:(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?!(?:localhost|local|localdomain|internal|intranet|private|corp|home|lan|arpa|flycast)(?:[:/]|$))[a-z]{2,63}(?::(?:6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[1-9][0-9]{0,3}))?(?:/(?!\\.\\.?(?:/|$))[A-Za-z0-9._~-]+)*$",
+      "description": "The one HTTPS origin, plus an optional path prefix, that every request and its key go to: https://host[:port][/path] with a lower-case ASCII DNS host of at most 253 characters, two or more labels and an alphabetic top-level label, and a port from 1 to 65535. No userinfo, IP address, non-ASCII or xn-- label, special-use internal name, query, fragment, . or .. segment or trailing slash."
     },
     "description": {
       "$ref": "#/$defs/text"
@@ -280,7 +280,7 @@
     },
     "headers": {
       "type": "array",
-      "description": "Request headers sent with the probe: a header token name and a one-line value.",
+      "description": "Request headers sent with the probe: a header token name other than Host and a one-line value.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -290,7 +290,9 @@
         ],
         "properties": {
           "name": {
-            "$ref": "#/$defs/header_token"
+            "type": "string",
+            "pattern": "^(?![Hh][Oo][Ss][Tt]$)[A-Za-z0-9-]+$",
+            "description": "A header token other than Host, which comes from base_url."
           },
           "value": {
             "$ref": "#/$defs/line"
