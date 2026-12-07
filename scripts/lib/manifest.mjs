@@ -27,6 +27,8 @@ function expectProblems(at, expectations) {
   return out;
 }
 
+const words = (text) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
 export function manifestProblems(manifest) {
   const problems = [];
   if (manifest.auth !== undefined) {
@@ -48,6 +50,23 @@ export function manifestProblems(manifest) {
   (Array.isArray(probe.errors) ? probe.errors : []).forEach((rule, i) =>
     problems.push(...expectProblems(`probe.errors[${i}].expect`, rule?.expect)),
   );
+
+  // sprites-api's generated probe test answers the probe with a bare 401 and
+  // expects invalid_api_key, so an unconditional 401 rule may not say otherwise.
+  (Array.isArray(probe.errors) ? probe.errors : []).forEach((rule, i) => {
+    if (rule?.status === 401 && rule.expect === undefined && rule.reason !== "invalid_api_key")
+      problems.push(`probe.errors[${i}] classifies every 401 as ${rule.reason}; a 401 without an expect list must be invalid_api_key`);
+  });
+
+  // The dashboard titles the key form "Add <display_name> <key_label>", so a
+  // label whose first word is in the name repeats it ("Add GapMCP GapMCP key").
+  // Mirrors sprites-api's "no key label repeats its connector's name" test.
+  const label = manifest.presentation?.key_label;
+  if (typeof label === "string" && typeof manifest.display_name === "string") {
+    const first = words(label)[0];
+    if (first !== undefined && words(manifest.display_name).includes(first))
+      problems.push(`presentation.key_label ${JSON.stringify(label)} repeats the display name: the dashboard heading reads "Add ${manifest.display_name} ${label}"`);
+  }
 
   const allowed = (method, path) => {
     if (manifest.path_param !== undefined && !pathParam) return true; // reported above

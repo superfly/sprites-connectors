@@ -100,7 +100,7 @@
   "presentation": {
     "tagline": "Give the agents on a Sprite GapMCP's tools for forms, pages, email, texts, faxes, mail and more without putting your key on it.",
     "setup": "Sign in at gapmcp.com/app and make a key URL in the dashboard. It looks like `https://gapmcp.com/mcp/gap_...`; paste only the `gap_...` part here. Then point an MCP client on the Sprite at the gateway's GapMCP URL with path `/mcp` (Streamable HTTP).",
-    "key_label": "GapMCP key",
+    "key_label": "API key",
     "key_placeholder": "gap_...",
     "notices": [
       {
