@@ -1,6 +1,6 @@
 # Herogpu
 
-Submitted by herogpu (owner: vendor). Herogpu is the new name of ZeroGPU. The
+Submitted by Herogpu (owner: vendor). Herogpu is the new name of ZeroGPU. The
 connector keeps its `zerogpu` name, so existing connections keep working; only
 what users read, the base URL and the icons changed.
 
@@ -28,7 +28,7 @@ replaced by placeholders.
 
 ## Project scoping
 
-Each herogpu API key belongs to exactly one project, and the API derives the
+Each Herogpu API key belongs to exactly one project, and the API derives the
 project from the key. The `x-project-id` header is ignored by the API, so it is
 not in `forward_request_headers`.
 
@@ -39,7 +39,7 @@ request). `retry-after` comes back on `429` rate-limit responses.
 
 ## Icons
 
-Both icons come from the herogpu brand kit, which herogpu owns and submits
+Both icons come from the Herogpu brand kit, which Herogpu owns and submits
 here for this listing. `icon.svg` is the brand kit's ink avatar: the bolt
 (cream top, vermilion bottom) on the ink disc. `mark.svg` is the same bolt
 with both halves filled with `currentColor`, as in the brand kit's one-colour

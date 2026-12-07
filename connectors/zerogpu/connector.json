@@ -5,7 +5,7 @@
   "display_name": "Herogpu",
   "base_url": "https://api.herogpu.com",
   "description": "The global AI inference network",
-  "long_description": "Bring a herogpu API key to run OpenAI-compatible inference on open-weight models and herogpu's specialized small language models (ZLMs) for generation, classification and extraction. Saving, replacing and testing a key reads GET /v1/me, which returns the key, project and organization it belongs to; the check is free, runs no inference and does not look at your balance, so a valid key on an account without credit still saves. All forwarded inference is charged to your herogpu account. The gateway keeps the key off your Sprite; the key's own project is used for every request. Supports chat completions and the Responses API, including SSE streaming, plus GET /v1/me. Model listing, embeddings, moderations, audio, batches, files, API-key management, billing and account routes are not forwarded.",
+  "long_description": "Bring a Herogpu API key to run OpenAI-compatible inference on open-weight models and Herogpu's specialized small language models (ZLMs) for generation, classification and extraction. Saving, replacing and testing a key reads GET /v1/me, which returns the key, project and organization it belongs to; the check is free, runs no inference and does not look at your balance, so a valid key on an account without credit still saves. All forwarded inference is charged to your Herogpu account. The gateway keeps the key off your Sprite; the key's own project is used for every request. Supports chat completions and the Responses API, including SSE streaming, plus GET /v1/me. Model listing, embeddings, moderations, audio, batches, files, API-key management, billing and account routes are not forwarded.",
   "website_url": "https://platform.herogpu.com/dashboard",
   "auth": {"header": "x-api-key"},
   "allowed_paths": [
@@ -29,7 +29,7 @@
   },
   "examples": [
     {
-      "title": "Chat with an open-weight model (charged to your herogpu account)",
+      "title": "Chat with an open-weight model (charged to your Herogpu account)",
       "method": "POST",
       "path": "/v1/chat/completions",
       "json": {
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "title": "Classify text into IAB categories with a ZLM (charged to your herogpu account)",
+      "title": "Classify text into IAB categories with a ZLM (charged to your Herogpu account)",
       "method": "POST",
       "path": "/v1/chat/completions",
       "json": {
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "title": "Responses API (charged to your herogpu account)",
+      "title": "Responses API (charged to your Herogpu account)",
       "method": "POST",
       "path": "/v1/responses",
       "json": {
@@ -79,12 +79,12 @@
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-[#E34B2A]/20",
   "presentation": {
-    "tagline": "Open-weight models and specialized small models without storing your herogpu key on a Sprite.",
+    "tagline": "Open-weight models and specialized small models without storing your Herogpu key on a Sprite.",
     "setup": "Log in at platform.herogpu.com/dashboard, open API Keys and create a key (it starts with `zgpu-api-`).",
     "notices": [
       {
         "title": "Billing",
-        "body": "Inference is charged to your herogpu account. Saving, replacing and testing a key read `GET /v1/me`, which is free and does not check your balance; an account without credit saves its key, and inference then returns 402 until you add credit."
+        "body": "Inference is charged to your Herogpu account. Saving, replacing and testing a key read `GET /v1/me`, which is free and does not check your balance; an account without credit saves its key, and inference then returns 402 until you add credit."
       },
       {
         "title": "Scope",
