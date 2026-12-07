@@ -4,7 +4,7 @@
   "name": "zerogpu",
   "display_name": "Herogpu",
   "base_url": "https://api.herogpu.com",
-  "description": "Run AI inference with herogpu's open-weight models and specialized small models.",
+  "description": "The global AI inference network",
   "long_description": "Bring a herogpu API key to run OpenAI-compatible inference on open-weight models and herogpu's specialized small language models (ZLMs) for generation, classification and extraction. Saving, replacing and testing a key reads GET /v1/me, which returns the key, project and organization it belongs to; the check is free, runs no inference and does not look at your balance, so a valid key on an account without credit still saves. All forwarded inference is charged to your herogpu account. The gateway keeps the key off your Sprite; the key's own project is used for every request. Supports chat completions and the Responses API, including SSE streaming, plus GET /v1/me. Model listing, embeddings, moderations, audio, batches, files, API-key management, billing and account routes are not forwarded.",
   "website_url": "https://platform.herogpu.com/dashboard",
   "auth": {"header": "x-api-key"},
