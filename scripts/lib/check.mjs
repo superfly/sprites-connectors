@@ -48,7 +48,7 @@ const SVG_ELEMENTS = new Set([
   "feMerge", "feMergeNode", "feOffset",
 ]);
 const SVG_ATTRIBUTES = new Set([
-  "id", "xmlns", "xmlns:xlink", "version", "viewBox", "preserveAspectRatio",
+  "id", "xmlns", "version", "viewBox", "preserveAspectRatio",
   "x", "y", "width", "height", "d", "points", "cx", "cy", "r", "rx", "ry",
   "x1", "y1", "x2", "y2", "fx", "fy", "fr", "transform",
   "fill", "fill-opacity", "fill-rule", "clip-rule", "clip-path", "mask", "filter", "opacity",
@@ -60,16 +60,16 @@ const SVG_ATTRIBUTES = new Set([
   "color-interpolation-filters", "in", "in2", "result", "type", "values", "operator",
   "k1", "k2", "k3", "k4", "mode", "flood-color", "flood-opacity", "stdDeviation", "dx", "dy",
   "slope", "intercept", "amplitude", "exponent", "tableValues",
-  "href", "xlink:href",
+  "href",
 ]);
-const NAMESPACES = { xmlns: "http://www.w3.org/2000/svg", "xmlns:xlink": "http://www.w3.org/1999/xlink" };
+const SVG_NS = "http://www.w3.org/2000/svg";
 // Embedded raster images are fine; an embedded SVG could hide markup from these checks.
 const RASTER_DATA_URL = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 // Parses `text` into {name, attrs: Map, children}; throws a message on
 // anything outside the subset described above.
 export function parseSvg(text) {
-  if (/[^\t\n\r\u0020-\u007e\u00a0-\uffff]/.test(text)) throw "contains control characters";
+  if (/[^\t\n\r\u0020-\u007e\u00a0-\ufffd]/.test(text)) throw "contains control characters or noncharacters";
   if (text.includes("&")) throw "contains & (entities and character references are not allowed)";
   const ws = /[\t\n\r ]*/y;
   const name = /[A-Za-z][A-Za-z0-9]*/y;
@@ -93,6 +93,8 @@ export function parseSvg(text) {
       const m = at(name, pos + 1);
       if (!m) throw `has markup that is not an element at offset ${pos}`;
       if (stack.length === 1 && root.children.length) throw "has more than one top-level element";
+      // Inline in HTML, an element inside <title> or <desc> lands in another namespace.
+      if (["title", "desc"].includes(parent.name)) throw `<${parent.name}> may hold only text`;
       const node = { name: m[0], attrs: new Map(), children: [] };
       pos += 1 + m[0].length;
       for (let a; (a = at(attr, pos)); pos += a[0].length) {
@@ -106,13 +108,16 @@ export function parseSvg(text) {
       else throw `<${node.name}> is malformed at offset ${pos}`;
     } else {
       const run = at(textRun, pos)[0];
-      if (run.trim() && !["title", "desc"].includes(parent.name))
+      // Only XML whitespace: a browser refuses a file with, say, a no-break space outside <svg>.
+      if (/[^\t\n\r ]/.test(run) && !["title", "desc"].includes(parent.name))
         throw `has text ${parent.name ? `in <${parent.name}>` : "outside <svg>"}; only <title> and <desc> hold text`;
       pos += run.length;
     }
   }
   if (stack.length > 1) throw `<${stack.at(-1).name}> is not closed`;
   if (root.children.length !== 1 || root.children[0].name !== "svg") throw "must be a single <svg> element";
+  // Without the namespace a browser does not decode the file as an image.
+  if (root.children[0].attrs.get("xmlns") !== SVG_NS) throw `<svg> xmlns must be ${SVG_NS}`;
   return root.children[0];
 }
 
@@ -139,9 +144,9 @@ function svgChecks(fail, name, file, svg, { singleInk }) {
     for (const [attribute, value] of attrs) {
       if (!SVG_ATTRIBUTES.has(attribute)) {
         fail(`${file} <${element}> has ${attribute}=, which is not an allowed attribute`);
-      } else if (attribute in NAMESPACES) {
-        if (value !== NAMESPACES[attribute]) fail(`${file} ${attribute} must be ${NAMESPACES[attribute]}`);
-      } else if (attribute === "href" || attribute === "xlink:href") {
+      } else if (attribute === "xmlns") {
+        if (value !== SVG_NS) fail(`${file} <${element}> xmlns must be ${SVG_NS}`);
+      } else if (attribute === "href") {
         const ok = element === "use" ? localRef.test(value) : element === "image" && RASTER_DATA_URL.test(value);
         if (!ok) fail(`${file} <${element}> ${attribute} must be a #${name}-... reference on <use> or a base64 png, jpeg, webp or gif on <image>`);
       } else if (/url\s*\(/i.test(value) && !localUrl.test(value)) {
@@ -151,6 +156,8 @@ function svgChecks(fail, name, file, svg, { singleInk }) {
       }
     }
   });
+  // An art check, not a safety one: sprites-api's port of this file
+  // (Sprites.Gateway.Connector.Svg) has no counterpart.
   if (singleInk && svg.includes("currentColor")) {
     const paint = (node) => {
       if (node.name === "mask") return;
@@ -207,7 +214,15 @@ export function checkConnector(name, dir, fail) {
         fail(`${field} references ${value.file}, which is missing`);
         continue;
       }
-      svgChecks(fail, name, value.file, readFileSync(svgPath, "utf8"), { singleInk });
+      let text;
+      try {
+        // Fatal, so malformed UTF-8 fails here as it does in sprites-api; a BOM is dropped there too.
+        text = new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(svgPath));
+      } catch {
+        fail(`${value.file} is not UTF-8`);
+        continue;
+      }
+      svgChecks(fail, name, value.file, text, { singleInk });
     } else {
       fail(`${field} must be an inline SVG string or {"file": "x.svg"}`);
     }

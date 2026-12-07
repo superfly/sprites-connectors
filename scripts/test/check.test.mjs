@@ -95,7 +95,8 @@ test("icons may use only allowed SVG elements, attributes and local references",
       ['<image href="data:image/svg+xml;base64,PHN2Zz4="/>', /<image> href must be/],
       ['<image href="https://evil.example/t.png"/>', /<image> href must be/],
       ["<image href=https://evil.example/t.png />", /<image> is malformed/],
-      ['<use xlink:href="#other-x"/>', /<use> xlink:href must be a #exa-/],
+      ['<use xlink:href="#exa-x"/>', /<use> has xlink:href=/],
+      ['<title>Exa<g/></title>', /<title> may hold only text/],
       ['<a href="java&#115;cript:alert(1)"/>', /contains &/],
       ["<style>@import url(https://evil.example/x.css);</style>", /text in <style>/],
       ['<rect class="fixed inset-0 z-50" width="24" height="24"/>', /<rect> has class=/],
@@ -118,11 +119,16 @@ test("icons may use only allowed SVG elements, attributes and local references",
       ['<svg viewBox="0 0 1 1"></svg><iframe srcdoc="x"></iframe>', /more than one top-level element/],
       ['<svg viewBox="0 0 1 1"></svg>&lt;script&gt;', /contains &/],
       ['<g><path d="M0 0"/></g>', /must be a single <svg> element/],
+      ['<svg viewBox="0 0 1 1"></svg>', /<svg> xmlns must be/],
+      ['\u00a0<svg xmlns="http://www.w3.org/2000/svg"></svg>', /has text outside <svg>/],
+      ['<svg xmlns="http://www.w3.org/2000/svg"><title>\ufffe</title></svg>', /noncharacters/],
       ['<svg viewBox="0 0 1 1"><g></svg>', /misplaced closing tag/],
     ]) {
       writeFileSync(join(root, "examples", "exa", "icon.svg"), file);
       assert.match(messages(root).join("\n"), why, file);
     }
+    writeFileSync(join(root, "examples", "exa", "icon.svg"), Buffer.from([0x3c, 0xff, 0x3e]));
+    assert.match(messages(root).join("\n"), /icon\.svg is not UTF-8/);
   } finally {
     rmSync(root, { recursive: true });
   }

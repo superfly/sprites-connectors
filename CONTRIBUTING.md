@@ -287,7 +287,8 @@ the committed connectors carry them; that is not a cue to copy.
   for every fill and stroke (and `none` where there is no ink). It is shown
   on dark and light backgrounds.
 
-Both files must be one plain `<svg>` element built from shapes, groups,
+Both files must be one plain `<svg xmlns="http://www.w3.org/2000/svg">`
+element in UTF-8, built from shapes, groups,
 gradients, clip paths, masks and simple filters. The check refuses
 anything else: scripts, event handlers, `<style>`, `style=` and `class=`,
 links, animation, comments and `&` entities. `href` may only point at
