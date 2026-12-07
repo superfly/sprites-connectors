@@ -1,0 +1,130 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "gapmcp",
+  "display_name": "GapMCP",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://gapmcp.com",
+  "description": "One MCP server for an agent's database, drive, web pages, forms, polls, e-signatures, booking and payment links, email inbox, texts, faxes, paper mail and domains",
+  "long_description": "Bring a GapMCP key (`gap_...`); the gateway keeps it off your Sprite and sends it as a bearer token to GapMCP's remote MCP server at `https://gapmcp.com/mcp`. Saving, replacing or testing the key sends one MCP `initialize` request, which runs no tool. An MCP client on the Sprite can then use every GapMCP tool: a private Postgres database and file drive, shared spaces, public web pages, forms and surveys, polls, e-signatures, booking and find-a-time links, Stripe payment links and money requests, an email inbox, contacts, to-dos, webhooks, text messages, faxes, paper letters and postcards, and domains. Most tools are free; texts, faxes, paper mail, fax numbers and domains spend prepaid GapMCP credits. Only `POST` and `DELETE` on `/mcp` are forwarded; the key-in-URL form (`/mcp/gap_...`), the dashboard and GapMCP's OAuth sign-in are not.",
+  "website_url": "https://www.gapmcp.com/app",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["POST", "DELETE"], "pattern": "/mcp"}
+  ],
+  "forward_request_headers": ["accept", "mcp-session-id", "mcp-protocol-version", "mcp-method", "mcp-name"],
+  "forward_response_headers": ["mcp-session-id", "mcp-protocol-version", "retry-after"],
+  "test_request_headers": [
+    {"name": "content-type", "value": "application/json"},
+    {"name": "accept", "value": "application/json"}
+  ],
+  "probe": {
+    "method": "POST",
+    "path": "/mcp",
+    "label": "MCP initialize",
+    "json": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {"name": "sprites-gateway", "version": "1"}
+      }
+    },
+    "expect": [
+      ["jsonrpc", "eq", "2.0"],
+      ["result.protocolVersion", "text"],
+      ["result.serverInfo", "map"],
+      ["result.capabilities", "map"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Start an MCP session (free)",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": [{"name": "accept", "value": "application/json,text/event-stream"}],
+      "json": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "my-agent", "version": "1"}}},
+      "notes": ["If the response carries an `Mcp-Session-Id` header, send it on every later request in place of SESSION_ID, then send the `notifications/initialized` notification. Most MCP clients do this for you when pointed at the gateway URL."]
+    },
+    {
+      "title": "List GapMCP's tools (free); replace SESSION_ID",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": [
+        {"name": "accept", "value": "application/json,text/event-stream"},
+        {"name": "mcp-session-id", "value": "SESSION_ID"},
+        {"name": "mcp-protocol-version", "value": "2025-06-18"}
+      ],
+      "json": {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
+    },
+    {
+      "title": "Read the credit balance and prices (free); replace SESSION_ID",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": [
+        {"name": "accept", "value": "application/json,text/event-stream"},
+        {"name": "mcp-session-id", "value": "SESSION_ID"},
+        {"name": "mcp-protocol-version", "value": "2025-06-18"}
+      ],
+      "json": {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "account", "arguments": {"action": "account_status"}}},
+      "notes": ["GapMCP groups its actions into 15 tools (`account`, `email`, `sms_fax`, `postal_mail` and so on), each taking an `action` argument; its docs page lists the actions by name. Take the tool names and schemas from `tools/list`."]
+    },
+    {
+      "title": "Read what happened since you last looked (free); replace SESSION_ID",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": [
+        {"name": "accept", "value": "application/json,text/event-stream"},
+        {"name": "mcp-session-id", "value": "SESSION_ID"},
+        {"name": "mcp-protocol-version", "value": "2025-06-18"}
+      ],
+      "json": {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "account", "arguments": {"action": "events_recent"}}},
+      "notes": ["Form answers, votes, signatures, bookings, payments, emails, texts and faxes. Pass the returned cursor next time. To end a session, send `DELETE /mcp` with its `Mcp-Session-Id` header."]
+    }
+  ],
+  "messages": {
+    "401": "GapMCP refused the key: it is wrong or was revoked. Make a new key in the GapMCP dashboard and replace it in this connection",
+    "429": "GapMCP rate or daily limit reached; try again later",
+    "provider_unreachable": "Could not reach GapMCP; retry later"
+  },
+  "discovery": {
+    "categories": ["productivity", "communication"],
+    "keywords": ["gapmcp", "mcp", "mcp server", "email inbox", "sms", "fax", "postal mail", "forms", "polls", "e-signature", "booking links", "payment links", "database", "file drive", "web pages", "domains"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-violet-500/20",
+  "presentation": {
+    "tagline": "Give the agents on a Sprite GapMCP's tools for forms, pages, email, texts, faxes, mail and more without putting your key on it.",
+    "setup": "Sign in at gapmcp.com/app and make a key URL in the dashboard. It looks like `https://gapmcp.com/mcp/gap_...`; paste only the `gap_...` part here. Then point an MCP client on the Sprite at the gateway's GapMCP URL with path `/mcp` (Streamable HTTP).",
+    "key_label": "GapMCP key",
+    "key_placeholder": "gap_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key sends one MCP `initialize` request, which runs no tool and is free. The database, drive, pages, forms, polls, signatures, booking, spaces, webhooks, email, contacts and to-dos are free within GapMCP's daily limits; sending and requesting money between GapMCP users is free, and payment links are free apart from Stripe's card fees. Other actions spend prepaid credits (1 credit = 1 US cent): a text message costs 3 credits per 160 characters sent or received (6 for one sent with pictures), a fax 15 credits per page sent or received, a fax number of your own 200 credits a month, a letter 200 credits plus 20 per extra page, a postcard 150 and a card or invitation 500, turning a PDF into a form (`form_from_pdf`) 10, and a domain the registrar's price plus 20%. Replies to texts and incoming faxes are charged when they arrive, whether or not an agent is running. Credits are bought in the GapMCP dashboard, not through this connector."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /mcp` and `DELETE /mcp` are forwarded, with the `Accept`, `Mcp-Session-Id`, `Mcp-Protocol-Version`, `Mcp-Method` and `Mcp-Name` request headers. `Mcp-Param-*` headers are not forwarded; none of GapMCP's tools asks for one. The gateway restricts paths, not MCP tools, so every tool GapMCP offers is available, including the ones that send messages, spend credits, buy domains, publish pages and share files and tables by public link, delete files and tables and answer links as you. The key-in-URL form (`/mcp/gap_...`), the dashboard, credit purchases and GapMCP's OAuth sign-in are not forwarded."
+      },
+      {
+        "title": "Shared account",
+        "body": "One connection is one GapMCP account. Every agent on this Sprite, and every Sprite allowed to use this connection, shares its inbox, texts, database, drive, contacts, pages and credits, and can read what the others saved or received. Anything on the Sprite can spend your credits. Connect a separate GapMCP account if agents should not share these."
+      },
+      {
+        "title": "Events",
+        "body": "GapMCP can tell an agent when someone replies, votes, signs, books or pays. Polling (`events/poll`, or the `account` tool's `events_recent` action) and the `events/stream` push stream go through the gateway like any other MCP request; the gateway may close a long-lived stream, so reconnect or fall back to polling. `events/subscribe` delivers by webhook, which needs a public URL on the Sprite that GapMCP can reach; the gateway does not receive webhooks."
+      }
+    ],
+    "usage_notes": [
+      "GapMCP speaks MCP Streamable HTTP at `/mcp`. Send `Accept: application/json, text/event-stream`; a response may be JSON or a server-sent event stream. With `initialize`, keep the `Mcp-Session-Id` header it returns and send it, with `Mcp-Protocol-Version`, on every later request. Clients on protocol `2026-07-28`, which GapMCP's server card advertises, skip `initialize` and send `Mcp-Method` (and `Mcp-Name` for `tools/call` and `events/*`) instead; both are forwarded. `GET /mcp` is not supported by GapMCP (405).",
+      "A wrong or missing key is HTTP 401 with JSON-RPC error code `-32001`.",
+      "Some actions, such as `postcard_send` and `gap_respond`, are built to show the user a draft and wait for a yes. An agent on the Sprite should not confirm them without asking you."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
