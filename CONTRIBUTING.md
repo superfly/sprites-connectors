@@ -246,8 +246,9 @@ section).
   Text is plain; backticks mark code.
 - `guides` and `usage_notes` are optional extra sections; see AgentMail for
   guides.
-- `icon_bg_class` is a Tailwind background class for the icon tile; pick one
-  close to the brand colour.
+- `icon_bg_class` is one Tailwind background class for the icon tile, such
+  as `bg-blue-500/20` or `bg-[#4A154B]/20`; pick one close to the brand
+  colour.
 
 ```json
 "examples": [
@@ -286,9 +287,16 @@ the committed connectors carry them; that is not a cue to copy.
   for every fill and stroke (and `none` where there is no ink). It is shown
   on dark and light backgrounds.
 
-Both files must be plain SVG: no scripts, no event handlers, no links to
-outside resources. Any `id` attribute inside them must start with
-`<name>-` (`acme-mark`) so icons from different connectors never collide.
+Both files must be one plain `<svg xmlns="http://www.w3.org/2000/svg">`
+element in UTF-8, built from shapes, groups,
+gradients, clip paths, masks and simple filters. The check refuses
+anything else: scripts, event handlers, `<style>`, `style=` and `class=`,
+links, animation, comments and `&` entities. `href` may only point at
+`#<name>-...` on `<use>` or embed a base64 PNG, JPEG, WebP or GIF on
+`<image>`, and `url(...)` may only name `#<name>-...`. Any `id` attribute
+inside them must start with `<name>-` (`acme-mark`) so icons from different
+connectors never collide. Export from your editor as plain SVG and run the
+check below; it names each attribute or element it refuses.
 
 ## Step 4: run the checks
 
