@@ -72,3 +72,24 @@ test("path_param must compile and is used for the route checks", () => {
   assert.match(manifestProblems({ ...base, path_param: "\\A[a-z\\z" })[0], /path_param does not compile/);
   assert.deepEqual(manifestProblems({ ...base, path_param: "\\A[a-z.]+\\z", examples: [{ title: "t", method: "POST", path: "/items/a.b" }] }), []);
 });
+
+// Mirrors sprites-api's "no key label repeats its connector's name in the
+// dashboard heading": only the label's first word is compared.
+test("the key label's first word may not be a word of the display name", () => {
+  const named = (display_name, key_label) => manifestProblems({ ...base, display_name, presentation: { key_label } });
+  assert.match(named("GapMCP", "GapMCP key")[0], /key_label "GapMCP key" repeats the display name: .*"Add GapMCP GapMCP key"/);
+  assert.match(named("Amazon Bedrock", "Bedrock API key")[0], /repeats the display name/);
+  assert.match(named("Jina AI", "jina-api key")[0], /repeats the display name/);
+  assert.deepEqual(named("GapMCP", "API key"), []);
+  assert.deepEqual(named("Key Corp", "API key"), []);
+  assert.deepEqual(named("Sentry", undefined), []);
+});
+
+// sprites-api answers the probe with a bare 401 and expects invalid_api_key.
+test("a 401 error rule without expectations must be invalid_api_key", () => {
+  const rules = (errors) => manifestProblems({ ...base, probe: { ...base.probe, errors } });
+  assert.match(rules([{ status: 401, reason: "agent_key_required" }])[0], /probe\.errors\[0\] classifies every 401 as agent_key_required/);
+  assert.deepEqual(rules([{ status: 401, reason: "invalid_api_key" }]), []);
+  assert.deepEqual(rules([{ status: 401, reason: "agent_key_required", expect: [["detail", "contains", "agent"]] }]), []);
+  assert.deepEqual(rules([{ status: 403, reason: "admin_key_not_supported" }]), []);
+});

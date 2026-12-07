@@ -237,6 +237,10 @@ section).
 ```
 
 - `tagline` is one sentence; `setup` tells the user where to get a key.
+- `key_label` (optional) names the credential, such as "API key" or
+  "Personal access token". The dashboard heads the form "Add <display_name>
+  <key_label>", so do not start it with a word of the display name: "GapMCP
+  key" would read "Add GapMCP GapMCP key".
 - `notices` must include a Billing notice (what the probe and the forwarded
   requests cost the user) and a Scope notice (which routes are forwarded).
   Text is plain; backticks mark code.
@@ -296,7 +300,9 @@ npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false \
 
 The first checks everything the schema cannot: the names agree, the icons are
 safe and the mark is one colour, the probe and every example are allowed
-routes, every `expect` list is well-formed and `path_param` compiles. Run it
+routes, every `expect` list is well-formed, `path_param` compiles, the key
+label does not repeat the display name and no unconditional `errors` rule
+reclassifies a 401. Run it
 with no name to check every connector under `connectors/` and `examples/`.
 The second checks the manifest against the schema. Fix what they report and
 run them again until both are clean. Both run in CI on your pull request.
