@@ -57,6 +57,11 @@ none of the tools on the server card declares `x-mcp-header`, so none is
 needed today. Session ids (`mcp-session-id`, `DELETE /mcp`) are kept for
 clients on the `initialize` era (`2025-03-26` to `2025-11-25`).
 
+`www-authenticate` is not forwarded back. GapMCP's 401 carries
+`www-authenticate: Bearer resource_metadata=...`, which would send an MCP
+client on the Sprite into GapMCP's OAuth flow instead of reporting that the
+saved key is wrong.
+
 ## Probe
 
 `POST /mcp` with a JSON-RPC `initialize` request. It runs no tool and costs

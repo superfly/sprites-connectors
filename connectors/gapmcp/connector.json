@@ -109,7 +109,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only `POST /mcp` and `DELETE /mcp` are forwarded, with the `Accept`, `Mcp-Session-Id`, `Mcp-Protocol-Version`, `Mcp-Method` and `Mcp-Name` request headers. `Mcp-Param-*` headers are not forwarded; none of GapMCP's tools asks for one. The gateway restricts paths, not MCP tools, so every tool GapMCP offers is available, including the ones that send messages, spend credits, buy domains, delete files and tables and answer links as you. The key-in-URL form (`/mcp/gap_...`), the dashboard, credit purchases and GapMCP's OAuth sign-in are not forwarded."
+        "body": "Only `POST /mcp` and `DELETE /mcp` are forwarded, with the `Accept`, `Mcp-Session-Id`, `Mcp-Protocol-Version`, `Mcp-Method` and `Mcp-Name` request headers. `Mcp-Param-*` headers are not forwarded; none of GapMCP's tools asks for one. The gateway restricts paths, not MCP tools, so every tool GapMCP offers is available, including the ones that send messages, spend credits, buy domains, publish pages and share files and tables by public link, delete files and tables and answer links as you. The key-in-URL form (`/mcp/gap_...`), the dashboard, credit purchases and GapMCP's OAuth sign-in are not forwarded."
       },
       {
         "title": "Shared account",
