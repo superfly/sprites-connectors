@@ -23,7 +23,8 @@ Community submission (`owner: community`), not submitted by GapMCP.
   key, `tools/list` itself could not be checked.
 - Prices: https://www.gapmcp.com/pricing. 1 credit = 1 US cent. Texts, faxes,
   fax numbers, paper mail and domains spend credits; the rest is free within
-  daily limits.
+  daily limits. The pricing page leaves out `form_from_pdf`, which the docs
+  and the server card price at 10 credits.
 
 ## Routes
 
