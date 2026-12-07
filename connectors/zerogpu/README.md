@@ -41,6 +41,5 @@ request). `retry-after` comes back on `429` rate-limit responses.
 
 Both icons come from the Herogpu brand kit, which Herogpu owns and submits
 here for this listing. `icon.svg` is the brand kit's cream app icon: the bolt
-(ink top, vermilion bottom) on the cream disc. `mark.svg` is the brand kit's adaptive mark: the top half is
-`currentColor` and the bottom half stays vermilion (`#E34B2A`), which is how
-Herogpu draws the bolt on both light and dark backgrounds.
+(ink top, vermilion bottom) on the cream disc. `mark.svg` is the brand kit's adaptive mark drawn in one colour: both
+halves of the bolt are `currentColor`.
