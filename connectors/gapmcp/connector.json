@@ -13,7 +13,7 @@
   "allowed_paths": [
     {"methods": ["POST", "DELETE"], "pattern": "/mcp"}
   ],
-  "forward_request_headers": ["accept", "mcp-session-id", "mcp-protocol-version"],
+  "forward_request_headers": ["accept", "mcp-session-id", "mcp-protocol-version", "mcp-method", "mcp-name"],
   "forward_response_headers": ["mcp-session-id", "mcp-protocol-version", "retry-after"],
   "test_request_headers": [
     {"name": "content-type", "value": "application/json"},
@@ -108,7 +108,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only `POST /mcp` and `DELETE /mcp` are forwarded, with the `Accept`, `Mcp-Session-Id` and `Mcp-Protocol-Version` request headers. The gateway restricts paths, not MCP tools, so every tool GapMCP offers is available, including the ones that send messages, spend credits, buy domains, delete files and tables and answer links as you. The key-in-URL form (`/mcp/gap_...`), the dashboard, credit purchases and GapMCP's OAuth sign-in are not forwarded."
+        "body": "Only `POST /mcp` and `DELETE /mcp` are forwarded, with the `Accept`, `Mcp-Session-Id`, `Mcp-Protocol-Version`, `Mcp-Method` and `Mcp-Name` request headers. `Mcp-Param-*` headers are not forwarded; none of GapMCP's tools asks for one. The gateway restricts paths, not MCP tools, so every tool GapMCP offers is available, including the ones that send messages, spend credits, buy domains, delete files and tables and answer links as you. The key-in-URL form (`/mcp/gap_...`), the dashboard, credit purchases and GapMCP's OAuth sign-in are not forwarded."
       },
       {
         "title": "Shared account",
@@ -120,7 +120,7 @@
       }
     ],
     "usage_notes": [
-      "GapMCP speaks MCP Streamable HTTP at `/mcp`. Send `Accept: application/json, text/event-stream`; a response may be JSON or a server-sent event stream. Keep the `Mcp-Session-Id` header from `initialize` and send it, with `Mcp-Protocol-Version`, on every later request. `GET /mcp` is not supported by GapMCP (405).",
+      "GapMCP speaks MCP Streamable HTTP at `/mcp`. Send `Accept: application/json, text/event-stream`; a response may be JSON or a server-sent event stream. With `initialize`, keep the `Mcp-Session-Id` header it returns and send it, with `Mcp-Protocol-Version`, on every later request. Clients on protocol `2026-07-28`, which GapMCP's server card advertises, skip `initialize` and send `Mcp-Method` (and `Mcp-Name` for `tools/call` and `events/*`) instead; both are forwarded. `GET /mcp` is not supported by GapMCP (405).",
       "A wrong or missing key is HTTP 401 with JSON-RPC error code `-32001`.",
       "Some tools, such as `postcard_send` and `gap_respond`, are built to show the user a draft and wait for a yes. An agent on the Sprite should not confirm them without asking you."
     ],

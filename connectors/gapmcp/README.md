@@ -32,9 +32,23 @@ reachable once `POST /mcp` is allowed. The Scope and Shared account notices
 say so.
 
 Headers forwarded to GapMCP: `accept` (Streamable HTTP clients must send
-`application/json, text/event-stream`), `mcp-session-id` and
-`mcp-protocol-version`. Headers forwarded back: `mcp-session-id`,
-`mcp-protocol-version` and `retry-after`.
+`application/json, text/event-stream`), `mcp-session-id`,
+`mcp-protocol-version`, `mcp-method` and `mcp-name`. Headers forwarded back:
+`mcp-session-id`, `mcp-protocol-version` and `retry-after`.
+
+GapMCP's server card (https://gapmcp.com/.well-known/mcp/server-card.json)
+advertises protocol `2026-07-28`. In that revision
+(https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http)
+clients send `Mcp-Method` on every request and `Mcp-Name` on `tools/call`,
+`resources/read` and `prompts/get`, and the events extension
+(https://modelcontextprotocol.io/seps/3415-events-extension) requires
+`Mcp-Name` on `events/poll`, `events/stream` and `events/subscribe`. A server
+must answer 400 `HeaderMismatch` (-32020) when they are missing, and a client
+that gets that error does not fall back to `initialize`, so both are
+forwarded. `Mcp-Param-*` headers are named per tool and cannot be listed;
+none of the tools on the server card declares `x-mcp-header`, so none is
+needed today. Session ids (`mcp-session-id`, `DELETE /mcp`) are kept for
+clients on the `initialize` era (`2025-03-26` to `2025-11-25`).
 
 ## Probe
 
