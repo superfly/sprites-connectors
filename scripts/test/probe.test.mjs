@@ -76,8 +76,15 @@ function echo(res, url) {
   res.end(JSON.stringify({ id: "u1", url, link: `http://api.test${url}`, params: url.split("?")[1].split("&"), error: null }));
 }
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const base_url = `http://127.0.0.1:${server.address().port}`;
 after(() => server.close());
+// The probe only sends to a public HTTPS host, so the manifests name stub
+// hosts and this fetch routes them: api.stub.dev to the server above,
+// down.stub.dev to a closed port.
+const base_url = "https://api.stub.dev";
+const DOWN = "https://down.stub.dev";
+const local = (url, init) =>
+  globalThis.fetch(url.replace(base_url, `http://127.0.0.1:${server.address().port}`).replace(DOWN, "http://127.0.0.1:1"), init);
+const probe = (m, key) => runProbe(m, key, { fetch: local });
 
 const manifest = (probe, extra = {}) => ({
   name: "stub",
@@ -124,7 +131,7 @@ test("query auth puts the key in the URL, replacing the probe's own parameter, a
 
 test("a query-auth probe reaches the server with exactly one credential parameter, and nothing recorded holds the key", async () => {
   const m = manifest({ path: "/echo?token=wrong&v=1", expect: [["id", "text"], ["error", "absent"]] }, { auth: { query: "token" } });
-  const result = await runProbe(m, QKEY);
+  const result = await probe(m, QKEY);
   assert.equal(result.ok, true, JSON.stringify(result));
   const seen = new URL(last.url, base_url);
   assert.deepEqual(seen.searchParams.getAll("token"), [QKEY]);
@@ -153,7 +160,7 @@ test("a query-auth probe reaches the server with exactly one credential paramete
 
 test("a server that echoes the URL with lowercase or mixed-case escapes still leaks nothing into the fixture", async () => {
   for (const path of ["/echo-lower", "/echo-mixed"]) {
-    const result = await runProbe(manifest({ path: `${path}?token=wrong&v=1` }, { auth: { query: "token" } }), QKEY);
+    const result = await probe(manifest({ path: `${path}?token=wrong&v=1` }, { auth: { query: "token" } }), QKEY);
     assert.equal(result.ok, true, path);
     const text = JSON.stringify(result.fixture);
     assert.equal(holdsAny(text), undefined, `${path}: ${text}`);
@@ -169,7 +176,7 @@ test("the command redacts the key from its output and the written fixture", asyn
   const root = mkdtempSync(join(tmpdir(), "probe-root-"));
   const lines = [];
   const errors = [];
-  const options = { root, env: { STUB_KEY: QKEY }, log: (l) => lines.push(l), error: (l) => errors.push(l) };
+  const options = { root, env: { STUB_KEY: QKEY }, log: (l) => lines.push(l), error: (l) => errors.push(l), fetch: local };
   const write = (name, extra) => {
     mkdirSync(join(root, "connectors", name), { recursive: true });
     writeFileSync(join(root, "connectors", name, "connector.json"), JSON.stringify(manifest({ path: "/echo?token=wrong" }, { auth: { query: "token" }, ...extra })));
@@ -198,7 +205,7 @@ test("the command redacts the key from its output and the written fixture", asyn
 
     // A transport error prints no URL either.
     lines.length = 0;
-    write("down", { base_url: "http://127.0.0.1:1" });
+    write("down", { base_url: DOWN });
     assert.equal(await run(["down", "--key-env", "STUB_KEY"], options), 1);
     assert.match(lines.at(-1), /^FAIL provider_unreachable/);
     assert.ok(!lines.join("\n").includes(QKEY) && !lines.join("\n").includes(QENC));
@@ -217,7 +224,7 @@ test("the command redacts the key from its output and the written fixture", asyn
 
 test("a 200 whose body satisfies expect passes, and the fixture is redacted", async () => {
   const m = manifest({});
-  const result = await runProbe(m, KEY);
+  const result = await probe(m, KEY);
   assert.equal(result.ok, true);
   assert.equal(result.status, 200);
   assert.deepEqual(result.results.map((r) => r.ok), [true, true]);
@@ -249,7 +256,7 @@ test("a 200 whose body satisfies expect passes, and the fixture is redacted", as
 });
 
 test("a JSON body is sent with the default content-type", async () => {
-  const result = await runProbe(manifest({ method: "POST", path: "/search", json: { q: "x" }, expect: [["results[].url", "text"]] }), KEY);
+  const result = await probe(manifest({ method: "POST", path: "/search", json: { q: "x" }, expect: [["results[].url", "text"]] }), KEY);
   assert.equal(result.ok, false);
   assert.equal(result.reason, "unexpected_response");
   assert.deepEqual(result.results.map((r) => r.ok), [false]);
@@ -264,25 +271,73 @@ test("non-200 responses are classified by the errors rules, then the 401 default
     { status: 403, reason: "invalid_api_key" },
     { status: 400, expect: [["detail", "contains", "X-Agent-Id"]], reason: "agent_key_required" },
   ];
-  assert.equal((await runProbe(manifest({ path: "/forbidden", errors }), KEY)).reason, "invalid_api_key");
-  assert.equal((await runProbe(manifest({ path: "/agent", errors }), KEY)).reason, "agent_key_required");
+  assert.equal((await probe(manifest({ path: "/forbidden", errors }), KEY)).reason, "invalid_api_key");
+  assert.equal((await probe(manifest({ path: "/agent", errors }), KEY)).reason, "agent_key_required");
   assert.equal(classify(manifest({ errors }), 400, { detail: "other" }), "validation_failed (400)");
   assert.equal(classify(manifest({ errors: [{ status: 401, reason: "admin_key_not_supported" }] }), 401, "x"), "admin_key_not_supported");
-  const unauthorized = await runProbe(manifest({ path: "/unauthorized" }), KEY);
+  const unauthorized = await probe(manifest({ path: "/unauthorized" }), KEY);
   assert.equal(unauthorized.ok, false);
   assert.equal(unauthorized.status, 401);
   assert.equal(unauthorized.reason, "invalid_api_key");
   assert.equal(unauthorized.fixture.body, "nope");
 });
 
+// A manifest from a pull request is probed before the schema runs, so the
+// probe itself refuses to send the key anywhere but the one HTTPS host.
+test("the probe refuses an unsafe base_url or a path that leaves its origin, before any request", async () => {
+  const sent = [];
+  const spy = async (url) => {
+    sent.push(url);
+    throw new Error("must not be called");
+  };
+  const cases = [
+    [{}, { base_url: "http://api.stub.dev" }, /base_url must be/],
+    [{}, { base_url: "https://api.stub.dev@evil.io" }, /base_url must be/],
+    [{}, { base_url: "https://api.stub.d\u0435v" }, /base_url must be/],
+    [{}, { base_url: "https://127.0.0.1" }, /base_url must be/],
+    [{}, { base_url: "https://" }, /base_url must be/],
+    [{ path: "@evil.io/x" }, {}, /does not stay on https:\/\/api\.stub\.dev/],
+    [{ path: ".evil.io/x" }, {}, /does not stay on/],
+    [{ path: ":8443/x" }, {}, /does not stay on/],
+    [{ path: "//evil.io/x" }, { base_url: "https://api.stub.dev/v1" }, null],
+  ];
+  for (const [p, extra, why] of cases) {
+    const m = manifest(p, extra);
+    if (why === null) {
+      // A path joined after base_url's own path stays on the origin.
+      assert.equal(buildProbeRequest(m, KEY).url, "https://api.stub.dev/v1//evil.io/x");
+      continue;
+    }
+    assert.throws(() => buildProbeRequest(m, KEY), why, JSON.stringify([p, extra]));
+    await assert.rejects(runProbe(m, KEY, { fetch: spy }), why);
+  }
+  assert.deepEqual(sent, []);
+
+  // The command reports it as an error, prints no request line and sends nothing.
+  const root = mkdtempSync(join(tmpdir(), "probe-root-"));
+  try {
+    mkdirSync(join(root, "connectors", "evil"), { recursive: true });
+    writeFileSync(join(root, "connectors", "evil", "connector.json"), JSON.stringify(manifest({}, { base_url: "https://api.stub.dev@evil.io" })));
+    const lines = [];
+    const errors = [];
+    const code = await run(["evil", "--key-env", "K"], { root, env: { K: KEY }, log: (l) => lines.push(l), error: (l) => errors.push(l), fetch: spy });
+    assert.equal(code, 1);
+    assert.deepEqual(lines, []);
+    assert.match(errors.join("\n"), /base_url must be/);
+    assert.deepEqual(sent, []);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
 test("redirects are not followed", async () => {
-  const result = await runProbe(manifest({ path: "/redirect" }), KEY);
+  const result = await probe(manifest({ path: "/redirect" }), KEY);
   assert.equal(result.status, 302);
   assert.equal(result.reason, "validation_failed (302)");
 });
 
 test("a non-JSON 200 cannot satisfy expectations", async () => {
-  const result = await runProbe(manifest({ path: "/html" }), KEY);
+  const result = await probe(manifest({ path: "/html" }), KEY);
   assert.equal(result.ok, false);
   assert.match(result.note, /not JSON/);
   assert.deepEqual(result.results.map((r) => r.ok), [false, false]);
@@ -291,25 +346,25 @@ test("a non-JSON 200 cannot satisfy expectations", async () => {
 test("a missing expect list is reported, not passed", async () => {
   const m = manifest({});
   delete m.probe.expect;
-  const result = await runProbe(m, KEY);
+  const result = await probe(m, KEY);
   assert.equal(result.ok, false);
   assert.match(result.reason, /no expect/);
 });
 
 test("the receive_timeout aborts a slow probe as unreachable", async () => {
-  const result = await runProbe(manifest({ path: "/slow", receive_timeout: 100 }), KEY);
+  const result = await probe(manifest({ path: "/slow", receive_timeout: 100 }), KEY);
   assert.equal(result.status, null);
   assert.match(result.reason, /provider_unreachable/);
 });
 
 test("a server that sends headers and then stalls is unreachable, never thrown", async () => {
-  const result = await runProbe(manifest({ path: "/stall", receive_timeout: 100 }), KEY);
+  const result = await probe(manifest({ path: "/stall", receive_timeout: 100 }), KEY);
   assert.equal(result.status, null);
   assert.match(result.reason, /provider_unreachable \(TimeoutError\)/);
 });
 
 test("connection errors are unreachable, never thrown", async () => {
-  const result = await runProbe(manifest({}, { base_url: "http://127.0.0.1:1" }), KEY);
+  const result = await probe(manifest({}, { base_url: DOWN }), KEY);
   assert.equal(result.status, null);
   assert.match(result.reason, /provider_unreachable/);
 });

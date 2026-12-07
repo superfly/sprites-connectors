@@ -6,7 +6,9 @@
 // holds; any other status is classified with the `errors` rules, then the
 // 401 default. The key is read from the environment and never printed: with
 // query-parameter auth it travels in the URL, so it is replaced with
-// [redacted] in every URL and error this script prints.
+// [redacted] in every URL and error this script prints. It refuses, before
+// sending anything, a base_url that is not one public HTTPS host or a probe
+// path that leaves its origin.
 //
 //   node scripts/probe.mjs <name> --key-env VAR [--write-fixture]
 //
@@ -20,6 +22,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { evaluate, ok as expectOk } from "./lib/expect.mjs";
 import { apply as applyCredential, credential, holdsKey, redactText } from "./lib/credential.mjs";
+import { baseUrlProblem } from "./lib/manifest.mjs";
 
 export const USER_AGENT = "Sprites-API-Gateway";
 export const DEFAULT_RECEIVE_TIMEOUT = 10_000;
@@ -40,13 +43,22 @@ export function authHeader(auth, key) {
 // accept to application/json unless the request already carries them; fetch
 // would otherwise send text/plain and */*. A query credential goes into the
 // URL instead of the headers, replacing any parameter of its name the
-// probe's path already carried.
+// probe's path already carried. Throws, before the key is placed anywhere,
+// when base_url is not one public HTTPS host or the probe's path would move
+// the request to another origin: this runs on manifests from pull requests,
+// before the schema has been checked.
 export function buildProbeRequest(manifest, key) {
   const probe = manifest.probe;
+  const why = baseUrlProblem(manifest.base_url);
+  if (why) throw new TypeError(why);
+  const target = manifest.base_url + probe.path;
+  const origin = new URL(manifest.base_url).origin;
+  if (typeof probe.path !== "string" || URL.parse(target)?.origin !== origin)
+    throw new TypeError(`probe.path ${JSON.stringify(probe.path)} does not stay on ${origin}`);
   const testHeaders =
     manifest.test_request_headers ??
     (probe.json !== undefined ? [{ name: "content-type", value: "application/json" }] : []);
-  const { url, headers } = applyCredential(manifest.base_url + probe.path, [["user-agent", USER_AGENT]], credential(manifest.auth, key));
+  const { url, headers } = applyCredential(target, [["user-agent", USER_AGENT]], credential(manifest.auth, key));
   for (const { name, value } of testHeaders) headers.push([name, value]);
   if (probe.json !== undefined) {
     for (const name of ["content-type", "accept"]) {
@@ -182,10 +194,10 @@ function usage(message) {
   throw new UsageError(`${message}\nusage: node scripts/probe.mjs <name> --key-env VAR [--write-fixture]`);
 }
 
-// The command behind main, with the repository root, environment and output
-// injectable for the tests. Returns the exit code; every line it prints has
+// The command behind main, with the repository root, environment, output and
+// fetch injectable for the tests. Returns the exit code; every line it prints has
 // been through redactText.
-export async function run(argv, { root: base = root, env = process.env, log = console.log, error: logError = console.error } = {}) {
+export async function run(argv, { root: base = root, env = process.env, log = console.log, error: logError = console.error, fetch = globalThis.fetch } = {}) {
   let key = "";
   const print = (line) => log(redactText(line, key));
   try {
@@ -214,7 +226,7 @@ export async function run(argv, { root: base = root, env = process.env, log = co
     }
     const request = buildProbeRequest(manifest, key);
     print(`${request.method} ${request.url} (timeout ${request.timeout} ms)`);
-    const result = await runProbe(manifest, key);
+    const result = await runProbe(manifest, key, { fetch });
     if (result.status === null) {
       print(`FAIL ${result.reason}`);
       return 1;

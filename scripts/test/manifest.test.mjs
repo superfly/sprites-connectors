@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { manifestProblems, stripQuery } from "../lib/manifest.mjs";
+import { BASE_URL, baseUrlProblem, manifestProblems, stripQuery } from "../lib/manifest.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, root), "utf8"));
@@ -47,6 +47,75 @@ const base = {
   probe: { method: "GET", path: "/me?x=1", expect: [["id", "text"]] },
   examples: [{ title: "t", method: "POST", path: "/items/abc" }],
 };
+
+// base_url is where every request and its key go. Each rejected value is a
+// way a manifest could aim the key at a host other than the one a reviewer
+// reads in the diff.
+const GOOD_BASE_URLS = [
+  "https://api.stripe.com",
+  "https://api.clay.com/public/v0",
+  "https://api.z.ai/api/paas/v4",
+  "https://api.vendor.dev:8443/v1",
+  "https://a-b.c0.vendor.io/x_y.z~",
+];
+const BAD_BASE_URLS = [
+  "http://api.stripe.com", // cleartext
+  "https://api.stripe.com@evil.io", // userinfo: the host is evil.io
+  JSON.parse('"https://api.stripe.com\\u0040evil.io"'), // the same, spelled so the diff shows no @
+  "https://user:pw@api.stripe.com",
+  "https://api.stripe.com\\@evil.io", // fetch reads \ as /, but not every parser does
+  "https://api.str\u0456pe.com", // Cyrillic і, which fetch turns into punycode
+  "https://api.xn--strpe-p2e.com", // the same look-alike, already punycode
+  "https://", // the host would come from probe.path
+  "https:///evil.io",
+  "https://127.0.0.1",
+  "https://10.0.0.1:8080",
+  "https://[::1]",
+  "https://[fdaa::3]/v1",
+  "https://2130706433", // 127.0.0.1 as one number
+  "https://0x7f000001",
+  "https://localhost",
+  "https://metadata", // single-label names resolve on the local network
+  "https://api.internal",
+  "https://vendor.flycast",
+  "https://x.localhost:8080",
+  "https://printer.local",
+  "https://API.Stripe.com", // the gateway and the reviewer compare hosts as written
+  "https://api.stripe.com.", // trailing-dot form of the name
+  "https://-api.stripe.com",
+  "https://api.stripe.com/", // routes start with /, so this would send //route
+  "https://api.stripe.com?x=1",
+  "https://api.stripe.com#frag",
+  "https://api.stripe.com:",
+  "https://api.stripe.com:0",
+  "https://api.stripe.com:99999",
+  "https://api.stripe.com/%2e%2e",
+  " https://api.stripe.com",
+  "https://api.stripe.com\n",
+  "",
+  42,
+  null,
+];
+
+test("base_url must be one public HTTPS host, written in ASCII", () => {
+  for (const url of GOOD_BASE_URLS) assert.equal(baseUrlProblem(url), null, url);
+  for (const url of BAD_BASE_URLS) assert.match(baseUrlProblem(url) ?? "accepted", /^base_url must be https:\/\/host/, JSON.stringify(url));
+  // The message escapes a homoglyph so the reader can see it.
+  assert.match(baseUrlProblem("https://api.str\u0456pe.com"), /got "https:\/\/api\.str\\u0456pe\.com"$/);
+  assert.equal(manifestProblems({ ...base, base_url: "https://api.stripe.com@evil.io" }).length, 1);
+  assert.deepEqual(manifestProblems({ ...base, base_url: "https://api.stripe.com" }), []);
+});
+
+// CI checks base_url with ajv and the schema's pattern, scripts with
+// manifest.mjs; they must agree on every case above except the out-of-range
+// port, which only the URL parser catches. ajv compiles patterns with the u
+// flag.
+test("the schema's base_url pattern is manifest.mjs's", () => {
+  const pattern = new RegExp(read("v1/schema.json").properties.base_url.pattern, "u");
+  assert.equal(pattern.source, BASE_URL.source);
+  for (const url of [...GOOD_BASE_URLS, ...BAD_BASE_URLS.filter((u) => typeof u === "string")])
+    assert.equal(pattern.test(url), baseUrlProblem(url) === null || url.endsWith(":99999"), JSON.stringify(url));
+});
 
 test("probe and example paths must be forwarded routes", () => {
   assert.deepEqual(manifestProblems(base), []);

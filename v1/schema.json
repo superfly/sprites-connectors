@@ -52,7 +52,8 @@
     },
     "base_url": {
       "type": "string",
-      "pattern": "^https?://"
+      "pattern": "^https://(?:(?!xn--)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?!(?:localhost|local|localdomain|internal|intranet|private|corp|home|lan|arpa|flycast)(?:[:/]|$))[a-z]{2,63}(?::[1-9][0-9]{0,4})?(?:/[A-Za-z0-9._~-]+)*$",
+      "description": "The one HTTPS origin, plus an optional path prefix, that every request and its key go to: https://host[:port][/path] with a lower-case ASCII DNS host of two or more labels and an alphabetic top-level label. No userinfo, IP address, non-ASCII or xn-- label, special-use internal name, query, fragment or trailing slash."
     },
     "description": {
       "$ref": "#/$defs/text"
