@@ -79,7 +79,10 @@ parameter, not the path.
 The deprecated project routes stay because the
 [2026-08-10 changelog entry](https://developers.figma.com/docs/rest-api/changelog/)
 introduces the folder routes "for plans with nested folders enabled", and
-tokens made before then carry `projects:read`, not `folders:read`.
+tokens made before then carry `projects:read`, not `folders:read`. The
+[2025-04-28 changelog entry](https://developers.figma.com/docs/rest-api/changelog/)
+also says new apps need Figma's approval to use the Projects endpoints; whether
+that applies to personal access tokens has not been checked with a real token.
 
 Left out on purpose:
 
