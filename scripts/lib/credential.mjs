@@ -20,6 +20,10 @@ export function authProblem(auth) {
   if (auth && typeof auth === "object" && !Array.isArray(auth)) {
     const keys = Object.keys(auth).sort().join(",");
     const text = (v) => typeof v === "string" && v.length > 0;
+    // sprites-api's probe test looks the header up by its manifest name, and
+    // HTTP clients send names in lower case, so a mixed-case name never matches.
+    if (keys.startsWith("header") && text(auth.header) && auth.header !== auth.header.toLowerCase())
+      return `auth.header must be lower case, got ${JSON.stringify(auth.header)}`;
     if (keys === "header" && text(auth.header)) return null;
     if (keys === "header,prefix" && text(auth.header) && text(auth.prefix)) return null;
     if (keys === "query") {

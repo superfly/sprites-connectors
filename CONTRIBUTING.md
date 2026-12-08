@@ -91,7 +91,7 @@ and if it wants a word before the key in that header:
 "auth": {"header": "authorization", "prefix": "Token"}
 ```
 
-which sends `authorization: Token <key>`. If the API takes the key only as
+which sends `authorization: Token <key>`. Write header names in lower case. If the API takes the key only as
 a request parameter:
 
 ```json
