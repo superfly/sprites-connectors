@@ -70,17 +70,17 @@
       "notes": ["The file key is the segment after `/design/` (or `/file/`, `/board/`, `/slides/`) in a Figma URL."]
     },
     {
-      "title": "Read a file's pages and top-level frames; replace FILE_KEY",
+      "title": "Read a file's pages and top-level frames (Tier 1, the tightest limit); replace FILE_KEY",
       "path": "/v1/files/FILE_KEY?depth=2",
-      "notes": ["A Tier 1 request. Without `depth` or `ids` Figma returns the whole document tree, which can be very large and slow; keep requests small so the response starts within the gateway's 120 seconds."]
+      "notes": ["Without `depth` or `ids` Figma returns the whole document tree, which can be very large and slow; keep requests small so the response starts within the gateway's 120 seconds."]
     },
     {
-      "title": "Read specific nodes; replace FILE_KEY and the node ids",
+      "title": "Read specific nodes (Tier 1, the tightest limit); replace FILE_KEY and the node ids",
       "path": "/v1/files/FILE_KEY/nodes?ids=1:2,1:3&depth=1",
       "notes": ["Node ids come from the `node-id` query parameter of a Figma URL, with `-` replaced by `:`."]
     },
     {
-      "title": "Render nodes as PNG; replace FILE_KEY and the node ids",
+      "title": "Render nodes as PNG (Tier 1, the tightest limit); replace FILE_KEY and the node ids",
       "path": "/v1/images/FILE_KEY?ids=1:2&format=png&scale=2",
       "notes": ["Returns `images`, a map from node id to a download URL that expires after 30 days; a null value means that node could not be rendered. Figma has no render timeout parameter, so render a few nodes per request to stay under the gateway's 120 seconds."]
     },
