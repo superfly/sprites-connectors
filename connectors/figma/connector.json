@@ -137,7 +137,7 @@
     ],
     "usage_notes": [
       "File, node and render requests are Tier 1, the most tightly limited. Batch node ids into one request (`ids=1:2,1:3`) and use `depth` instead of fetching whole documents repeatedly.",
-      "Error bodies are `{\"status\": 403, \"err\": \"...\"}`; some endpoints use `{\"error\": true, \"status\": 400, \"message\": \"...\"}` instead. A wrong token answers 401 `Invalid token` on `/v1/me` and 403 `Invalid token` on file routes; Figma documents 403 for expired tokens, missing scopes and files the token's owner cannot open, and 404 for missing files.",
+      "Error bodies are `{\"status\": 403, \"err\": \"...\"}`; some endpoints use `{\"error\": true, \"status\": 400, \"message\": \"...\"}` instead. A wrong token answers 401 `Invalid token` on `/v1/me` and most routes, but 403 `Invalid token` on `GET /v1/files/:file_key`, `/nodes`, `/v1/images/:file_key` and `/variables/local`; Figma documents 403 for expired tokens, missing scopes and files the token's owner cannot open, and 404 for missing files.",
       "Variables and library analytics need an Enterprise plan; their routes answer 403 elsewhere."
     ],
     "mark_svg": {"file": "mark.svg"}
