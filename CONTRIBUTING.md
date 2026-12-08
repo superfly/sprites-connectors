@@ -248,7 +248,9 @@ section).
   guides.
 - `icon_bg_class` is one Tailwind background class for the icon tile, such
   as `bg-blue-500/20` or `bg-[#4A154B]/20`; pick one close to the brand
-  colour.
+  colour. Use a colour from Tailwind's default palette with a shade from 50
+  to 950, or a hex colour. The dashboard builds its stylesheet from the
+  manifests, so any such class works without a change there.
 
 ```json
 "examples": [
