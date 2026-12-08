@@ -40,15 +40,17 @@ Community submission (`owner: community`), not submitted by Figma.
   response. What Figma returns on `/v1/me` for an expired token was not
   checked.
 - Rate limits: https://developers.figma.com/docs/rest-api/rate-limits/. They
-  are per token owner, per plan, by seat and endpoint tier. With a Dev or Full
-  seat: Tier 1 (file, nodes, image renders) 10 to 20 a minute; Tier 2
+  are per token owner, per plan of the requested file, by seat and endpoint
+  tier. With a Dev or Full seat on a Professional, Organization or Enterprise
+  plan: Tier 1 (file, nodes, image renders) 10 to 20 a minute; Tier 2
   (comments, versions, image fills, folders, projects, variables, dev
   resources) 25 to 100 a minute; Tier 3 (metadata, components, styles, users,
-  library analytics) 50 to 150 a minute. View and Collab seats get up to 20
-  Tier 1 requests a month and 5 or 10 a minute on Tiers 2 and 3. A 429
-  carries `Retry-After`, `X-Figma-Plan-Tier`, `X-Figma-Rate-Limit-Type` and
-  `X-Figma-Upgrade-Link`, all forwarded. Figma's API has no per-request
-  charge.
+  library analytics) 50 to 150 a minute. View and Collab seats, and every
+  seat on Starter-plan files (the table's Starter column spans both seat
+  rows), get up to 20 Tier 1 requests a month and 5 or 10 a minute on Tiers 2
+  and 3. A 429 carries `Retry-After`, `X-Figma-Plan-Tier`,
+  `X-Figma-Rate-Limit-Type` and `X-Figma-Upgrade-Link`, all forwarded.
+  Figma's API has no per-request charge.
 - Timeouts: Figma has no timeout parameter. Whole-document `GET /v1/files`
   reads and large renders can be slow (Figma's errors page says large renders
   can time out with 500), so the examples use `depth` and a few `ids` to keep
