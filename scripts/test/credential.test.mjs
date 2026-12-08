@@ -50,6 +50,8 @@ test("authProblem names the three forms and rejects bad parameter names", () => 
   assert.equal(authProblem({ header: "x-api-key" }), null);
   assert.equal(authProblem({ header: "authorization", prefix: "Token" }), null);
   assert.equal(authProblem({ query: "token" }), null);
+  assert.match(authProblem({ header: "X-Figma-Token" }), /auth\.header must be lower case, got "X-Figma-Token"/);
+  assert.match(authProblem({ header: "Authorization", prefix: "Token" }), /auth\.header must be lower case/);
   assert.equal(authProblem({ query: "api-key_1" }), null);
   assert.match(authProblem({ query: "to ken" }), /auth\.query must be a parameter name/);
   assert.match(authProblem({ query: "key%20" }), /auth\.query must be a parameter name/);

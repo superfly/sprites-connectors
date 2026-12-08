@@ -9,7 +9,7 @@
   "description": "Read Figma files, nodes, rendered images, comments, components, styles and variables",
   "long_description": "Bring a Figma personal access token; the gateway keeps it off your Sprite and sends it in the X-Figma-Token header. Saving or testing the token reads the token owner's own profile (GET /v1/me), which needs the current_user:read scope. A Sprite can then read the files, folders and projects the token's owner can open: file JSON and individual nodes, rendered images and image fills, file metadata and version history, comments and their reactions, published components, component sets and styles, local and published variables (Enterprise), dev resources and library analytics (Enterprise). Every forwarded route is read-only. Posting or deleting comments and reactions, writing variables and dev resources, webhooks, payments, team management and the organization activity, developer and AI usage logs are not forwarded. Figma's API has no per-request charge, but its rate limits depend on your seat and the file's plan: View and Collab seats, and any seat reading files in a Starter plan, get at most 20 file reads a month.",
   "website_url": "https://www.figma.com/settings",
-  "auth": {"header": "X-Figma-Token"},
+  "auth": {"header": "x-figma-token"},
   "allowed_paths": [
     {"methods": ["GET"], "pattern": "/v1/me"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key"},
