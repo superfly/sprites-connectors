@@ -79,7 +79,10 @@ parameter, not the path.
 The writes post comments and replies (`comment_id` in the body replies to
 a root comment), add and remove the token owner's reactions, delete the
 token owner's own comments (Figma lets only the author delete a comment or
-reaction) and create, update and delete dev resources, the links on nodes
+reaction; Figma's
+[Help Center](https://help.figma.com/hc/en-us/articles/360041547593-View-and-manage-comments)
+says deleting a comment with replies permanently deletes the whole thread,
+including other people's replies) and create, update and delete dev resources, the links on nodes
 that Dev Mode shows (at most 10 per node). They need the
 `file_comments:write` and `file_dev_resources:write` scopes, are Tier 2 and
 act under the token owner's name: comments and replies notify collaborators.
