@@ -6,8 +6,8 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://api.figma.com",
-  "description": "Read Figma files, nodes, rendered images, comments, components, styles and variables",
-  "long_description": "Bring a Figma personal access token; the gateway keeps it off your Sprite and sends it in the X-Figma-Token header. Saving or testing the token reads the token owner's own profile (GET /v1/me), which needs the current_user:read scope. A Sprite can then read the files, folders and projects the token's owner can open: file JSON and individual nodes, rendered images and image fills, file metadata and version history, comments and their reactions, published components, component sets and styles, local and published variables (Enterprise), dev resources and library analytics (Enterprise). Every forwarded route is read-only. Posting or deleting comments and reactions, writing variables and dev resources, webhooks, payments, team management and the organization activity, developer and AI usage logs are not forwarded. Figma's API has no per-request charge, but its rate limits depend on your seat and the file's plan: View and Collab seats, and any seat reading files in a Starter plan, get at most 20 file reads a month.",
+  "description": "Read Figma files, nodes, rendered images, components, styles and variables, and post comments, reactions and dev resources",
+  "long_description": "Bring a Figma personal access token; the gateway keeps it off your Sprite and sends it in the X-Figma-Token header. Saving or testing the token reads the token owner's own profile (GET /v1/me), which needs the current_user:read scope. A Sprite can then read the files, folders and projects the token's owner can open: file JSON and individual nodes, rendered images and image fills, file metadata and version history, comments and their reactions, published components, component sets and styles, local and published variables (Enterprise), dev resources and library analytics (Enterprise). It can also post comments and replies, add and remove comment reactions, delete the token owner's own comments (deleting a comment that has replies permanently deletes the whole thread, including other people's replies), and create, update and delete dev resources (links on nodes shown in Dev Mode). Those writes act under the token owner's name: comments notify collaborators, and dev resources change what everyone sees on the file. Writing variables, webhooks, payments, team management and the organization activity, developer and AI usage logs are not forwarded. Figma's API has no per-request charge, but its rate limits depend on your seat and the file's plan: View and Collab seats, and any seat reading files in a Starter plan, get at most 20 file reads a month.",
   "website_url": "https://www.figma.com/settings",
   "auth": {"header": "x-figma-token"},
   "allowed_paths": [
@@ -18,14 +18,17 @@
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/images"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/meta"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/versions"},
-    {"methods": ["GET"], "pattern": "/v1/files/:file_key/comments"},
-    {"methods": ["GET"], "pattern": "/v1/files/:file_key/comments/:comment_id/reactions"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/files/:file_key/comments"},
+    {"methods": ["DELETE"], "pattern": "/v1/files/:file_key/comments/:comment_id"},
+    {"methods": ["GET", "POST", "DELETE"], "pattern": "/v1/files/:file_key/comments/:comment_id/reactions"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/components"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/component_sets"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/styles"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/variables/local"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/variables/published"},
     {"methods": ["GET"], "pattern": "/v1/files/:file_key/dev_resources"},
+    {"methods": ["DELETE"], "pattern": "/v1/files/:file_key/dev_resources/:dev_resource_id"},
+    {"methods": ["POST", "PUT"], "pattern": "/v1/dev_resources"},
     {"methods": ["GET"], "pattern": "/v1/components/:key"},
     {"methods": ["GET"], "pattern": "/v1/component_sets/:key"},
     {"methods": ["GET"], "pattern": "/v1/styles/:key"},
@@ -96,6 +99,13 @@
     {
       "title": "List a team's top-level folders; replace TEAM_ID",
       "path": "/v2/teams/TEAM_ID/folders"
+    },
+    {
+      "title": "Post a comment (posts under your name and notifies collaborators); replace FILE_KEY",
+      "method": "POST",
+      "path": "/v1/files/FILE_KEY/comments",
+      "json": {"message": "Posted from a Sprite"},
+      "notes": ["Needs the `file_comments:write` scope. Add `comment_id` to reply to a root comment, or `client_meta` to pin the comment to a node or position."]
     }
   ],
   "messages": {
@@ -113,8 +123,8 @@
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
-    "tagline": "Read Figma files, renders, comments and design system data from a Sprite without putting your token on it.",
-    "setup": "In Figma, open Settings from the account menu, select the Security tab and click Generate new token under Personal access tokens. Grant `current_user:read` (the key check needs it) plus only the read scopes the Sprite needs, such as `file_content:read`, `file_metadata:read`, `file_comments:read` and `library_content:read`. Tokens expire after at most 90 days; generate a new one and replace it here when it does. Plan access tokens cannot pass the key check.",
+    "tagline": "Read Figma files, renders and design system data, and leave review comments, from a Sprite without putting your token on it.",
+    "setup": "In Figma, open Settings from the account menu, select the Security tab and click Generate new token under Personal access tokens. Grant `current_user:read` (the key check needs it) plus only the read scopes the Sprite needs, such as `file_content:read`, `file_metadata:read`, `file_comments:read` and `library_content:read`. To post comments and reactions grant `file_comments:write`; to add or change dev resources grant `file_dev_resources:write`. Without those write scopes the write routes answer 403. Tokens expire after at most 90 days; generate a new one and replace it here when it does. Plan access tokens cannot pass the key check.",
     "key_label": "Personal access token",
     "key_placeholder": "figd_...",
     "notices": [
@@ -124,7 +134,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only `GET` requests are forwarded: `/v1/me`; `/v1/files/:file_key` and its `nodes`, `images`, `meta`, `versions`, `comments`, `comments/:comment_id/reactions`, `components`, `component_sets`, `styles`, `variables/local`, `variables/published` and `dev_resources`; `/v1/images/:file_key`; `/v1/components/:key`, `/v1/component_sets/:key` and `/v1/styles/:key`; `/v1/teams/:team_id/components`, `component_sets`, `styles` and `projects`; `/v2/teams/:team_id/folders`, `/v2/folders/:folder_id/folders` and `/v2/folders/:folder_id/files`; `/v1/projects/:project_id/files` and `meta`; and the six `/v1/analytics/libraries/:file_key/...` library analytics routes. Posting or deleting comments and reactions, writing variables or dev resources, webhooks, payments, team management and organization logs are not. Figma also limits each request to the token's scopes and to files its owner can open."
+        "body": "`GET` requests are forwarded to `/v1/me`; `/v1/files/:file_key` and its `nodes`, `images`, `meta`, `versions`, `comments`, `comments/:comment_id/reactions`, `components`, `component_sets`, `styles`, `variables/local`, `variables/published` and `dev_resources`; `/v1/images/:file_key`; `/v1/components/:key`, `/v1/component_sets/:key` and `/v1/styles/:key`; `/v1/teams/:team_id/components`, `component_sets`, `styles` and `projects`; `/v2/teams/:team_id/folders`, `/v2/folders/:folder_id/folders` and `/v2/folders/:folder_id/files`; `/v1/projects/:project_id/files` and `meta`; and the six `/v1/analytics/libraries/:file_key/...` library analytics routes. Writes are forwarded to `POST /v1/files/:file_key/comments` (post a comment or reply), `DELETE /v1/files/:file_key/comments/:comment_id` (Figma lets only the author delete; deleting a comment that has replies permanently deletes the whole thread, including other people's replies), `POST` and `DELETE /v1/files/:file_key/comments/:comment_id/reactions`, `POST` and `PUT /v1/dev_resources` and `DELETE /v1/files/:file_key/dev_resources/:dev_resource_id`. They act under the token owner's name: comments and replies notify collaborators. Writing variables, webhooks, payments, team management and organization logs are not forwarded. Figma also limits each request to the token's scopes and to files its owner can open."
       },
       {
         "title": "Token expiry",

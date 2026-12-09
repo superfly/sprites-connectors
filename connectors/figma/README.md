@@ -58,9 +58,9 @@ Community submission (`owner: community`), not submitted by Figma.
 
 ## Routes
 
-All `GET`. Path parameters are Figma file keys, numeric team, folder,
-project and comment ids, and hex component and style keys, which fit the
-default `:param` rule. Node ids such as `1:2` go in the `ids` query
+`GET` unless the table says otherwise. Path parameters are Figma file keys,
+numeric team, folder, project and comment ids, hex component and style keys
+and dev resource ids, which fit the default `:param` rule. Node ids such as `1:2` go in the `ids` query
 parameter, not the path.
 
 | Route | Docs |
@@ -68,13 +68,26 @@ parameter, not the path.
 | `/v1/me` | [Users](https://developers.figma.com/docs/rest-api/users-endpoints/) |
 | `/v1/files/:file_key`, `/v1/files/:file_key/nodes`, `/v1/images/:file_key`, `/v1/files/:file_key/images`, `/v1/files/:file_key/meta` | [Files](https://developers.figma.com/docs/rest-api/file-endpoints/) |
 | `/v1/files/:file_key/versions` | [Version history](https://developers.figma.com/docs/rest-api/version-history-endpoints/) |
-| `/v1/files/:file_key/comments`, `/v1/files/:file_key/comments/:comment_id/reactions` | [Comments](https://developers.figma.com/docs/rest-api/comments-endpoints/) |
+| `GET`/`POST /v1/files/:file_key/comments`, `DELETE /v1/files/:file_key/comments/:comment_id`, `GET`/`POST`/`DELETE /v1/files/:file_key/comments/:comment_id/reactions` | [Comments](https://developers.figma.com/docs/rest-api/comments-endpoints/) |
 | `/v1/teams/:team_id/components`, `/v1/files/:file_key/components`, `/v1/components/:key`, the same three for `component_sets` and `styles` | [Components and styles](https://developers.figma.com/docs/rest-api/component-endpoints/) |
 | `/v2/teams/:team_id/folders`, `/v2/folders/:folder_id/folders`, `/v2/folders/:folder_id/files` | [Folders](https://developers.figma.com/docs/rest-api/folders-endpoints/) |
 | `/v1/teams/:team_id/projects`, `/v1/projects/:project_id/files`, `/v1/projects/:project_id/meta` | [Projects](https://developers.figma.com/docs/rest-api/projects-endpoints/) (deprecated in favour of folders, still served) |
 | `/v1/files/:file_key/variables/local`, `/v1/files/:file_key/variables/published` | [Variables](https://developers.figma.com/docs/rest-api/variables-endpoints/) (Enterprise) |
-| `/v1/files/:file_key/dev_resources` | [Dev resources](https://developers.figma.com/docs/rest-api/dev-resources-endpoints/) |
+| `/v1/files/:file_key/dev_resources`, `DELETE /v1/files/:file_key/dev_resources/:dev_resource_id`, `POST`/`PUT /v1/dev_resources` | [Dev resources](https://developers.figma.com/docs/rest-api/dev-resources-endpoints/) |
 | `/v1/analytics/libraries/:file_key/{component,style,variable}/{actions,usages}` (six routes) | [Library analytics](https://developers.figma.com/docs/rest-api/library-analytics-endpoints/) (Enterprise) |
+
+The writes post comments and replies (`comment_id` in the body replies to
+a root comment), add and remove the token owner's reactions, delete the
+token owner's own comments (Figma lets only the author delete a comment or
+reaction; Figma's
+[Help Center](https://help.figma.com/hc/en-us/articles/360041547593-View-and-manage-comments)
+says deleting a comment with replies permanently deletes the whole thread,
+including other people's replies) and create, update and delete dev resources, the links on nodes
+that Dev Mode shows (at most 10 per node). They need the
+`file_comments:write` and `file_dev_resources:write` scopes, are Tier 2 and
+act under the token owner's name: comments and replies notify collaborators.
+The bulk dev resource routes may answer 200 with failures in an `errors`
+array.
 
 The deprecated project routes stay because the
 [2026-08-10 changelog entry](https://developers.figma.com/docs/rest-api/changelog/)
@@ -86,12 +99,9 @@ that applies to personal access tokens has not been checked with a real token.
 
 Left out on purpose:
 
-- Writes, so a Sprite cannot change shared design files or notify
-  collaborators under the user's name: `POST`/`DELETE` comments and comment
-  reactions, `POST /v1/files/:file_key/variables`, `POST`/`PUT
-  /v1/dev_resources` and `DELETE` dev resources. Posting comments would be
-  useful for design review; a reviewer may want to allow
-  `POST /v1/files/:file_key/comments`.
+- `POST /v1/files/:file_key/variables` (Enterprise, Editor seats): it
+  bulk-creates, updates and deletes variables and collections, the design
+  tokens other files consume, in one request.
 - Webhooks (`/v2/webhooks...`): integration configuration that also returns
   each webhook's passcode, and a Sprite needs a public URL to receive them.
 - `GET /v1/payments`: billing.
@@ -113,7 +123,12 @@ BOGUS` returned HTTP 401 `{"status":401,"err":"Invalid token"}` and was
 classified `invalid_api_key`. No key and an empty `X-Figma-Token` both return
 401 `{"status":401,"err":"Missing credentials"}`.
 
-The same made-up token sent with curl to every allowed route answered 401
+On 2026-12-09 the same made-up token sent to each write route
+(`POST /comments`, `DELETE /comments/123`, `POST` and `DELETE /reactions`,
+`POST` and `PUT /v1/dev_resources`, `DELETE /dev_resources/abc-123`) answered
+401 `Invalid token`. No write has been sent with a real token.
+
+The same made-up token sent with curl to every allowed read route answered 401
 `Invalid token`, except `GET /v1/files/:file_key`, `/nodes?ids=1:2` and
 `/v1/images/:file_key?ids=1:2` (403 `Invalid token`) and
 `/variables/local` (403 `{"error":true,"message":"Invalid token"}`).
