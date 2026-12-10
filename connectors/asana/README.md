@@ -126,7 +126,9 @@ Community submission (`owner: community`), not submitted by Asana.
   domains; 60 requests/minute on workspace search; 50 concurrent `GET` requests
   and 15 concurrent writes; plus a per-minute graph-traversal cost quota.
   Pagination (https://developers.asana.com/docs/pagination): `limit` up to 100
-  and `offset` from `next_page.offset`; unpaginated calls on large projects can
+  and `offset` from `next_page.offset` (except workspace search endpoints,
+  which take `limit` up to 100 without `offset` pagination, and `typeahead`,
+  which takes `count` without `offset`); unpaginated calls on large projects can
   truncate or time out, so examples use `limit` and `opt_fields` to stay well
   under the gateway's 120-second header timeout.
 - Left out on purpose:
@@ -151,9 +153,10 @@ Community submission (`owner: community`), not submitted by Asana.
     5-concurrent-job cap).
   - Budgets, rates, allocations, time tracking and timesheet approvals:
     financial/billing and HR-sensitive data and writes.
-  - Project, section, tag, custom-field, portfolio, goal, brief and status
-    update writes (and `addFollowers`/`removeFollowers` on tasks): structural
-    changes and team-wide notifications.
+  - Creating or updating projects, sections (other than `addTask`), tags,
+    custom fields, portfolios, goals, briefs and status updates (and
+    `addFollowers`/`removeFollowers` on tasks): structural changes and
+    team-wide notifications.
   - Templates, duplication jobs, rollups and `/jobs/:gid`: bulk creation and
     shared 5-concurrent-job cap.
   - Deprecated `/project_statuses*` endpoints (replaced by `/status_updates*`).
