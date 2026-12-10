@@ -142,6 +142,10 @@ Community submission (`owner: community`), not submitted by Vercel.
   misclassifying other 403 scope denials. A full-account token without a
   default team can return 401 when `teamId`/`slug` is omitted
   (https://vercel.com/docs/rest-api/getting-started#handle-common-401-403-and-429-responses).
+  The four Web Analytics query endpoints also document HTTP 402; Vercel bills
+  Web Analytics on collected events rather than per API query, while custom
+  events (`events/aggregate`, `events/count`) require Pro or Enterprise
+  (https://vercel.com/docs/analytics/limits-and-pricing).
 - Timeouts and streaming: Sprites waits 120 seconds for response headers.
   `GET /v3/deployments/:idOrUrl/events` streams indefinitely when `follow=1`,
   so the example omits `follow` and sets `limit=100`.
@@ -226,4 +230,5 @@ redundant `style="fill:black;fill-opacity:1;"` attribute removed so it passes
 the repository's SVG allowlist. `icon.svg` fills the triangle with `#000000`;
 `mark.svg` uses `currentColor`. Vercel, the Vercel design, Next.js and
 related marks, designs and logos are trademarks or registered trademarks of
-Vercel, Inc., used here to identify the service; no licence is claimed.
+Vercel, Inc. or its affiliates in the US and other countries; used here to
+identify the service, no licence is claimed.

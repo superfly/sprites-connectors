@@ -130,6 +130,7 @@
   "messages": {
     "400": "Vercel rejected the request (%{status}); check the query parameters and path",
     "401": "Vercel rejected the request (%{status}); if using a full-account token, confirm your account has a default team or pass teamId",
+    "402": "Vercel requires a paid plan or enabled feature for this endpoint (%{status})",
     "403": "Vercel denied this request; check that the token is valid, unexpired and scoped to the requested team or project",
     "404": "Not found in Vercel; check the project, deployment or domain identifier and teamId",
     "429": "Vercel rate limit reached for this endpoint; wait for Retry-After or X-RateLimit-Reset and retry",
@@ -161,7 +162,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Vercel's REST API has no per-request charge. Saving or testing the token lists at most one deployment (`GET /v7/deployments?limit=1`), which is read-only and incurs no cost. All forwarded routes are read-only and subject to Vercel's per-endpoint rate limits; `X-RateLimit-*` and `Retry-After` headers are passed back."
+        "body": "Vercel's REST API has no per-request charge. Saving or testing the token lists at most one deployment (`GET /v7/deployments?limit=1`), which is read-only and incurs no cost. Web Analytics queries add no per-query fee (Vercel bills on collected events), though custom-event queries require Pro or Enterprise and return 402 when unavailable on the plan. All forwarded routes are read-only and subject to Vercel's per-endpoint rate limits; `X-RateLimit-*` and `Retry-After` headers are passed back."
       },
       {
         "title": "Scope",
