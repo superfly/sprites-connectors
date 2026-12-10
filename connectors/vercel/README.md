@@ -29,7 +29,7 @@ Community submission (`owner: community`), not submitted by Vercel.
     (https://vercel.com/docs/rest-api/getting-started) documents a `oneOf`
     response that may be either a bare array or a paginated object, whereas
     `GET /v7/deployments?limit=1` always returns a JSON object.
-- Routes (all read-only `GET`, 42 routes):
+- Routes (all read-only `GET`, 37 routes):
   - Deployments:
     - `GET /v7/deployments`:
       https://vercel.com/docs/rest-api/deployments/list-deployments
@@ -41,16 +41,10 @@ Community submission (`owner: community`), not submitted by Vercel.
       https://vercel.com/docs/rest-api/deployments/list-deployment-files
     - `GET /v8/deployments/:id/files/:fileId`:
       https://vercel.com/docs/rest-api/deployments/get-deployment-file-contents
-    - `GET /v2/deployments/:id/aliases`:
-      https://vercel.com/docs/rest-api/aliases/list-deployment-aliases
   - Logs:
     - `GET /v1/projects/:projectId/deployments/:deploymentId/runtime-logs`:
       https://vercel.com/docs/rest-api/logs/get-logs-for-a-deployment
   - Projects:
-    - `GET /v10/projects`:
-      https://vercel.com/docs/rest-api/projects/retrieve-a-list-of-projects
-    - `GET /v9/projects/:idOrName`:
-      https://vercel.com/docs/rest-api/projects/find-a-project-by-id-or-name
     - `GET /v9/projects/:idOrName/domains`:
       https://vercel.com/docs/rest-api/projects/retrieve-project-domains-by-project-by-id-or-name
     - `GET /v9/projects/:idOrName/domains/:domain`:
@@ -81,11 +75,6 @@ Community submission (`owner: community`), not submitted by Vercel.
       https://vercel.com/docs/rest-api/checks-v2/list-check-runs-for-a-deployment
     - `GET /v2/deployments/:deploymentId/check-runs/:checkRunId`:
       https://vercel.com/docs/rest-api/checks-v2/get-a-check-run
-  - Aliases:
-    - `GET /v4/aliases`:
-      https://vercel.com/docs/rest-api/aliases/list-aliases
-    - `GET /v4/aliases/:idOrAlias`:
-      https://vercel.com/docs/rest-api/aliases/get-an-alias
   - Domains and DNS:
     - `GET /v5/domains`:
       https://vercel.com/docs/rest-api/domains/list-all-the-domains
@@ -129,8 +118,8 @@ Community submission (`owner: community`), not submitted by Vercel.
   blocks `.` and `..` segments.
 - Rate limits and response headers: https://vercel.com/docs/limits#rate-limits
   and https://vercel.com/docs/limits#rate-limit-headers. Vercel enforces
-  per-endpoint limits (for example, `api-projects-domains-get` at 500/min and
-  `now-alias-get` at 300/10 min) and returns `X-RateLimit-Limit`,
+  per-endpoint limits (for example, `api-projects-domains-get` at 500/min)
+  and returns `X-RateLimit-Limit`,
   `X-RateLimit-Remaining`, `X-RateLimit-Reset` and (on 429) `Retry-After`,
   plus `X-Vercel-Id` for request tracing. All five are forwarded.
 - Errors: https://vercel.com/docs/rest-api/errors and
@@ -152,21 +141,13 @@ Community submission (`owner: community`), not submitted by Vercel.
   `GET /v1/projects/:projectId/deployments/:deploymentId/runtime-logs`
   streams newline-delimited JSON, so the example note advises passing a short
   client timeout such as `curl --max-time 30`.
-- Sensitive fields in forwarded read responses: although dedicated
-  environment variable endpoints are blocked, `GET /v10/projects` and
-  `GET /v9/projects/:idOrName` still include each project's `env` list
-  (`plain` values in plaintext; encrypted/sensitive values remain encrypted
-  with `decrypted: false`), `link.deployHooks` URLs (which Vercel's docs at
-  https://vercel.com/docs/deploy-hooks#security warn allow anyone with the
-  URL to trigger a deployment without authentication), and `protectionBypass`
-  automation bypass secrets
-  (https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation);
-  `GET /v2/deployments/:id/aliases`, `GET /v4/aliases` and
-  `GET /v4/aliases/:idOrAlias` also return `protectionBypass` shareable-link
-  tokens. The Scope notice calls these out so users can scope tokens to a
-  single project or avoid projects with Deploy Hooks or bypass secrets when
-  needed.
+- Project IDs: use `projectId` from a deployment in `GET /v7/deployments`
+  for requests such as project domains and runtime logs.
 - Left out on purpose:
+  - `GET /v10/projects` and `GET /v9/projects/:idOrName` can return plain
+    environment values, Deploy Hook URLs and Deployment Protection bypass
+    secrets. `GET /v4/aliases`, `GET /v4/aliases/:idOrAlias` and
+    `GET /v2/deployments/:id/aliases` can return protection bypass tokens.
   - Dedicated environment variable endpoints (`GET/POST/PATCH/DELETE /v10/projects/:idOrName/env`,
     `GET/PATCH/DELETE /v1/projects/:idOrName/env/:id`, `/v1/env`, `/v1/env/:id`)
     because `?decrypt=true` and `/env/:id` return decrypted project and team
@@ -205,7 +186,7 @@ On 2026-12-10:
   and was classified `invalid_api_key`. Without an `Authorization` header (or
   with an empty Bearer value), `GET /v7/deployments?limit=1` returned HTTP
   403 `{"error":{"code":"forbidden","message":"The request is missing an authentication token","missingToken":true}}`.
-- Every allowed route was called with the made-up key on 2026-12-10:
+- On 2026-12-10, the made-up key was tested against the earlier 42-route list:
   - 40 of 42 routes returned HTTP 403 `{"error":{"code":"forbidden","message":"Not authorized","invalidToken":true}}`
     (the Web Analytics and Bulk Redirects routes validate required query
     parameters such as `projectId`, `since`, `until` and `by` before auth and
