@@ -1,0 +1,191 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "vercel",
+  "display_name": "Vercel",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.vercel.com",
+  "description": "Inspect Vercel projects, deployments, build and runtime logs, checks, domains, aliases and analytics",
+  "long_description": "Bring a Vercel access token (full-account, team-scoped or project-scoped); the gateway keeps it off your Sprite and sends it as a bearer token. Saving or testing the token lists at most one deployment (GET /v7/deployments?limit=1), which is read-only and works with every token scope. A Sprite can then read projects, deployments, build events, deployment files, runtime logs, checks, aliases, domains, DNS records, custom environments, routing rules, rolling releases, bulk redirects, firewall events, Web Analytics and teams. All forwarded routes are read-only; deployment creation and cancellation, rollbacks, promotions, environment variable reads and writes, domain registrar purchases, webhooks, access tokens, team members, billing and account deletion are not forwarded. Vercel's REST API has no per-request charge.",
+  "website_url": "https://vercel.com/account/tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v7/deployments"},
+    {"methods": ["GET"], "pattern": "/v13/deployments/:idOrUrl"},
+    {"methods": ["GET"], "pattern": "/v3/deployments/:idOrUrl/events"},
+    {"methods": ["GET"], "pattern": "/v6/deployments/:id/files"},
+    {"methods": ["GET"], "pattern": "/v8/deployments/:id/files/:fileId"},
+    {"methods": ["GET"], "pattern": "/v2/deployments/:id/aliases"},
+    {"methods": ["GET"], "pattern": "/v1/projects/:projectId/deployments/:deploymentId/runtime-logs"},
+    {"methods": ["GET"], "pattern": "/v10/projects"},
+    {"methods": ["GET"], "pattern": "/v9/projects/:idOrName"},
+    {"methods": ["GET"], "pattern": "/v9/projects/:idOrName/domains"},
+    {"methods": ["GET"], "pattern": "/v9/projects/:idOrName/domains/:domain"},
+    {"methods": ["GET"], "pattern": "/v9/projects/:idOrName/custom-environments"},
+    {"methods": ["GET"], "pattern": "/v9/projects/:idOrName/custom-environments/:environmentSlugOrId"},
+    {"methods": ["GET"], "pattern": "/v1/projects/:projectId/promote/aliases"},
+    {"methods": ["GET"], "pattern": "/v1/projects/:projectId/routes"},
+    {"methods": ["GET"], "pattern": "/v1/projects/:projectId/routes/versions"},
+    {"methods": ["GET"], "pattern": "/v1/projects/:idOrName/rolling-release"},
+    {"methods": ["GET"], "pattern": "/v1/projects/:idOrName/rolling-release/config"},
+    {"methods": ["GET"], "pattern": "/v2/projects/:projectIdOrName/checks"},
+    {"methods": ["GET"], "pattern": "/v2/projects/:projectIdOrName/checks/:checkId"},
+    {"methods": ["GET"], "pattern": "/v2/projects/:projectIdOrName/checks/:checkId/runs"},
+    {"methods": ["GET"], "pattern": "/v2/deployments/:deploymentId/check-runs"},
+    {"methods": ["GET"], "pattern": "/v2/deployments/:deploymentId/check-runs/:checkRunId"},
+    {"methods": ["GET"], "pattern": "/v4/aliases"},
+    {"methods": ["GET"], "pattern": "/v4/aliases/:idOrAlias"},
+    {"methods": ["GET"], "pattern": "/v5/domains"},
+    {"methods": ["GET"], "pattern": "/v5/domains/:domain"},
+    {"methods": ["GET"], "pattern": "/v6/domains/:domain/config"},
+    {"methods": ["GET"], "pattern": "/v9/domains/:domain/verification"},
+    {"methods": ["GET"], "pattern": "/v1/domains/:domain/project-domains"},
+    {"methods": ["GET"], "pattern": "/v5/domains/:domain/records"},
+    {"methods": ["GET"], "pattern": "/v1/bulk-redirects"},
+    {"methods": ["GET"], "pattern": "/v1/bulk-redirects/versions"},
+    {"methods": ["GET"], "pattern": "/v1/security/firewall/config"},
+    {"methods": ["GET"], "pattern": "/v1/security/firewall/attack-status"},
+    {"methods": ["GET"], "pattern": "/v1/security/firewall/events"},
+    {"methods": ["GET"], "pattern": "/v1/security/firewall/events/summary"},
+    {"methods": ["GET"], "pattern": "/v1/query/web-analytics/visits/aggregate"},
+    {"methods": ["GET"], "pattern": "/v1/query/web-analytics/events/aggregate"},
+    {"methods": ["GET"], "pattern": "/v1/query/web-analytics/visits/count"},
+    {"methods": ["GET"], "pattern": "/v1/query/web-analytics/events/count"},
+    {"methods": ["GET"], "pattern": "/v2/teams"},
+    {"methods": ["GET"], "pattern": "/v2/teams/:teamId"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_response_headers": [
+    "retry-after",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-reset",
+    "x-vercel-id"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v7/deployments?limit=1",
+    "label": "deployments list",
+    "expect": [
+      ["deployments", "list"],
+      ["pagination", "map"],
+      ["pagination.count", "integer"],
+      ["error", "absent"]
+    ],
+    "errors": [
+      {
+        "status": 403,
+        "expect": [["error.invalidToken", "eq", true]],
+        "reason": "invalid_api_key"
+      },
+      {
+        "status": 403,
+        "expect": [["error.missingToken", "eq", true]],
+        "reason": "invalid_api_key"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "List recent deployments",
+      "path": "/v7/deployments?limit=10",
+      "notes": [
+        "For a full-account token targeting a specific team, append `&teamId=TEAM_ID` (or `&slug=TEAM_SLUG`). Team-scoped and project-scoped tokens infer the scope automatically."
+      ]
+    },
+    {
+      "title": "List projects",
+      "path": "/v10/projects?limit=10"
+    },
+    {
+      "title": "Read a deployment's status and metadata; replace DEPLOYMENT_ID",
+      "path": "/v13/deployments/DEPLOYMENT_ID",
+      "notes": [
+        "Accepts either a deployment ID (`dpl_...`) or deployment hostname (`my-app-abc123.vercel.app`)."
+      ]
+    },
+    {
+      "title": "Read a deployment's build logs; replace DEPLOYMENT_ID",
+      "path": "/v3/deployments/DEPLOYMENT_ID/events?limit=100",
+      "notes": [
+        "Omit `follow` (or pass `follow=0`) so Vercel returns a bounded JSON array instead of an infinite stream."
+      ]
+    },
+    {
+      "title": "Stream runtime logs for a deployment; replace PROJECT_ID and DEPLOYMENT_ID",
+      "path": "/v1/projects/PROJECT_ID/deployments/DEPLOYMENT_ID/runtime-logs",
+      "notes": [
+        "Streams newline-delimited JSON objects; pass a short client timeout (for example `curl --max-time 30`) when sampling live logs."
+      ]
+    },
+    {
+      "title": "List domains attached to a project; replace PROJECT_ID",
+      "path": "/v9/projects/PROJECT_ID/domains"
+    },
+    {
+      "title": "List DNS records for a domain; replace DOMAIN",
+      "path": "/v5/domains/DOMAIN/records"
+    },
+    {
+      "title": "List teams the token belongs to",
+      "path": "/v2/teams",
+      "notes": [
+        "Requires a full-account or team-scoped token; project-scoped tokens are denied on team-level endpoints."
+      ]
+    }
+  ],
+  "messages": {
+    "400": "Vercel rejected the request (%{status}); check the query parameters and path",
+    "401": "Vercel rejected the request (%{status}); if using a full-account token, confirm your account has a default team or pass teamId",
+    "403": "Vercel denied this request; check that the token is valid, unexpired and scoped to the requested team or project",
+    "404": "Not found in Vercel; check the project, deployment or domain identifier and teamId",
+    "429": "Vercel rate limit reached for this endpoint; wait for Retry-After or X-RateLimit-Reset and retry",
+    "provider_unreachable": "Could not reach Vercel; retry later"
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": [
+      "vercel",
+      "deployments",
+      "hosting",
+      "nextjs",
+      "preview",
+      "build logs",
+      "runtime logs",
+      "domains",
+      "dns",
+      "firewall",
+      "web analytics"
+    ]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Inspect Vercel projects, deployments, logs, checks, domains and analytics from a Sprite without putting your token on it.",
+    "setup": "Sign in at vercel.com, open Account Settings -> Tokens (vercel.com/account/tokens) and create an access token (it starts with `vcp_`). Choose the narrowest scope the Sprite needs: a single Project, a Team, or Full Account (which requires a default team on your account for the key check).",
+    "key_label": "Access token",
+    "key_placeholder": "vcp_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Vercel's REST API has no per-request charge. Saving or testing the token lists at most one deployment (`GET /v7/deployments?limit=1`), which is read-only and incurs no cost. All forwarded routes are read-only and subject to Vercel's per-endpoint rate limits; `X-RateLimit-*` and `Retry-After` headers are passed back."
+      },
+      {
+        "title": "Scope",
+        "body": "Only read-only `GET` routes are forwarded: deployments (`/v7/deployments`, `/v13/deployments/:idOrUrl`, build events, files, aliases), runtime logs (`/v1/projects/:projectId/deployments/:deploymentId/runtime-logs`), projects (`/v10/projects`, `/v9/projects/:idOrName`, project domains, custom environments, promote aliases, routing rules, rolling releases), checks and check runs, aliases (`/v4/aliases`), domains and DNS records (`/v5/domains`, `/v6/domains/:domain/config`, `/v9/domains/:domain/verification`, `/v1/domains/:domain/project-domains`, `/v5/domains/:domain/records`), bulk redirects, firewall config and events, Web Analytics queries and teams (`/v2/teams`). Deployment creation and cancellation, rollbacks, promotions, environment variable reads and writes, domain registrar purchases, webhooks, access tokens, team members, billing and account endpoints are not forwarded."
+      },
+      {
+        "title": "Token scope",
+        "body": "Use a Project-scoped or Team-scoped token when possible; Vercel infers the team and project from the token so you can omit `teamId` and `slug`. Full-account tokens target your default team unless you append `?teamId=TEAM_ID` or `?slug=TEAM_SLUG`. Project-scoped tokens are denied (403) on team-level routes such as `GET /v2/teams` and on other projects."
+      }
+    ],
+    "usage_notes": [
+      "For a full-account token targeting a specific team, append `?teamId=TEAM_ID` or `?slug=TEAM_SLUG` to each request. Team-scoped and project-scoped tokens infer the team automatically.",
+      "Sprites waits 120 seconds for response headers. For `GET /v3/deployments/:idOrUrl/events`, omit `follow` (or pass `follow=0`) and pass `limit` to fetch a bounded JSON array instead of an infinite stream. For `GET /v1/projects/:projectId/deployments/:deploymentId/runtime-logs`, responses stream newline-delimited JSON, so use a client timeout (such as `curl --max-time 30`) when sampling live logs.",
+      "List endpoints return a `pagination` object with `next` (a timestamp or continuation token). Pass `until=<next>` on deployments, aliases, domains and teams, or `from=<next>` on `/v10/projects`, to fetch the next page.",
+      "Error responses have the form `{\"error\": {\"code\": \"...\", \"message\": \"...\"}}`. An invalid, expired or missing token returns HTTP 403 with `invalidToken: true` or `missingToken: true` rather than 401."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
