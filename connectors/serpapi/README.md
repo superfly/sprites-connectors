@@ -71,17 +71,19 @@ Community submission (`owner: community`), not submitted by SerpApi.
 - Timeouts: Sprites waits 120 seconds for response headers. For the Extract
   API (`engine=extract`), the example sets `timeout=30000` (30 seconds,
   within the documented 1,000–120,000 ms range). Other search engines have
-  no request timeout parameter, so slow engines (`google_ai_mode`),
-  `no_cache=true` searches and Extract crawls should use `async=true` and
-  poll `GET /searches/:search_id.json`.
+  no request timeout parameter. For slow searches and Extract crawls, use
+  `async=true` only when `no_cache` and Ludicrous Speed are both off. Submit
+  through `/search.json` to read the job ID, then poll
+  `GET /searches/:search_id.json`.
 - Billing and rate limits: https://serpapi.com/pricing. Free plan includes
   250 searches/month (50/hour); Starter $25/mo for 1,000 (200/hr); Developer
   $75/mo for 5,000 (1,000/hr); Production $150/mo for 15,000 (3,000/hr).
   Hourly throughput is 20% of monthly volume on plans under 1M searches
-  (100,000 + 1% above 1M). Only successful uncached searches count; Extract
+  (100,000 plus 1% of monthly volume on plans of 1M or more). Only successful
+  uncached searches count toward monthly quota; Extract
   `crawl` counts 1 credit per successfully extracted page (`max_pages`
-  default 10, max 100). Cached searches (1h TTL), errored/failed searches,
-  Search Archive reads and Locations lookups are free.
+  default 10, max 100). Cached searches (1h TTL), Search Archive reads and
+  Locations lookups are free. Errored searches count toward hourly throughput.
 - Errors: https://serpapi.com/api-status-and-error-codes. Bodies are
   `{"error": "..."}`. 400 invalid/missing parameters, 401 invalid API key,
   403 account lacks permission (usually deleted account), 404 not found,

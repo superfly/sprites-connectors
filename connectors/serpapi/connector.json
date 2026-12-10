@@ -40,7 +40,7 @@
       "path": "/search.json?engine=google&q=Fly.io%20Sprites&json_restrictor=organic_results%5B0%3A5%5D.%7Bposition%2Ctitle%2Clink%2Csnippet%7D",
       "notes": [
         "Set `engine` to any supported engine (`google`, `bing`, `youtube`, `google_maps`, `google_news`, `google_scholar`, etc.). `json_restrictor` shrinks the response on the server and is part of the 1-hour cache key.",
-        "For slow engines such as `google_ai_mode`, pass `async=true` and poll `GET /searches/SEARCH_ID.json` so the request stays under the gateway's 120-second deadline."
+        "For slow engines such as `google_ai_mode`, use `async=true` and poll `GET /searches/SEARCH_ID.json` if `no_cache` and Ludicrous Speed are both off."
       ]
     },
     {
@@ -55,7 +55,7 @@
       "path": "/search.md?engine=extract&url=https%3A%2F%2Fexample.com%2F&timeout=30000",
       "notes": [
         "`timeout` is the per-page fetch limit in milliseconds (1,000 to 120,000; default 30,000). Keep it below the gateway's 120-second response deadline.",
-        "Use `mode=map` to list site URLs (1 search) or `mode=crawl` with a small `max_pages` and `async=true` (1 search credit per successfully extracted page; synchronous crawls can exceed 120 seconds)."
+        "Use `mode=map` to list site URLs (1 search). For a crawl (1 search credit per successfully extracted page), submit `mode=crawl` with a small `max_pages` to `/search.json` and use `async=true` if `no_cache` and Ludicrous Speed are both off. Read `search_metadata.id` from the JSON response to poll the archive."
       ]
     },
     {
@@ -69,7 +69,7 @@
       "title": "Read an archived search (free); replace SEARCH_ID",
       "path": "/searches/SEARCH_ID.json",
       "notes": [
-        "Archived searches stay available for 31 days in `.json`, `.md`, `.html` or `.json_with_pixel_position` format (or `/searches/SEARCH_ID` with `output=`)."
+        "Stored searches remain available for 31 days; ZeroTrace searches are not stored. Pixel Position output is only available for Google Search and Google Ads."
       ]
     },
     {
@@ -103,7 +103,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key runs `GET /search.json?engine=google&q=coffee`. Cached searches (identical parameters within 1 hour) are free; an uncached check costs 1 search credit. Every successful uncached search across `/search`, `/search.json`, `/search.md`, `/search.html` and `/search.json_with_pixel_position` counts 1 search credit against your monthly quota (250 a month and 50 an hour on the Free plan; Starter is $25/mo for 1,000 searches, Developer $75/mo for 5,000). Extract `scrape` and `map` cost 1 search each; `crawl` costs 1 search per successfully extracted page (default `max_pages=10`, maximum 100). Cached, errored and failed searches, archived search reads (`GET /searches/:search_id`) and location lookups (`GET /locations.json`) are free."
+        "body": "Saving or testing the key runs `GET /search.json?engine=google&q=coffee`. A successful uncached check uses 1 search credit. A valid key can still receive 429 if it is out of searches or over the hourly limit. Successful uncached searches count against your monthly quota (250 a month and 50 an hour on the Free plan; Starter is $25/mo for 1,000 searches, Developer $75/mo for 5,000). Extract `scrape` and `map` cost 1 search each; `crawl` costs 1 search per successfully extracted page (default `max_pages=10`, maximum 100). Cached results, archived search reads (`GET /searches/:search_id`) and location lookups (`GET /locations.json`) are free. Errored and failed searches do not spend monthly credits, but errors still count toward hourly throughput."
       },
       {
         "title": "Scope",
@@ -115,7 +115,7 @@
       }
     ],
     "usage_notes": [
-      "Sprites waits 120 seconds for response headers. For slow engines (such as `google_ai_mode`), `no_cache=true` searches or multi-page Extract crawls, pass `async=true` and poll `GET /searches/SEARCH_ID.json` instead of holding one request open. A timed-out synchronous search may still finish on SerpApi's side and count against your quota.",
+      "Sprites waits 120 seconds for response headers. For slow searches or multi-page Extract crawls, use `async=true` and poll `GET /searches/SEARCH_ID.json` when `no_cache` and Ludicrous Speed are both off. A timed-out synchronous search may still finish on SerpApi's side and count against your quota.",
       "Pagination and follow-up links in JSON responses (`serpapi_pagination.next`, `serpapi_link`, `serpapi_extract_link`) point at `https://serpapi.com/search.json?...` without an `api_key`. Replace the origin with your Sprites gateway URL so the gateway attaches your key.",
       "Error bodies are `{\"error\": \"...\"}`. A search with empty results from the search engine returns HTTP 200 with `search_metadata.status: \"Success\"` and a top-level `error` string (and still counts as 1 search credit). A 429 means either the hourly throughput limit (20% of monthly volume on plans under 1M searches) or the monthly search quota was reached."
     ],
