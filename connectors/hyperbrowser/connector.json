@@ -94,7 +94,7 @@
         "outputs": {"formats": ["markdown"]},
         "crawlOptions": {"maxPages": 10, "followLinks": true}
       },
-      "notes": ["Returns `{ \"jobId\": \"...\" }` immediately; poll `GET /api/web/crawl/JOB_ID/status` until `status` is `completed` or `failed`."]
+      "notes": ["Returns `{ \"jobId\": \"...\" }` immediately; poll `GET /api/web/crawl/JOB_ID/status` until `status` is `completed`, `failed` or `stopped`."]
     },
     {
       "title": "Read a crawl job's paginated results (free); replace JOB_ID",
@@ -119,9 +119,9 @@
   "messages": {
     "400": "Hyperbrowser rejected the request (%{status}); check the parameters and plan limits in the response body",
     "402": "Hyperbrowser credits exhausted or plan upgrade required (for example, Batch Fetch requires Scale or higher); check app.hyperbrowser.ai/settings?tab=billing",
-    "403": "Hyperbrowser key lacks the required scope (scoped keys need usage.read for the key check and web.* scopes for Web API routes)",
+    "403": "Hyperbrowser denied access; check key scope and team permissions. Scoped keys need usage.read for the key check and the relevant web.* scopes for Web API routes",
     "404": "Hyperbrowser could not find that job ID",
-    "429": "Hyperbrowser rate or concurrency limit reached; wait for Retry-After and retry",
+    "429": "Hyperbrowser rate or concurrency limit reached; honor Retry-After if present, otherwise retry with backoff and jitter",
     "provider_unreachable": "Could not reach Hyperbrowser; retry later"
   },
   "discovery": {
@@ -147,9 +147,9 @@
     ],
     "usage_notes": [
       "Sprites waits 120 seconds for response headers. On synchronous `POST /api/web/fetch`, `navigation.timeoutMs` (max 60,000 ms), `navigation.waitFor` (max 30,000 ms) and `actions.timeoutMs` (default 60,000 ms, max 600,000 ms) can together exceed that deadline, so keep combined timeouts under 120 seconds or submit an async job via `POST /api/web/fetch/job` and poll `GET /api/web/fetch/:id/status`.",
-      "For `fetch`, `batch-fetch` and `crawl`, HTTP 200 with `status: \"completed\"` means Hyperbrowser loaded the page, not that the target site answered 200. Check `data.statusCode` (or each page's `statusCode`) to detect target 401, 403, 404 or 5xx pages.",
+      "A completed batch fetch or crawl can contain failed pages. Check each page's `status`, and check `statusCode` when present for the target site's HTTP response. For a single fetch, check `data.statusCode` for the target site's response.",
       "Crawl and batch-fetch results are paginated with `page` and `batchSize` (1 to 100, default 20) query parameters, returning `totalPages`, `totalPageBatches`, `currentPageBatch` and `batchSize` alongside `data`.",
-      "Authentication and scope failures return `{\"error\": \"NOT AUTHENTICATED\"}` (401) or `{\"error\": \"API_KEY_SCOPE_DENIED\"}` (403); other errors return `{\"message\": \"...\"}`. On 429, honor the forwarded `Retry-After` header."
+      "Job usage reads can include completed legacy scraping and Cloud Agent jobs as well as Web API jobs. On 429, honor `Retry-After` if present; otherwise retry with backoff and jitter."
     ],
     "mark_svg": {"file": "mark.svg"}
   }
