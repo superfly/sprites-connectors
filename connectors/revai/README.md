@@ -113,9 +113,15 @@ Community submission (`owner: community`), not submitted by Rev AI.
   `/transcript/translation/:language`, `/transcript/summary`, `/captions`,
   `/captions/translation/:language` and `/alignment/v1/jobs/:id/transcript`
   select output format via the `Accept` header (and return 406 on
-  unsupported values such as `*/*`). Rev AI documents no custom response
-  headers (such as `Retry-After` or a request-id header), and none appeared
-  on live 401 responses, so `forward_response_headers` is omitted.
+  unsupported values such as `*/*`), and the Get Started guides / OpenAPI
+  specs also send vendor `Accept` media types on `/languageid/v1/jobs/:id/result`
+  (`application/vnd.rev.languageid.v1.0+json`),
+  `/sentiment_analysis/v1/jobs/:id/result`
+  (`application/vnd.rev.sentiment.v1.0+json`) and
+  `/topic_extraction/v1/jobs/:id/result`
+  (`application/vnd.rev.topic.v1.0+json`). Rev AI documents no custom
+  response headers (such as `Retry-After` or a request-id header), and none
+  appeared on live 401 responses, so `forward_response_headers` is omitted.
 - Pricing and billing: https://www.rev.ai/pricing and
   https://docs.rev.ai/api/asynchronous#billing and
   https://docs.rev.ai/api/asynchronous/billing. New accounts receive free
@@ -166,9 +172,11 @@ Community submission (`owner: community`), not submitted by Rev AI.
     jobs, media, transcripts or reusable custom vocabularies anywhere on
     the account. Rev AI auto-deletes jobs after 30 days and supports
     per-job `delete_after_seconds` on submission.
-  - Streaming Speech-to-Text API (`wss://api.rev.ai/speechtotext/v1/stream`
-    and RTMP): WebSocket/streaming protocol using query-parameter auth, not
-    HTTP REST.
+  - Streaming Speech-to-Text API: WebSocket streaming
+    (`wss://api.rev.ai/speechtotext/v1/stream`, which uses `access_token`
+    query-parameter auth over WebSocket) and RTMP live streaming
+    (`POST /speechtotext/v1/live_stream/rtmp`, which uses Bearer auth to
+    start a live RTMP ingest stream rather than an asynchronous job).
   - EU deployment (`https://ec1.api.rev.ai`): separate origin and separate
     EU account.
   - Rev AI has no REST endpoints for managing access tokens, billing or
