@@ -119,12 +119,17 @@ Community submission (`owner: community`), not submitted by Rev AI.
 - Pricing and billing: https://www.rev.ai/pricing and
   https://docs.rev.ai/api/asynchronous#billing and
   https://docs.rev.ai/api/asynchronous/billing. New accounts receive free
-  credits equivalent to 5 hours of Reverb ASR. Machine transcription bills
-  per second with a 15-second minimum (Reverb English $0.20/hr, Reverb
-  foreign languages $0.30/hr, Whisper Large $0.005/min; multi-channel
-  `speaker_channels_count` bills per channel). Human transcription
-  (`transcriber: "human"`) bills $1.99/min (plus optional rush +$1.25/min
-  and verbatim +$0.50/min add-ons). Translation and summarization bill
+  credits equivalent to 5 hours of Reverb ASR. Machine transcription
+  (`transcriber: "machine"`, the default Reverb model; `low_cost` and
+  `fusion` were deprecated in July–August 2026 so the OpenAPI `transcriber`
+  enum is only `machine` and `human`) bills per second with a 15-second
+  minimum ($0.20/hr English, $0.30/hr foreign languages; multi-channel
+  `speaker_channels_count` bills per channel). Rev AI's pricing page also
+  lists Whisper Large at $0.005/min. Human transcription
+  (`transcriber: "human"`) bills $1.99/min (plus optional `rush` +$1.25/min
+  and `verbatim` +$0.50/min add-ons); `docs.rev.ai/api/asynchronous#billing`
+  documents a 1-minute minimum for human transcription (while
+  `rev.ai/pricing` prints 15 seconds). Translation and summarization bill
   $0.002/min (standard) or $0.025/min (premium); language identification and
   forced alignment bill $0.003/min (15-second minimum); sentiment analysis
   and topic extraction bill $0.0008 per 10 words.
