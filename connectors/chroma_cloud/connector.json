@@ -1,0 +1,165 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "chroma_cloud",
+  "display_name": "Chroma Cloud",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.trychroma.com",
+  "description": "Serverless vector, full-text and hybrid search collections on Chroma Cloud",
+  "long_description": "Bring a Chroma Cloud API key for a database in the AWS US East region (api.trychroma.com); the gateway keeps the key off your Sprite and sends it in the x-chroma-token header. Saving, replacing or testing the key reads GET /api/v2/auth/identity, which returns the key's tenant and accessible databases and costs nothing. A Sprite can then read its tenant and databases, list, create, inspect, update and fork collections, and add, update, upsert, fetch, query and search records. Writes, reads, storage and collection forks are billed to your Chroma Cloud account. Tenant management, database creation and deletion, collection deletion, record deletion, attached functions and the EU, Sync and Embeddings hosts are not forwarded.",
+  "website_url": "https://trychroma.com/login",
+  "auth": {"header": "x-chroma-token"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v2/auth/identity"},
+    {"methods": ["GET"], "pattern": "/api/v2/healthcheck"},
+    {"methods": ["GET"], "pattern": "/api/v2/heartbeat"},
+    {"methods": ["GET"], "pattern": "/api/v2/pre-flight-checks"},
+    {"methods": ["GET"], "pattern": "/api/v2/version"},
+    {"methods": ["GET"], "pattern": "/api/v2/tenants/:tenant"},
+    {"methods": ["GET"], "pattern": "/api/v2/tenants/:tenant/databases"},
+    {"methods": ["GET"], "pattern": "/api/v2/tenants/:tenant/databases/:database"},
+    {"methods": ["GET", "POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections"},
+    {"methods": ["GET"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections_count"},
+    {"methods": ["GET", "PUT"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/fork"},
+    {"methods": ["GET"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/count"},
+    {"methods": ["GET"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/indexing_status"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/get"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/query"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/search"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/add"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/update"},
+    {"methods": ["POST"], "pattern": "/api/v2/tenants/:tenant/databases/:database/collections/:collection_id/upsert"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_response_headers": ["chroma-trace-id", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v2/auth/identity",
+    "label": "identity",
+    "expect": [
+      ["tenant", "text"],
+      ["databases", "list"],
+      ["user_id", "string"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Read the key's tenant UUID and accessible databases",
+      "path": "/api/v2/auth/identity",
+      "notes": ["Use the returned `tenant` UUID and database name in the routes below; a team-wide key may list `\"*\"` in `databases`."]
+    },
+    {
+      "title": "List collections in a database; replace TENANT and DATABASE",
+      "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections?limit=20"
+    },
+    {
+      "title": "Create or fetch a collection; replace TENANT and DATABASE",
+      "method": "POST",
+      "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections",
+      "json": {"name": "sprites_notes", "get_or_create": true},
+      "notes": ["Returns the collection object including its UUID `id`; record routes require that UUID in place of `COLLECTION_ID`."]
+    },
+    {
+      "title": "Upsert records with embeddings (billed by data written and stored); replace TENANT, DATABASE and COLLECTION_ID",
+      "method": "POST",
+      "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections/COLLECTION_ID/upsert",
+      "json": {
+        "ids": ["doc-1"],
+        "embeddings": [[0.1, 0.2, 0.3]],
+        "documents": ["Persistent sandboxes for coding agents"],
+        "metadatas": [{"source": "docs"}]
+      },
+      "notes": ["Writes are billed at $2.50 per logical GiB and storage at $0.33 per GiB-month; at most 300 records per write request."]
+    },
+    {
+      "title": "Query a collection by dense vector (billed by data queried and returned); replace TENANT, DATABASE and COLLECTION_ID",
+      "method": "POST",
+      "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections/COLLECTION_ID/query",
+      "json": {
+        "query_embeddings": [[0.1, 0.2, 0.3]],
+        "n_results": 5,
+        "include": ["documents", "metadatas", "distances"]
+      },
+      "notes": ["Reads are billed at $0.0075 per TiB queried plus $0.09 per GiB returned; at most 300 results per query."]
+    },
+    {
+      "title": "Search records with the Search API (billed by data queried and returned); replace TENANT, DATABASE and COLLECTION_ID",
+      "method": "POST",
+      "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections/COLLECTION_ID/search",
+      "json": {
+        "searches": [
+          {
+            "rank": {"$knn": {"query": [0.1, 0.2, 0.3], "limit": 10}},
+            "limit": {"limit": 5, "offset": 0},
+            "select": {"keys": ["#document", "#metadata", "#score"]}
+          }
+        ]
+      },
+      "notes": ["Supports dense, sparse and hybrid ranking expressions; pass pre-computed vectors when calling the HTTP API directly."]
+    },
+    {
+      "title": "Fork a collection copy-on-write ($0.03 per fork); replace TENANT, DATABASE and COLLECTION_ID",
+      "method": "POST",
+      "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections/COLLECTION_ID/fork",
+      "json": {"new_name": "sprites_notes_branch"},
+      "notes": ["Shares unchanged blocks with the source; Chroma Cloud limits each root collection tree to 256 fork edges."]
+    }
+  ],
+  "messages": {
+    "400": "Chroma Cloud rejected the request (%{status}); check the path IDs (record routes need a collection UUID) and JSON body",
+    "403": "This Chroma Cloud API key lacks permission for this tenant, database or operation",
+    "404": "Not found in Chroma Cloud; check the tenant UUID, database name, collection ID and that the database is in AWS us-east-1",
+    "409": "Conflict in Chroma Cloud (%{status}); the collection name may already exist",
+    "422": "Chroma Cloud could not parse or validate the request body; check the body's message field",
+    "429": "Chroma Cloud rate or concurrency limit reached; wait and retry",
+    "provider_unreachable": "Could not reach Chroma Cloud; retry later"
+  },
+  "discovery": {
+    "categories": ["search", "developer-tools"],
+    "keywords": [
+      "chroma",
+      "chroma cloud",
+      "chromadb",
+      "vector database",
+      "vector search",
+      "embeddings",
+      "hybrid search",
+      "full-text search",
+      "rag",
+      "retrieval",
+      "semantic search",
+      "collections"
+    ]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-blue-500/20",
+  "presentation": {
+    "tagline": "Query, search and update Chroma Cloud vector collections from a Sprite without putting your API key on it.",
+    "setup": "Sign in at trychroma.com/login, open your database's Settings tab (or Connect panel) and create an API key (it starts with `ck-`). Scope the key to a single database if the Sprite only needs that one. Use a database in the AWS US East (`aws-us-east-1`) region; new accounts start with $5 in free credits.",
+    "key_label": "API key",
+    "key_placeholder": "ck-...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key reads `GET /api/v2/auth/identity` and costs nothing. Chroma Cloud bills usage across your account: writes are $2.50 per logical GiB (`add`, `update`, `upsert`), reads are $0.0075 per TiB queried plus $0.09 per GiB returned (`get`, `query`, `search`), storage is $0.33 per GiB-month prorated hourly, and collection forks are $0.03 per fork call. Full-text and regex filters count as multiple query units. New accounts include $5 in free credits."
+      },
+      {
+        "title": "Scope",
+        "body": "Forwards `GET /api/v2/auth/identity`, system endpoints (`healthcheck`, `heartbeat`, `pre-flight-checks`, `version`), read-only tenant and database lookups (`GET /api/v2/tenants/:tenant`, `GET /api/v2/tenants/:tenant/databases`, `GET /api/v2/tenants/:tenant/databases/:database`), collection listing, counting, creation, lookup, updates and forking (`GET`/`POST .../collections`, `GET .../collections_count`, `GET`/`PUT .../collections/:collection_id`, `POST .../fork`), and record reads, search and writes (`count`, `indexing_status`, `get`, `query`, `search`, `add`, `update`, `upsert`). Blocks `POST /api/v2/reset`, tenant writes, database creation and deletion, collection deletion, record deletion (`POST .../delete`), and attached functions. Prefer a key scoped to one database when possible."
+      },
+      {
+        "title": "US region only",
+        "body": "This connector talks to `api.trychroma.com`, Chroma Cloud's default AWS US East (`aws-us-east-1`) host. Databases in GCP Europe West (`europe-west1.gcp.trychroma.com`), self-hosted Chroma servers, Chroma Sync (`sync.trychroma.com`) and the Chroma Cloud Embeddings API (`embed.trychroma.com`) use other hosts and are not covered."
+      }
+    ],
+    "usage_notes": [
+      "Call `GET /api/v2/auth/identity` first to read the key's `tenant` UUID and allowed `databases` list. A team-wide key may list `\"*\"` in `databases`, in which case `GET /api/v2/tenants/:tenant/databases` lists the database names.",
+      "`GET .../collections/:collection_id` accepts a collection name or UUID, while record routes (`count`, `indexing_status`, `get`, `query`, `search`, `add`, `update`, `upsert`), `PUT .../collections/:collection_id` and `POST .../fork` require the collection's UUID `id`.",
+      "The HTTP API expects pre-computed dense or sparse vectors in `embeddings` and `query_embeddings`; it does not run client-side embedding functions. Chroma Cloud limits writes to 300 records per request, queries to 300 results, and concurrency to 10 concurrent reads and 10 concurrent writes per collection."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
