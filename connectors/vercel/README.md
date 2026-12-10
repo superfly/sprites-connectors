@@ -29,7 +29,7 @@ Community submission (`owner: community`), not submitted by Vercel.
     (https://vercel.com/docs/rest-api/getting-started) documents a `oneOf`
     response that may be either a bare array or a paginated object, whereas
     `GET /v7/deployments?limit=1` always returns a JSON object.
-- Routes (all read-only `GET`, 43 routes):
+- Routes (all read-only `GET`, 41 routes):
   - Deployments:
     - `GET /v7/deployments`:
       https://vercel.com/docs/rest-api/deployments/list-deployments
@@ -121,11 +121,6 @@ Community submission (`owner: community`), not submitted by Vercel.
       https://vercel.com/docs/rest-api/web-analytics/counts-page-views
     - `GET /v1/query/web-analytics/events/count`:
       https://vercel.com/docs/rest-api/web-analytics/counts-custom-events
-  - Teams:
-    - `GET /v2/teams`:
-      https://vercel.com/docs/rest-api/teams/list-all-teams
-    - `GET /v2/teams/:teamId`:
-      https://vercel.com/docs/rest-api/teams/get-a-team
 - Path parameters: `path_param` is `\A[A-Za-z0-9._-]+\z` so domain names
   (`example.com`), deployment hostnames (`my-app-abc123.vercel.app`), aliases
   and project names containing dots match. The gateway's path check still
@@ -165,6 +160,15 @@ Community submission (`owner: community`), not submitted by Vercel.
     cache invalidations, Global Config tokens and writes, feature flags and
     SDK keys, storage stores, sandboxes, VCR, CI writes and AI Gateway BYOK
     credentials/budgets.
+  - Teams (`GET /v2/teams`, `GET /v2/teams/:teamId`): both endpoints return
+    `inviteCode` ("Code that can be used to join this Team. Only visible to
+    Team owners"), which lets another Vercel account join the team via
+    `POST /v1/teams/:teamId/members/teams/join`
+    (https://vercel.com/docs/rest-api/teams/list-all-teams,
+    https://vercel.com/docs/rest-api/teams/get-a-team,
+    https://vercel.com/docs/rest-api/teams/join-a-team). Team- and
+    project-scoped tokens infer the team automatically, and `GET /v7/deployments`
+    already includes `team.id` and `team.slug` on returned deployments.
   - Account, user, token, member, billing, OIDC, KMS and organization
     endpoints (`/v2/user`, `DELETE /v1/user`, `/v3/events`, `/v*/user/tokens`,
     `/v1/billing/*`, `/v1/projects/:idOrName/rolling-release/billing`,
@@ -182,7 +186,7 @@ On 2026-12-10:
   with an empty Bearer value), `GET /v7/deployments?limit=1` returned HTTP
   403 `{"error":{"code":"forbidden","message":"The request is missing an authentication token","missingToken":true}}`.
 - Every allowed route was called with the made-up key on 2026-12-10:
-  - 41 of 43 routes returned HTTP 403 `{"error":{"code":"forbidden","message":"Not authorized","invalidToken":true}}`
+  - 39 of 41 routes returned HTTP 403 `{"error":{"code":"forbidden","message":"Not authorized","invalidToken":true}}`
     (the Web Analytics and Bulk Redirects routes validate required query
     parameters such as `projectId`, `since`, `until` and `by` before auth and
     returned 403 once those parameters were supplied).
