@@ -50,17 +50,21 @@ Community submission (`owner: community`), not submitted by GitLab.
   (string or field map).
 - Rate limits: https://docs.gitlab.com/user/gitlab_com/rate_limits/ and
   https://docs.gitlab.com/administration/settings/user_and_ip_rate_limits/#response-headers.
-  GitLab.com's REST API has no per-request charge. Authenticated plan limits
-  are Free: 5,000/hour sustained and 100/minute burst for API traffic;
-  Premium: 15,000/hour and 1,250/minute; Ultimate: 25,000/hour and
-  2,000/minute; plus endpoint-specific limits (for example 100/minute for
-  Search, 400/minute for single-project and single-group reads, 50/minute for
-  `GET /api/v4/groups`, 500/minute for repository files, 400/minute for
-  blame, 5/minute for blobs over 10 MB). Unauthenticated IP traffic is
-  limited to 60 requests/hour. Throttled requests return HTTP 429 with
-  plain-text body and `Retry-After`, `RateLimit-ResetTime`, `RateLimit-Reset`,
-  `RateLimit-Name`, `RateLimit-Limit`, `RateLimit-Observed` and
-  `RateLimit-Remaining`, all forwarded.
+  GitLab.com's REST API has no per-request charge. Free plan limits
+  (5,000/hour sustained and 100/minute burst for API traffic) and the
+  2,000/minute authenticated API limit are in effect; Premium (15,000/hour
+  and 1,250/minute) and Ultimate (25,000/hour and 2,000/minute) plan limits
+  are planned to take effect in January 2027. Endpoint-specific limits also
+  apply (for example 100/minute for Search, 400/minute for single-project
+  and single-group reads, 50/minute for `GET /api/v4/groups`, 500/minute
+  for repository files, 400/minute for blame, 5/minute for blobs over
+  10 MB). Unauthenticated IP traffic is limited to 60 requests/hour.
+  Throttled requests return HTTP 429 with plain-text body and `Retry-After`,
+  `RateLimit-ResetTime`, `RateLimit-Reset`, `RateLimit-Name`,
+  `RateLimit-Limit`, `RateLimit-Observed` and `RateLimit-Remaining`, all
+  forwarded when returned (GitLab omits rate-limit headers on Projects,
+  Groups and Users endpoints and does not expose application-level limits
+  in headers).
 - Scope limitation: GitLab.com only (`https://gitlab.com`). Self-managed
   GitLab and GitLab Dedicated run on customer hostnames, which the connector
   format cannot accept from the user. GitLab's MCP server (`/api/v4/mcp`)
@@ -150,29 +154,26 @@ the route matcher's rules.
 
 ## Verification
 
-- On 2026-12-10 live `curl` requests to `GET https://gitlab.com/api/v4/user`
-  with no `PRIVATE-TOKEN` header, an empty `PRIVATE-TOKEN:` header, and a
-  made-up token (`PRIVATE-TOKEN: glpat-not-a-real-key`) all returned HTTP
-  401 `{"message":"401 Unauthorized"}`.
-- On 2026-12-10 sending the same made-up `PRIVATE-TOKEN` to every one of the
-  62 allowed routes on `https://gitlab.com` returned HTTP 401
-  `{"message":"401 Unauthorized"}` (none returned 404). That batch of
-  unauthenticated/invalid-token requests exceeded GitLab.com's 60 req/hr
-  `unauthenticated_traffic_per_ip` limit, so running
-  `BOGUS=not-a-real-key node scripts/probe.mjs gitlab --key-env BOGUS`
-  afterwards from the same IP received HTTP 429 (`Retry-After` /
-  `RateLimit-Name: unauthenticated_traffic_per_ip`). Against the captured
-  live HTTP 401 `{"message":"401 Unauthorized"}` response, `scripts/probe.mjs`'s
-  `runProbe` classifies it as `invalid_api_key`.
+- On 2026-12-10 `BOGUS=glpat-not-a-real-key node scripts/probe.mjs gitlab --key-env BOGUS`
+  returned HTTP 401 and was classified `invalid_api_key`. Live `curl`
+  requests to `GET https://gitlab.com/api/v4/user` with no `PRIVATE-TOKEN`
+  header, an empty `PRIVATE-TOKEN:` header, and a made-up token all
+  returned HTTP 401 `{"message":"401 Unauthorized"}`.
+- On 2026-12-10 sending the made-up `PRIVATE-TOKEN` to every one of the 61
+  allowed routes on `https://gitlab.com` returned HTTP 401
+  `{"message":"401 Unauthorized"}` (none returned 404).
 - As an unauthenticated route-existence control on `https://gitlab.com` on
   2026-12-10, `GET /api/v4/projects/278964/definitely_not_a_real_route`
   returned HTTP 404 `{"error":"404 Not Found"}`, while spot-checked routes
-  on public project `278964` (`gitlab-org/gitlab`) and group `9970`
-  (`gitlab-org`) returned HTTP 200 (`/projects/278964`, `/languages`,
-  `/groups/9970`, `/repository/tree`, `/repository/files/README.md?ref=master`,
+  on public projects `278964` (`gitlab-org/gitlab`) and `250833`
+  (`gitlab-org/gitlab-runner`) and group `9970` (`gitlab-org`) returned
+  HTTP 200 (`/projects/278964`, `/languages`, `/groups/9970`,
+  `/repository/tree`, `/repository/files/README.md?ref=master`,
+  `/repository/files/README.md/raw?ref=master`, `/repository/blobs/:sha/raw`,
   `/repository/commits`, `/repository/branches`, `/repository/tags`,
-  `/issues`, `/merge_requests`, `/pipelines`) or HTTP 403 (`/releases`,
-  `/releases/permalink/latest`).
+  `/issues`, `/merge_requests`, `/merge_requests/:iid/raw_diffs`,
+  `/pipelines`, `/pipelines/latest`, `/pipelines/:id/trigger_jobs`, and
+  `/projects/250833/releases`).
 - **Not run with a real token.** No GitLab access token was available in the
   environment, so no fixture is recorded and the probe assertions follow the
   documented `GET /api/v4/user` response.

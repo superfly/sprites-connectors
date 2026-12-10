@@ -170,7 +170,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com applies plan rate limits to authenticated traffic (Free: 5,000 requests an hour sustained and 100 a minute burst for API traffic; Premium: 15,000 an hour and 1,250 a minute; Ultimate: 25,000 an hour and 2,000 a minute), plus endpoint-specific limits such as 100 a minute for Search and 400 a minute for single-project reads. The `RateLimit-*` and `Retry-After` headers are passed back."
+        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com enforces Free plan limits of 5,000 requests an hour sustained and 100 a minute burst for authenticated API traffic, and 2,000 requests a minute for authenticated API traffic overall (Premium limits of 15,000 an hour and 1,250 a minute and Ultimate limits of 25,000 an hour and 2,000 a minute are planned for January 2027), plus endpoint-specific limits such as 100 a minute for Search and 400 a minute for single-project reads. The `RateLimit-*` and `Retry-After` headers are passed back when returned."
       },
       {
         "title": "Scope",
@@ -182,7 +182,7 @@
       },
       {
         "title": "Token expiry",
-        "body": "GitLab access tokens expire at midnight UTC on their expiry date (defaulting to 365 days, up to 365 or 400 days depending on instance settings) and are not refreshed. When the token expires, requests fail with 401; create a new token in GitLab.com and replace it here."
+        "body": "GitLab access tokens expire at midnight UTC on their expiry date (defaulting to 365 days from creation; shorter maximums may apply on Ultimate groups) and are not refreshed. When the token expires, requests fail with 401; create a new token in GitLab.com and replace it here."
       },
       {
         "title": "GitLab.com only",
