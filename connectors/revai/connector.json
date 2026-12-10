@@ -1,0 +1,186 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "revai",
+  "display_name": "Rev AI",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.rev.ai",
+  "description": "Transcribe recorded audio, generate captions and summaries, and run language ID, sentiment, topic extraction and forced alignment.",
+  "long_description": "Bring your Rev AI access token; the gateway keeps it off your Sprite and sends it as a bearer token to Rev AI's US API (https://api.rev.ai). Saving, replacing or testing a token reads your account email, balances and HIPAA flag (GET /speechtotext/v1/account) and costs nothing. A Sprite can submit and poll asynchronous speech-to-text jobs (including translations and summaries), download transcripts and SRT or VTT captions, create and inspect custom vocabularies, and run language identification, sentiment analysis, topic extraction and forced alignment jobs. Submitting jobs spends your Rev AI credits or pay-as-you-go balance. Job and custom-vocabulary deletions, real-time WebSocket streaming, and the separate EU deployment (ec1.api.rev.ai) are not forwarded.",
+  "website_url": "https://www.rev.ai/access-token",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/account"},
+    {"methods": ["GET", "POST"], "pattern": "/speechtotext/v1/jobs"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/jobs/:id"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/jobs/:id/transcript"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/jobs/:id/transcript/translation/:language"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/jobs/:id/transcript/summary"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/jobs/:id/captions"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/jobs/:id/captions/translation/:language"},
+    {"methods": ["GET", "POST"], "pattern": "/speechtotext/v1/vocabularies"},
+    {"methods": ["GET"], "pattern": "/speechtotext/v1/vocabularies/:id"},
+    {"methods": ["GET", "POST"], "pattern": "/languageid/v1/jobs"},
+    {"methods": ["GET"], "pattern": "/languageid/v1/jobs/:id"},
+    {"methods": ["GET"], "pattern": "/languageid/v1/jobs/:id/result"},
+    {"methods": ["GET", "POST"], "pattern": "/sentiment_analysis/v1/jobs"},
+    {"methods": ["GET"], "pattern": "/sentiment_analysis/v1/jobs/:id"},
+    {"methods": ["GET"], "pattern": "/sentiment_analysis/v1/jobs/:id/result"},
+    {"methods": ["GET", "POST"], "pattern": "/topic_extraction/v1/jobs"},
+    {"methods": ["GET"], "pattern": "/topic_extraction/v1/jobs/:id"},
+    {"methods": ["GET"], "pattern": "/topic_extraction/v1/jobs/:id/result"},
+    {"methods": ["GET", "POST"], "pattern": "/alignment/v1/jobs"},
+    {"methods": ["GET"], "pattern": "/alignment/v1/jobs/:id"},
+    {"methods": ["GET"], "pattern": "/alignment/v1/jobs/:id/transcript"}
+  ],
+  "forward_request_headers": ["accept"],
+  "probe": {
+    "method": "GET",
+    "path": "/speechtotext/v1/account",
+    "label": "account",
+    "expect": [
+      ["email", "text"],
+      ["total_balance", "number"],
+      ["hipaa_enabled", "boolean"],
+      ["title", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Submit a sample audio URL for transcription (charged by Rev AI)",
+      "method": "POST",
+      "path": "/speechtotext/v1/jobs",
+      "json": {
+        "source_config": {
+          "url": "https://www.rev.ai/FTC_Sample_1.mp3"
+        },
+        "metadata": "sprites-example"
+      },
+      "notes": [
+        "Uses the default machine transcriber (Reverb) and returns immediately with a job `id` and `status: in_progress`; poll `GET /speechtotext/v1/jobs/JOB_ID` until `status` is `transcribed` or `failed`.",
+        "For files larger than the gateway's 8,000,000-byte (8 MB) direct upload limit, submit a public or presigned HTTPS URL in `source_config.url`.",
+        "Pass `delete_after_seconds` to have Rev AI purge the job automatically after completion, or add `summarization_config` or `translation_config` to request summaries or translations."
+      ]
+    },
+    {
+      "title": "Check a transcription job's status; replace JOB_ID",
+      "path": "/speechtotext/v1/jobs/JOB_ID"
+    },
+    {
+      "title": "Read a transcript as JSON; replace JOB_ID",
+      "path": "/speechtotext/v1/jobs/JOB_ID/transcript",
+      "headers": [
+        {"name": "Accept", "value": "application/vnd.rev.transcript.v1.0+json"}
+      ],
+      "notes": [
+        "Set `Accept: text/plain` to get plain text instead of word-timestamped JSON."
+      ]
+    },
+    {
+      "title": "Download WebVTT captions; replace JOB_ID",
+      "path": "/speechtotext/v1/jobs/JOB_ID/captions",
+      "headers": [
+        {"name": "Accept", "value": "text/vtt"}
+      ],
+      "notes": [
+        "Set `Accept: application/x-subrip` (the default) for SRT captions."
+      ]
+    },
+    {
+      "title": "List your five newest transcription jobs",
+      "path": "/speechtotext/v1/jobs?limit=5",
+      "notes": [
+        "Lists jobs submitted within the last 30 days; pass `starting_after=JOB_ID` to paginate."
+      ]
+    },
+    {
+      "title": "Identify the spoken language of a sample audio URL (charged by Rev AI)",
+      "method": "POST",
+      "path": "/languageid/v1/jobs",
+      "json": {
+        "source_config": {
+          "url": "https://www.rev.ai/FTC_Sample_1.mp3"
+        }
+      },
+      "notes": [
+        "Poll `GET /languageid/v1/jobs/JOB_ID`, then read `GET /languageid/v1/jobs/JOB_ID/result`."
+      ]
+    },
+    {
+      "title": "Analyze sentiment of text (charged by Rev AI)",
+      "method": "POST",
+      "path": "/sentiment_analysis/v1/jobs",
+      "json": {
+        "text": "The audio quality was crisp and the transcript arrived in under a minute."
+      },
+      "notes": [
+        "Poll `GET /sentiment_analysis/v1/jobs/JOB_ID`, then read `GET /sentiment_analysis/v1/jobs/JOB_ID/result`."
+      ]
+    },
+    {
+      "title": "Read account balances and HIPAA status",
+      "path": "/speechtotext/v1/account"
+    }
+  ],
+  "messages": {
+    "400": "Rev AI rejected the request (%{status}); check the problem details title and parameters",
+    "401": "Rev AI access token is invalid or revoked; replace it in this connection",
+    "403": "Rev AI denied access (%{status}); check that your account is on the US deployment (api.rev.ai) and allows this option",
+    "404": "Rev AI did not find that job or custom vocabulary",
+    "405": "Rev AI rejected an unsupported job property for this request; check the response detail",
+    "406": "Rev AI does not support the requested Accept output format; check allowed_values in the response",
+    "409": "Rev AI job is not in the required state yet; wait for it to finish and retry",
+    "413": "Request body too large; the Sprites gateway caps direct uploads at 8,000,000 bytes (8 MB); pass source_config.url for larger files",
+    "429": "Rev AI rate limit reached; retry later",
+    "provider_unreachable": "Could not reach Rev AI; retry later"
+  },
+  "discovery": {
+    "categories": ["media"],
+    "keywords": [
+      "rev",
+      "rev.ai",
+      "revai",
+      "transcription",
+      "speech to text",
+      "speech recognition",
+      "stt",
+      "captions",
+      "subtitles",
+      "diarization",
+      "language identification",
+      "sentiment analysis",
+      "topic extraction",
+      "forced alignment",
+      "reverb"
+    ]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-violet-500/20",
+  "presentation": {
+    "tagline": "Transcribe audio, generate captions and summaries, and run Rev AI speech insights from a Sprite without putting your access token on it.",
+    "setup": "Sign in at rev.ai, open the Access Token page (rev.ai/access-token) and click Generate New Access Token, then paste it here. Rev AI displays a new token only once and allows at most two active tokens per account. New accounts include free credits equivalent to 5 hours of Reverb transcription.",
+    "key_label": "Access token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a token reads `GET /speechtotext/v1/account` and costs nothing. Every job submission spends your Rev AI free credits or pay-as-you-go balance (new accounts receive free credits equivalent to 5 hours of Reverb ASR). Machine transcription (`transcriber: \"machine\"`, the default) bills per second with a 15-second minimum: Reverb English is $0.20/hour, Reverb foreign languages $0.30/hour, and Whisper Large $0.005/minute (using `speaker_channels_count` multiplies duration by channel count). Setting `transcriber: \"human\"` bills $1.99/minute (plus optional rush +$1.25/min and verbatim +$0.50/min add-ons). Translation and summarization cost $0.002/minute (standard) or $0.025/minute (premium); language identification and forced alignment cost $0.003/minute (15-second minimum); sentiment analysis and topic extraction cost $0.0008 per 10 words. Custom vocabularies and reading finished jobs are not listed as billed separately."
+      },
+      {
+        "title": "Scope",
+        "body": "Forwards the US REST API at `api.rev.ai`: `GET /speechtotext/v1/account`; `GET`/`POST /speechtotext/v1/jobs`, `GET /speechtotext/v1/jobs/:id` and its `/transcript`, `/transcript/translation/:language`, `/transcript/summary`, `/captions` and `/captions/translation/:language` routes; `GET`/`POST /speechtotext/v1/vocabularies` and `GET /speechtotext/v1/vocabularies/:id`; `GET`/`POST` and `GET .../:id` plus `/result` on `/languageid/v1/jobs`, `/sentiment_analysis/v1/jobs` and `/topic_extraction/v1/jobs`; and `GET`/`POST /alignment/v1/jobs`, `GET /alignment/v1/jobs/:id` and `GET /alignment/v1/jobs/:id/transcript`. The `Accept` request header is forwarded so callers can choose JSON, plain text, SRT or VTT output. `DELETE` routes, real-time WebSocket streaming (`wss://api.rev.ai/speechtotext/v1/stream`) and the EU deployment (`ec1.api.rev.ai`) are not forwarded."
+      },
+      {
+        "title": "US deployment only",
+        "body": "This connector talks only to Rev AI's US host (`https://api.rev.ai`). EU accounts live on a separate deployment (`https://ec1.api.rev.ai`) with separate tokens and cannot be used with this connector."
+      }
+    ],
+    "usage_notes": [
+      "Direct `multipart/form-data` uploads to `POST /speechtotext/v1/jobs` or `POST /languageid/v1/jobs` are capped at 8,000,000 bytes (8 MB) by the Sprites gateway and return HTTP 413 when larger. For larger recordings (Rev AI accepts up to 5 TB by URL), submit a JSON body with `source_config.url` pointing to a public or presigned HTTPS URL.",
+      "Send the `Accept` header when reading transcripts, summaries or captions: `application/vnd.rev.transcript.v1.0+json` or `text/plain` on `/transcript` and `/transcript/translation/:language`; `text/plain` or `application/json` on `/transcript/summary`; and `application/x-subrip` (SRT) or `text/vtt` (VTT) on `/captions` and `/captions/translation/:language`. Sending `Accept: */*` can return HTTP 406.",
+      "Rev AI automatically deletes job data after 30 days (or sooner if configured on your account). Because `DELETE` routes are not forwarded, pass `delete_after_seconds` when submitting a job if you want Rev AI to purge media and results promptly after completion."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
