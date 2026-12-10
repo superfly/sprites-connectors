@@ -134,7 +134,7 @@
     "401": "Postmark refused the token; check that it is a valid Server API token from your server's API Tokens tab, not an Account token",
     "403": "Postmark refused the request (%{status}); check ErrorCode (1480 means IP Allowlisting blocked the gateway IP on a send; 10 means POSTMARK_API_TEST was used outside /email)",
     "404": "Not found in Postmark; check the message, bounce, template or stream id",
-    "413": "Request body too large; Postmark allows up to 10 MB for a single email and 50 MB for batch emails, and the Sprites gateway also caps direct request bodies",
+    "413": "Request body too large; the Sprites gateway caps direct request bodies at 8,000,000 bytes (8 MB), below Postmark's 10 MB single-email and 50 MB batch caps",
     "415": "Postmark rejected the media type; send Accept: application/json and Content-Type: application/json",
     "422": "Postmark rejected the request (%{status}); check ErrorCode and Message in the body (ErrorCode 409 means Accept: application/json is missing)",
     "429": "Postmark rate limit reached; wait and retry later",
@@ -172,7 +172,7 @@
       },
       {
         "title": "Server-wide access",
-        "body": "Postmark Server API tokens are not scoped to individual permissions: one token can send mail on that server and read all outbound and inbound message bodies, bounces and suppressions stored during the server's retention period (45 days by default). Use a dedicated Postmark server or a Sandbox server if you want to isolate a Sprite from production mail."
+        "body": "Postmark Server API tokens are not scoped to individual permissions: one token can send mail on that server and read all outbound and inbound message bodies (including any password-reset links or one-time codes), bounces and suppressions stored during the server's retention period (45 days by default). Use a dedicated Postmark server or a Sandbox server if you want to isolate a Sprite from production mail."
       },
       {
         "title": "Sending is real",
@@ -182,7 +182,7 @@
     "usage_notes": [
       "Send `Accept: application/json` on every request (`accept` is forwarded); Postmark rejects `GET` requests without it with HTTP 422 `ErrorCode: 409`. Send `Content-Type: application/json` on `POST` requests.",
       "Batch endpoints (`POST /email/batch` and `POST /email/batchWithTemplates`) accept up to 500 messages per call and return HTTP 200 even when individual messages fail validation; inspect `ErrorCode` (`0` means accepted) on each object in the returned array.",
-      "List and search routes (`/templates`, `/bounces`, `/messages/outbound`, `/messages/inbound`, `/messages/outbound/opens`, `/messages/outbound/clicks`) require both `count` (max 500) and `offset` query parameters. Message and bounce searches return at most 10,000 results per query; use `fromdate` and `todate` in US Eastern Time to narrow larger ranges.",
+      "List and search routes (`/templates`, `/bounces`, `/messages/outbound`, `/messages/inbound`, `/messages/outbound/opens`, `/messages/outbound/opens/:message_id`, `/messages/outbound/clicks`, `/messages/outbound/clicks/:message_id`) require both `count` (max 500 on bounces and messages) and `offset` query parameters. Message and bounce searches return at most 10,000 results per query; use `fromdate` and `todate` in US Eastern Time to narrow larger ranges.",
       "Errors return `{\"ErrorCode\": ..., \"Message\": \"...\"}` and echo the numeric code in the `X-PM-ApiErrorCode` response header (forwarded). HTTP 403 with `ErrorCode: 1480` means Postmark IP Allowlisting blocked the gateway's IP on a send. Postmark does not publish fixed numeric API rate limits, returns HTTP 429 when exceeded, and sends `RateLimit-*` and `X-RateLimit-*-Second` headers (forwarded)."
     ],
     "mark_svg": {"file": "mark.svg"}

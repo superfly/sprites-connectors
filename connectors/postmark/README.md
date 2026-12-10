@@ -53,8 +53,11 @@ Community submission (`owner: community`), not submitted by Postmark.
   responses include `RateLimit-Limit`, `RateLimit-Remaining`,
   `RateLimit-Reset`, `X-RateLimit-Limit-Second` and
   `X-RateLimit-Remaining-Second` (all forwarded alongside `Retry-After` and
-  `X-PM-ApiErrorCode`). Payload limits are 10 MB for a single email and 50 MB
-  / 500 messages for batch endpoints.
+  `X-PM-ApiErrorCode`). Postmark's payload limits
+  (https://postmarkapp.com/support/article/1056-what-are-the-attachment-and-email-size-limits)
+  are 10 MB for a single email and 50 MB / 500 messages for batch endpoints,
+  while the Sprites gateway caps direct request bodies at 8,000,000 bytes
+  (8 MB).
 - Path parameters: template aliases allow ASCII letters, digits, `.`, `-` and
   `_` (https://postmarkapp.com/developer/api/templates-api#create-template),
   so `path_param` is `\A[A-Za-z0-9._-]+\z`. Message ids are UUIDs, bounce ids
