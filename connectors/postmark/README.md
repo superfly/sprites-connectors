@@ -140,10 +140,6 @@ On 2026-12-10:
 
 ## Icons
 
-Both icons are derived from Postmark's official square stamp SVG served on
-its website (`https://postmarkapp.com/images/logo-stamp-simple.svg`,
-`viewBox="0 0 30 30"`). `icon.svg` keeps the stamp path in `#FFDE00` and the
-`P` path in `#000000` (dropping fixed `width`/`height` attributes). `mark.svg`
-combines both paths with `fill-rule="evenodd"` in `currentColor` so the `P`
-punches through the stamp on both light and dark backgrounds. Postmark's logo
-is its trademark, used here to identify the service; no licence is claimed.
+Both SVGs come from the [generic connector template](../../template/connector/).
+Section 8 of [Postmark's terms](https://postmarkapp.com/terms-of-service)
+restricts copying, displaying, or modifying site assets, including logos.

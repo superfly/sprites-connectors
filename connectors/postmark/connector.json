@@ -156,7 +156,7 @@
     ]
   },
   "icon_svg": {"file": "icon.svg"},
-  "icon_bg_class": "bg-yellow-400/20",
+  "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
     "tagline": "Send email and read messages, bounces and delivery stats from a Sprite without putting your Postmark token on it.",
     "setup": "Sign in at account.postmarkapp.com, open a server (or create a Sandbox server for testing), select the API Tokens tab and copy a Server API token. Do not use an Account token or POSTMARK_API_TEST, which cannot pass the key check. Postmark's IP Allowlisting applies to email send endpoints only, so a server or account with an active allowlist passes the key check and then refuses sends with HTTP 403 (`ErrorCode: 1480`) unless the allowlist is off or covers the gateway IP.",
