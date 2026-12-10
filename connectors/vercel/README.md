@@ -204,12 +204,6 @@ On 2026-12-10:
 
 ## Icons
 
-Both icons are Vercel's official black symbol SVG from Vercel's brand page
-(https://vercel.com/geist/brands, file
-https://vercel.com/geist/brands/assets/vercel-symbol-black.svg), with the
-redundant `style="fill:black;fill-opacity:1;"` attribute removed so it passes
-the repository's SVG allowlist. `icon.svg` fills the triangle with `#000000`;
-`mark.svg` uses `currentColor`. Vercel, the Vercel design, Next.js and
-related marks, designs and logos are trademarks or registered trademarks of
-Vercel, Inc. or its affiliates in the US and other countries; used here to
-identify the service, no licence is claimed.
+Both SVGs come from the [generic connector template](../../template/connector/).
+[Vercel's brand guidelines](https://vercel.com/geist/brands) prohibit modifying
+its marks and require preserving their approved colors.
