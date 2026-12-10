@@ -1,0 +1,191 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "postmark",
+  "display_name": "Postmark",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.postmarkapp.com",
+  "description": "Send transactional and templated email, and read messages, bounces, suppressions and delivery stats",
+  "long_description": "Bring a Postmark Server API token; the gateway keeps it off your Sprite and sends it in the X-Postmark-Server-Token header. Saving or testing the token reads GET /deliverystats without sending mail or incurring charges. A Sprite can send single, batch and templated emails through Transactional or Broadcast streams, validate templates, inspect retained messages, and read bounces, suppressions and delivery stats. Each recipient, including on a Sandbox send, counts toward monthly volume, as does each processed inbound email. The separate Bulk Email API, server configuration, webhooks, template and stream writes, bounce and suppression changes, inbound triggers or retries, and Account-token endpoints are not forwarded.",
+  "website_url": "https://account.postmarkapp.com/servers",
+  "auth": {"header": "x-postmark-server-token"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/deliverystats"},
+    {"methods": ["POST"], "pattern": "/email"},
+    {"methods": ["POST"], "pattern": "/email/batch"},
+    {"methods": ["POST"], "pattern": "/email/withTemplate"},
+    {"methods": ["POST"], "pattern": "/email/batchWithTemplates"},
+    {"methods": ["GET"], "pattern": "/templates"},
+    {"methods": ["GET"], "pattern": "/templates/:template_id_or_alias"},
+    {"methods": ["POST"], "pattern": "/templates/validate"},
+    {"methods": ["GET"], "pattern": "/bounces"},
+    {"methods": ["GET"], "pattern": "/bounces/:bounce_id"},
+    {"methods": ["GET"], "pattern": "/bounces/:bounce_id/dump"},
+    {"methods": ["GET"], "pattern": "/messages/outbound"},
+    {"methods": ["GET"], "pattern": "/messages/outbound/:message_id/details"},
+    {"methods": ["GET"], "pattern": "/messages/outbound/:message_id/dump"},
+    {"methods": ["GET"], "pattern": "/messages/outbound/opens"},
+    {"methods": ["GET"], "pattern": "/messages/outbound/opens/:message_id"},
+    {"methods": ["GET"], "pattern": "/messages/outbound/clicks"},
+    {"methods": ["GET"], "pattern": "/messages/outbound/clicks/:message_id"},
+    {"methods": ["GET"], "pattern": "/messages/inbound"},
+    {"methods": ["GET"], "pattern": "/messages/inbound/:message_id/details"},
+    {"methods": ["GET"], "pattern": "/message-streams"},
+    {"methods": ["GET"], "pattern": "/message-streams/:stream_id"},
+    {"methods": ["GET"], "pattern": "/message-streams/:stream_id/suppressions/dump"},
+    {"methods": ["GET"], "pattern": "/stats/outbound"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/sends"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/bounces"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/spam"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/tracked"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/opens"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/opens/platforms"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/opens/emailclients"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/clicks"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/clicks/browserfamilies"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/clicks/platforms"},
+    {"methods": ["GET"], "pattern": "/stats/outbound/clicks/location"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_request_headers": ["accept"],
+  "forward_response_headers": [
+    "x-pm-apierrorcode",
+    "retry-after",
+    "ratelimit-limit",
+    "ratelimit-remaining",
+    "ratelimit-reset",
+    "x-ratelimit-limit-second",
+    "x-ratelimit-remaining-second"
+  ],
+  "test_request_headers": [
+    {"name": "accept", "value": "application/json"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/deliverystats",
+    "label": "delivery stats",
+    "expect": [
+      ["InactiveMails", "integer"],
+      ["Bounces", "list"],
+      ["ErrorCode", "absent"]
+    ],
+    "errors": [
+      {"status": 403, "expect": [["ErrorCode", "eq", 10]], "reason": "invalid_api_key"}
+    ]
+  },
+  "examples": [
+    {
+      "title": "Read delivery and bounce summary",
+      "path": "/deliverystats",
+      "headers": [{"name": "Accept", "value": "application/json"}]
+    },
+    {
+      "title": "Send a single email (counts per recipient towards your Postmark monthly volume); replace SENDER_EMAIL and RECIPIENT_EMAIL",
+      "method": "POST",
+      "path": "/email",
+      "headers": [{"name": "Accept", "value": "application/json"}],
+      "json": {
+        "From": "SENDER_EMAIL",
+        "To": "RECIPIENT_EMAIL",
+        "Subject": "Hello from my Sprite",
+        "TextBody": "Sent through the Sprites gateway.",
+        "MessageStream": "outbound"
+      },
+      "notes": ["`From` must be a verified Sender Signature or verified sending domain on your Postmark account. Returns `MessageID` and `ErrorCode: 0` when accepted."]
+    },
+    {
+      "title": "Send an email using a template (counts per recipient towards your Postmark monthly volume); replace SENDER_EMAIL, RECIPIENT_EMAIL and TEMPLATE_ALIAS",
+      "method": "POST",
+      "path": "/email/withTemplate",
+      "headers": [{"name": "Accept", "value": "application/json"}],
+      "json": {
+        "From": "SENDER_EMAIL",
+        "To": "RECIPIENT_EMAIL",
+        "TemplateAlias": "TEMPLATE_ALIAS",
+        "TemplateModel": {"name": "Alex"},
+        "MessageStream": "outbound"
+      },
+      "notes": ["Pass either `TemplateAlias` or `TemplateId`. Use `GET /templates?count=50&offset=0` to list templates on the server."]
+    },
+    {
+      "title": "List templates on this server",
+      "path": "/templates?count=50&offset=0",
+      "headers": [{"name": "Accept", "value": "application/json"}]
+    },
+    {
+      "title": "Search recent outbound messages",
+      "path": "/messages/outbound?count=20&offset=0",
+      "headers": [{"name": "Accept", "value": "application/json"}],
+      "notes": ["Both `count` (max 500) and `offset` are required; `count + offset` cannot exceed 10,000."]
+    },
+    {
+      "title": "Read details and delivery events for one outbound message; replace MESSAGE_ID",
+      "path": "/messages/outbound/MESSAGE_ID/details",
+      "headers": [{"name": "Accept", "value": "application/json"}]
+    },
+    {
+      "title": "List message streams on this server",
+      "path": "/message-streams",
+      "headers": [{"name": "Accept", "value": "application/json"}]
+    }
+  ],
+  "messages": {
+    "401": "Postmark refused the token; check that it is a valid Server API token from your server's API Tokens tab, not an Account token",
+    "403": "Postmark refused the request (%{status}); check ErrorCode (1480 means IP Allowlisting blocked the gateway IP on a send; 10 means POSTMARK_API_TEST was used outside /email)",
+    "404": "Not found in Postmark; check the message, bounce, template or stream id",
+    "413": "Request body too large; the Sprites gateway caps direct request bodies at 8,000,000 bytes (8 MB), below Postmark's 10 MB single-email and 50 MB batch caps",
+    "415": "Postmark rejected the media type; send Accept: application/json and Content-Type: application/json",
+    "422": "Postmark rejected the request (%{status}); check ErrorCode and Message in the body (ErrorCode 409 means Accept: application/json is missing)",
+    "429": "Postmark rate limit reached; wait and retry later",
+    "503": "Postmark API is temporarily unavailable for maintenance; retry later",
+    "provider_unreachable": "Could not reach Postmark; retry later"
+  },
+  "discovery": {
+    "categories": ["communication"],
+    "keywords": [
+      "postmark",
+      "email",
+      "transactional email",
+      "send email",
+      "email templates",
+      "bounces",
+      "inbound email",
+      "delivery stats",
+      "suppressions"
+    ]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Send email and read messages, bounces and delivery stats from a Sprite without putting your Postmark token on it.",
+    "setup": "Sign in at account.postmarkapp.com, open a server (or create a Sandbox server for testing), select the API Tokens tab and copy a Server API token. Do not use an Account token or POSTMARK_API_TEST, which cannot pass the key check. Postmark's IP Allowlisting applies to email send endpoints only, so a server or account with an active allowlist passes the key check and then refuses sends with HTTP 403 (`ErrorCode: 1480`) unless the allowlist is off or covers the gateway IP.",
+    "key_label": "Server API token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the token reads `GET /deliverystats`, which sends no email and has no charge. Postmark bills by monthly email volume: the Free developer plan includes 100 emails a month with no overages, and paid plans start at $15 a month for 10,000 emails (extra emails $1.20 to $1.80 per 1,000 depending on plan). Each outbound recipient (`To`, `Cc` or `Bcc`), including on a Sandbox send, and each processed inbound email count toward your monthly volume. Read and template-validation routes have no per-request charge."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /email`, `POST /email/batch`, `POST /email/withTemplate`, `POST /email/batchWithTemplates`, `POST /templates/validate`, `GET /deliverystats`, `GET /templates`, `GET /templates/:template_id_or_alias`, `GET /bounces`, `GET /bounces/:bounce_id`, `GET /bounces/:bounce_id/dump`, `GET /messages/outbound`, `GET /messages/outbound/:message_id/details`, `GET /messages/outbound/:message_id/dump`, `GET /messages/outbound/opens`, `GET /messages/outbound/opens/:message_id`, `GET /messages/outbound/clicks`, `GET /messages/outbound/clicks/:message_id`, `GET /messages/inbound`, `GET /messages/inbound/:message_id/details`, `GET /message-streams`, `GET /message-streams/:stream_id`, `GET /message-streams/:stream_id/suppressions/dump` and the twelve `GET /stats/outbound...` routes are forwarded, along with the `Accept` request header. Server configuration (`GET` and `PUT /server`, which return API tokens), webhooks (which return webhook credentials), template and message stream writes, bulk email campaigns (`/email/bulk`), bounce and suppression mutations, inbound rule triggers, inbound message bypass or retry, and all Account-token endpoints (servers, domains, sender signatures, cross-server template push and data removal) are not forwarded."
+      },
+      {
+        "title": "Server-wide access",
+        "body": "Postmark Server API tokens are not scoped to individual permissions: one token can send mail on that server and read retained inbound and outbound message content (which can include password-reset links or one-time codes) and bounce details for the server's retention period (45 days by default), as well as current stream suppressions. Postmark truncates messages over 1 MB in its Messages API. Use a dedicated Postmark server or a Sandbox server if you want to isolate a Sprite from production mail."
+      },
+      {
+        "title": "Sending is real",
+        "body": "Mail sent through a Live Postmark server reaches real recipients and affects your sender reputation. The separate Bulk Email API is blocked, but the allowed send routes can still deliver through Broadcast streams when given a broadcast `MessageStream`. To test without delivering to real inboxes, connect a Sandbox server's token; Sandbox sends still count towards your monthly email volume."
+      }
+    ],
+    "usage_notes": [
+      "Send `Accept: application/json` on every request (`accept` is forwarded); Postmark rejects `GET` requests without it with HTTP 422 `ErrorCode: 409`. Send `Content-Type: application/json` on `POST` requests.",
+      "Batch endpoints (`POST /email/batch` and `POST /email/batchWithTemplates`) accept up to 500 messages per call and return HTTP 200 even when individual messages fail validation; inspect `ErrorCode` (`0` means accepted) on each object in the returned array.",
+      "List and search routes (`/templates`, `/bounces`, `/messages/outbound`, `/messages/inbound`, `/messages/outbound/opens`, `/messages/outbound/opens/:message_id`, `/messages/outbound/clicks`, `/messages/outbound/clicks/:message_id`) require both `count` (max 500 on bounces and messages) and `offset` query parameters. Message and bounce searches return at most 10,000 results per query; use `fromdate` and `todate` in US Eastern Time to narrow larger ranges.",
+      "If a template's alias is `validate`, look it up by its numeric ID: the gateway reserves `/templates/validate` for validation.",
+      "Errors return `{\"ErrorCode\": ..., \"Message\": \"...\"}`. The gateway forwards `X-PM-ApiErrorCode` when present. HTTP 403 with `ErrorCode: 1480` means Postmark IP Allowlisting blocked the gateway's IP on a send. Postmark does not publish fixed numeric API rate limits, returns HTTP 429 when exceeded, and sends `RateLimit-*` and `X-RateLimit-*-Second` headers (forwarded)."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
