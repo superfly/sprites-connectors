@@ -108,7 +108,7 @@
         "description": "Reference documents for Sprite queries"
       },
       "notes": [
-        "With an org-scoped key, omitting `team_ids` creates an org-wide graph; pass `team_ids` to restrict it to specific teams. Team-scoped keys automatically assign to their team and reject `team_ids`."
+        "With an org-scoped key, omitting `team_ids` or passing an empty list creates an org-wide graph. Pass a nonempty `team_ids` list to restrict it to specific teams. Omit `team_ids` with a team-scoped key."
       ]
     },
     {
@@ -119,16 +119,16 @@
       ]
     },
     {
-      "title": "Upload a file (spends Writer credits per page for ingestion and OCR)",
+      "title": "Upload a file (processing can spend Writer credits)",
       "method": "POST",
       "path": "/v1/files",
       "notes": [
-        "Send raw binary bytes with `Content-Type` and `Content-Disposition` (`curl --data-binary` sets the required `Content-Length`), for example `curl -X POST -H 'Content-Disposition: attachment; filename=notes.txt' -H 'Content-Type: text/plain' --data-binary @notes.txt`.",
-        "Pass `?graphId=GRAPH_ID` to attach the file to a Knowledge Graph during upload. Keep uploads within the gateway's 8,000,000-byte (8 MB) request body limit; uploaded files stay in your account until deleted outside Sprites."
+        "Set `GATEWAY_BASE_URL` to your connector's gateway URL. Send raw bytes with `curl -H 'Content-Disposition: attachment; filename=notes.txt' -H 'Content-Type: text/plain' --data-binary @notes.txt \"$GATEWAY_BASE_URL/v1/files\"`. Curl sends the required `Content-Length`.",
+        "Pass `?graphId=GRAPH_ID` to attach the file to a Knowledge Graph during upload. The file inherits that graph's access, which may be org-wide. Keep uploads within the gateway's 8,000,000-byte (8 MB) request body limit."
       ]
     },
     {
-      "title": "Attach an uploaded file to a Knowledge Graph; replace GRAPH_ID and FILE_ID (spends Writer credits per page)",
+      "title": "Attach an uploaded file to a Knowledge Graph; replace GRAPH_ID and FILE_ID (processing can spend Writer credits)",
       "method": "POST",
       "path": "/v1/graphs/GRAPH_ID/file",
       "json": {
@@ -165,7 +165,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key calls `GET /v1/models`, which runs no model and spends no credits (and does not check credit balance or Knowledge Graph access). Model completions (`POST /v1/chat` and `POST /v1/completions`) spend Writer credits (1 credit = $1 USD) per input and output token (`palmyra-x6` is $2.00 per 1M input tokens and $8.00 per 1M output tokens; `palmyra-x4` and `palmyra-x5` are deprecated on December 14, 2026). External BYOM models on Enterprise plans are billed directly by your provider (AWS Bedrock or OpenRouter) plus a 10% Writer pass-through fee paid in credits. Knowledge Graph questions (`POST /v1/graphs/question`) spend Writer credits, and file ingestion, graph attachment and retries (`POST /v1/files`, `POST /v1/graphs/:graph_id/file`, `POST /v1/files/retry`) are billed per page ($0.00015/page data extraction, $0.055/page OCR file parsing). Listing and reading models, graphs and files (`GET` routes) and creating an empty graph (`POST /v1/graphs`) spend no credits."
+        "body": "Saving or testing the key calls `GET /v1/models` without spending credits or checking your balance or Knowledge Graph access. Model completions spend Writer credits (1 credit = $1 USD) per input and output token (`palmyra-x6`: $2 per 1M input tokens and $8 per 1M output tokens). External BYOM models on Enterprise plans are billed by your provider plus a 10% Writer fee in credits. Knowledge Graph questions spend credits. File operations that trigger processing can incur per-page charges ($0.00015 for Knowledge Graph data extraction and $0.055 for OCR parsing). Listing and reading models, graphs and files and creating an empty graph spend no credits."
       },
       {
         "title": "Scope",
