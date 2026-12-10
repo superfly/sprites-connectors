@@ -1,0 +1,156 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "hyperbrowser",
+  "display_name": "Hyperbrowser",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.hyperbrowser.ai",
+  "description": "Fetch, batch-fetch, crawl and search web pages with cloud browsers",
+  "long_description": "Bring a Hyperbrowser API key; the gateway keeps it off your Sprite and sends it in the x-api-key header. Saving, replacing or testing the key reads team credit info (GET /api/team/credit-info), which spends no credits and requires the usage.read scope on scoped keys. A Sprite can then fetch web pages synchronously or as async jobs (as Markdown, HTML, links, screenshots, structured JSON or branding profiles, with optional pre-capture page actions), start batch fetch jobs (Scale plans and above), crawl websites, search the web, poll job status and results, and read team credit info and per-job usage. Every fetch, batch-fetch, crawl and search call uses your Hyperbrowser credits (1 credit = $0.001). Browser sessions (which return WebSocket CDP endpoints on separate hosts), WebMCP, Cloud Agents, legacy scraping endpoints (/api/scrape, /api/crawl, /api/extract), sandboxes, volumes, disks, images, snapshots, profiles, extensions, static IPs, secrets and vaults, X402 payment routes and hosted OAuth MCP are not forwarded.",
+  "website_url": "https://app.hyperbrowser.ai",
+  "auth": {"header": "x-api-key"},
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/api/web/fetch"},
+    {"methods": ["POST"], "pattern": "/api/web/fetch/job"},
+    {"methods": ["GET"], "pattern": "/api/web/fetch/:id"},
+    {"methods": ["GET"], "pattern": "/api/web/fetch/:id/status"},
+    {"methods": ["POST"], "pattern": "/api/web/batch-fetch"},
+    {"methods": ["GET"], "pattern": "/api/web/batch-fetch/:id"},
+    {"methods": ["GET"], "pattern": "/api/web/batch-fetch/:id/status"},
+    {"methods": ["POST"], "pattern": "/api/web/crawl"},
+    {"methods": ["GET"], "pattern": "/api/web/crawl/:id"},
+    {"methods": ["GET"], "pattern": "/api/web/crawl/:id/status"},
+    {"methods": ["POST"], "pattern": "/api/web/search"},
+    {"methods": ["GET"], "pattern": "/api/web/search/:id"},
+    {"methods": ["GET"], "pattern": "/api/web/search/:id/status"},
+    {"methods": ["GET"], "pattern": "/api/team/credit-info"},
+    {"methods": ["GET"], "pattern": "/api/usage/job/:id"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/api/team/credit-info",
+    "label": "credit info",
+    "expect": [
+      ["usage", "number"],
+      ["limit", "number"],
+      ["remaining", "number"],
+      ["message", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Fetch a web page as Markdown and links (1 credit per page)",
+      "method": "POST",
+      "path": "/api/web/fetch",
+      "json": {
+        "url": "https://fly.io/docs/sprites/",
+        "outputs": {"formats": ["markdown", "links"]},
+        "navigation": {"timeoutMs": 30000}
+      },
+      "notes": ["Enabling a proxy via `browser.location` adds 9 credits per page, and structured JSON output adds 5 credits per page. Keep `navigation.timeoutMs` and `actions.timeoutMs` below the gateway's 120-second response deadline, or enqueue an async job with `POST /api/web/fetch/job`."]
+    },
+    {
+      "title": "Start an async fetch job with structured JSON extraction (6 credits per page)",
+      "method": "POST",
+      "path": "/api/web/fetch/job",
+      "json": {
+        "url": "https://fly.io/docs/sprites/",
+        "outputs": {
+          "formats": [
+            "markdown",
+            {
+              "type": "json",
+              "prompt": "Extract the page heading and a one-sentence summary"
+            }
+          ]
+        }
+      },
+      "notes": ["Returns `{ \"jobId\": \"...\" }` immediately; poll `GET /api/web/fetch/JOB_ID/status` and read the result from `GET /api/web/fetch/JOB_ID`."]
+    },
+    {
+      "title": "Read an async fetch job's result; replace JOB_ID",
+      "path": "/api/web/fetch/JOB_ID",
+      "notes": ["Use `GET /api/web/fetch/JOB_ID/status` for lightweight status polling before reading the full output."]
+    },
+    {
+      "title": "Start a batch fetch job (1 credit per page; Scale plan or higher)",
+      "method": "POST",
+      "path": "/api/web/batch-fetch",
+      "json": {
+        "urls": ["https://fly.io/docs/sprites/", "https://sprites.dev"],
+        "outputs": {"formats": ["markdown"]}
+      },
+      "notes": ["Returns `{ \"jobId\": \"...\" }` immediately (lower plans return 402). Poll `GET /api/web/batch-fetch/JOB_ID/status` and read paginated results from `GET /api/web/batch-fetch/JOB_ID?page=1&batchSize=20`."]
+    },
+    {
+      "title": "Start a site crawl job (1 credit per crawled page)",
+      "method": "POST",
+      "path": "/api/web/crawl",
+      "json": {
+        "url": "https://fly.io/docs/sprites/",
+        "outputs": {"formats": ["markdown"]},
+        "crawlOptions": {"maxPages": 10, "followLinks": true}
+      },
+      "notes": ["Returns `{ \"jobId\": \"...\" }` immediately; poll `GET /api/web/crawl/JOB_ID/status` until `status` is `completed` or `failed`."]
+    },
+    {
+      "title": "Read a crawl job's paginated results; replace JOB_ID",
+      "path": "/api/web/crawl/JOB_ID?page=1&batchSize=20"
+    },
+    {
+      "title": "Search the web (5 credits per query)",
+      "method": "POST",
+      "path": "/api/web/search",
+      "json": {"query": "Fly.io Sprites"},
+      "notes": ["Adding `location` raises the cost to 10 credits per query. Every response carries a `jobId` that you can inspect later with `GET /api/web/search/JOB_ID`."]
+    },
+    {
+      "title": "Check team credit usage and remaining balance (free)",
+      "path": "/api/team/credit-info"
+    },
+    {
+      "title": "Read credit and token usage for a completed job (free); replace JOB_ID",
+      "path": "/api/usage/job/JOB_ID"
+    }
+  ],
+  "messages": {
+    "400": "Hyperbrowser rejected the request (%{status}); check the parameters and plan limits in the response body",
+    "402": "Hyperbrowser credits exhausted or plan upgrade required (for example, Batch Fetch requires Scale or higher); check app.hyperbrowser.ai/settings?tab=billing",
+    "403": "Hyperbrowser key lacks the required scope (scoped keys need usage.read for the key check and web.* scopes for Web API routes)",
+    "404": "Hyperbrowser could not find that job ID",
+    "429": "Hyperbrowser rate or concurrency limit reached; wait for Retry-After and retry",
+    "provider_unreachable": "Could not reach Hyperbrowser; retry later"
+  },
+  "discovery": {
+    "categories": ["web-scraping", "search"],
+    "keywords": ["hyperbrowser", "web fetch", "web scraping", "scrape", "crawl", "batch fetch", "web search", "search", "cloud browser", "markdown", "json extraction", "screenshot"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Fetch, crawl and search the web with Hyperbrowser from a Sprite without putting your key on it.",
+    "setup": "Sign in at app.hyperbrowser.ai and create an API key. Unrestricted keys work on every forwarded route; if you create a scoped key, grant `usage.read` (required for the key check) plus the `web.*` scopes for the routes your Sprite will call.",
+    "key_label": "API key",
+    "key_placeholder": "hb_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key reads `GET /api/team/credit-info` and spends no credits; reading job status, job results and `GET /api/usage/job/:id` also spends no credits. Hyperbrowser bills 1 credit = $0.001 (1,000 credits = $1.00). `POST /api/web/fetch` and `POST /api/web/fetch/job` cost 1 credit per page, plus 9 credits per page when a proxy is enabled via `browser.location` and 5 credits per page for structured JSON output. `POST /api/web/batch-fetch` (Scale, Ultra and Custom plans only; lower plans return 402) and `POST /api/web/crawl` (up to 100 pages per job) bill per page at Fetch rates. `POST /api/web/search` costs 5 credits per query, or 10 credits per query with `location`."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /api/web/fetch`, `POST /api/web/fetch/job`, `GET /api/web/fetch/:id`, `GET /api/web/fetch/:id/status`, `POST /api/web/batch-fetch`, `GET /api/web/batch-fetch/:id`, `GET /api/web/batch-fetch/:id/status`, `POST /api/web/crawl`, `GET /api/web/crawl/:id`, `GET /api/web/crawl/:id/status`, `POST /api/web/search`, `GET /api/web/search/:id`, `GET /api/web/search/:id/status`, `GET /api/team/credit-info` and `GET /api/usage/job/:id` are forwarded. Browser sessions (`/api/session*`, `/api/sessions*`, WebMCP), Cloud Agents (`/api/task/*`), legacy scraping endpoints (`/api/scrape*`, `/api/crawl*`, `/api/extract*`), sandboxes, volumes, disks, images, snapshots, profiles, extensions, static IPs, secrets and vaults, X402 payment routes and hosted OAuth MCP are not forwarded. Fetch, batch-fetch and crawl requests accept an optional `browser.profileId` if a Sprite knows an existing profile ID on your team."
+      }
+    ],
+    "usage_notes": [
+      "Sprites waits 120 seconds for response headers. On synchronous `POST /api/web/fetch`, `navigation.timeoutMs` (max 60,000 ms) plus `actions.timeoutMs` (default 60,000 ms, max 600,000 ms) can exceed that deadline, so keep combined timeouts under 120 seconds or submit an async job via `POST /api/web/fetch/job` and poll `GET /api/web/fetch/:id/status`.",
+      "For `fetch`, `batch-fetch` and `crawl`, HTTP 200 with `status: \"completed\"` means Hyperbrowser loaded the page, not that the target site answered 200. Check `data.statusCode` (or each page's `statusCode`) to detect target 401, 403, 404 or 5xx pages.",
+      "Crawl and batch-fetch results are paginated with `page` and `batchSize` (1 to 100, default 20) query parameters, returning `totalPages`, `totalPageBatches`, `currentPageBatch` and `batchSize` alongside `data`.",
+      "Authentication and scope failures return `{\"error\": \"NOT AUTHENTICATED\"}` (401) or `{\"error\": \"API_KEY_SCOPE_DENIED\"}` (403); other errors return `{\"message\": \"...\"}`. On 429, honor the forwarded `Retry-After` header."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
