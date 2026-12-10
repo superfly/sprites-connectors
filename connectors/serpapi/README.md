@@ -46,7 +46,10 @@ Community submission (`owner: community`), not submitted by SerpApi.
   - `GET /search.json_with_pixel_position`:
     https://serpapi.com/pixel-position-api.
   - `GET /searches/:search_id`: https://serpapi.com/search-archive-api,
-    https://serpapi.com/pixel-position-api, https://serpapi.com/extract-api.
+    https://serpapi.com/pixel-position-api, https://serpapi.com/extract-api,
+    and for `.md` archive output https://serpapi.com/integrations/cli,
+    https://serpapi.com/integrations/javascript and
+    https://github.com/serpapi/serpapi-golang (`SearchArchiveMd`).
     Search IDs are 24-character hex ids (e.g. `5b50d58a304bda2fca30bac9`),
     optionally followed by `.json`, `.html`, `.md` or
     `.json_with_pixel_position`, matched by `path_param`

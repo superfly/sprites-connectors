@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://serpapi.com",
   "description": "Search Google and other engines, extract web pages, read archived searches and look up locations",
-  "long_description": "Bring your SerpApi private API key; the gateway keeps it off your Sprite and adds it to each request as the `api_key` query parameter. Saving, replacing or testing the key runs `GET /search.json?engine=google&q=coffee`, which is free when served from SerpApi's 1-hour cache and otherwise uses 1 search credit. A Sprite can run searches across SerpApi's engines (including Google, Bing, YouTube, Amazon and the Extract API for scraping, mapping and crawling pages) in JSON, Markdown, HTML or Pixel Position format, fetch archived results from the last 31 days by search id, and look up supported locations. Successful uncached searches count against your monthly search quota (250 a month on the Free plan), and Extract crawl mode spends 1 search per extracted page. The Account API (`/account`, `/account.json`) is not forwarded because its response echoes the raw API key; image uploads (`POST /image`), dashboard pages and billing or team management are also not forwarded.",
+  "long_description": "Bring your SerpApi private API key; the gateway keeps it off your Sprite and adds it to each request as the `api_key` query parameter. Saving, replacing or testing the key runs `GET /search.json?engine=google&q=coffee`, which is free when served from SerpApi's 1-hour cache and otherwise uses 1 search credit. A Sprite can run searches across SerpApi's engines (including Google, Bing, YouTube, Amazon and the Extract API for scraping, mapping and crawling pages) in JSON, Markdown, HTML or Pixel Position format, fetch archived results from the last 31 days by search id, and look up supported locations. Successful uncached searches count against your monthly search quota (250 a month on the Free plan), and Extract crawl mode spends 1 search per successfully extracted page. The Account API (`/account`, `/account.json`) is not forwarded because its response echoes the raw API key; image uploads (`POST /image`), dashboard pages and billing or team management are also not forwarded.",
   "website_url": "https://serpapi.com/manage-api-key",
   "auth": {"query": "api_key"},
   "allowed_paths": [
@@ -55,7 +55,7 @@
       "path": "/search.md?engine=extract&url=https%3A%2F%2Fexample.com%2F&timeout=30000",
       "notes": [
         "`timeout` is the per-page fetch limit in milliseconds (1,000 to 120,000; default 30,000). Keep it below the gateway's 120-second response deadline.",
-        "Use `mode=map` to list site URLs (1 search) or `mode=crawl` with a small `max_pages` and `async=true` (1 search credit per extracted page; synchronous crawls can exceed 120 seconds)."
+        "Use `mode=map` to list site URLs (1 search) or `mode=crawl` with a small `max_pages` and `async=true` (1 search credit per successfully extracted page; synchronous crawls can exceed 120 seconds)."
       ]
     },
     {
@@ -76,7 +76,7 @@
       "title": "Look up supported locations (free)",
       "path": "/locations.json?q=Austin&limit=5",
       "notes": [
-        "Always pass `q` and `limit` (maximum 10); without `q` SerpApi returns the full ~66 MB location list. Pass a result's `canonical_name` as the `location` parameter on `/search`."
+        "Pass `q` and `limit` (maximum 10); without `q` or `limit` SerpApi returns the full ~66 MB location list. Pass a result's `canonical_name` as the `location` parameter on `/search`."
       ]
     }
   ],
@@ -117,7 +117,7 @@
     "usage_notes": [
       "Sprites waits 120 seconds for response headers. For slow engines (such as `google_ai_mode`), `no_cache=true` searches or multi-page Extract crawls, pass `async=true` and poll `GET /searches/SEARCH_ID.json` instead of holding one request open. A timed-out synchronous search may still finish on SerpApi's side and count against your quota.",
       "Pagination and follow-up links in JSON responses (`serpapi_pagination.next`, `serpapi_link`, `serpapi_extract_link`) point at `https://serpapi.com/search.json?...` without an `api_key`. Replace the origin with your Sprites gateway URL so the gateway attaches your key.",
-      "Error bodies are `{\"error\": \"...\"}`. A search with empty results from the search engine returns HTTP 200 with `search_metadata.status: \"Success\"` and a top-level `error` string. A 429 means either the hourly throughput limit (20% of monthly volume on plans under 1M searches) or the monthly search quota was reached."
+      "Error bodies are `{\"error\": \"...\"}`. A search with empty results from the search engine returns HTTP 200 with `search_metadata.status: \"Success\"` and a top-level `error` string (and still counts as 1 search credit). A 429 means either the hourly throughput limit (20% of monthly volume on plans under 1M searches) or the monthly search quota was reached."
     ],
     "mark_svg": {"file": "mark.svg"}
   }
