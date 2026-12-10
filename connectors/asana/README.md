@@ -192,9 +192,6 @@ On 2026-12-10:
 
 ## Icons
 
-Both icons use the Asana three-dot mark from Simple Icons
-(https://simpleicons.org/?q=asana, `icons/asana.svg`, CC0 1.0 for the SVG
-file). `icon.svg` fills it with Asana Coral `#FF584A` from Asana's FY27 Brand
-Guidelines (https://asana.com/brand); `mark.svg` is the same path in
-`currentColor`. Asana and the Asana logo are trademarks of Asana, Inc., used
-here to identify the service; no licence is claimed.
+Both SVGs come from the [generic connector template](../../template/connector/).
+[Asana's brand guidelines](https://asana.com/brand) prohibit using its symbol
+by itself or recoloring the logo.

@@ -160,7 +160,7 @@
     "keywords": ["asana", "tasks", "projects", "project management", "work management", "boards", "kanban", "sections", "subtasks", "portfolios", "goals", "comments"]
   },
   "icon_svg": {"file": "icon.svg"},
-  "icon_bg_class": "bg-[#FF584A]/20",
+  "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
     "tagline": "Read Asana projects, goals and tasks, and create, update and comment on tasks from a Sprite without putting your token on it.",
     "setup": "Sign in to Asana, open the developer console at app.asana.com/0/my-apps, and create a personal access token (PAT). A PAT carries the full permissions of the Asana user who creates it and cannot be limited to specific scopes or projects; for narrower access or separate attribution, create a dedicated bot or guest user in Asana and generate the PAT from that account.",
