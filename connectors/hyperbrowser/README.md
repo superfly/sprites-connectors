@@ -27,11 +27,12 @@ Community submission (`owner: community`), not submitted by Hyperbrowser.
   (https://www.hyperbrowser.ai/docs/openapi.json) and API reference:
   - `POST /api/web/fetch`,
     https://www.hyperbrowser.ai/docs/api-reference/fetch-a-web-page (guide:
-    https://www.hyperbrowser.ai/docs/web/fetch). Synchronous fetch returning
-    markdown, HTML, links, screenshots, structured JSON or a branding profile,
-    with optional pre-capture `actions`. Sprites waits 120 seconds for response
-    headers; `navigation.timeoutMs` (max 60,000 ms) plus `actions.timeoutMs`
-    (default 60,000 ms, max 600,000 ms) can exceed that, so the example sets
+    https://www.hyperbrowser.ai/docs/web/fetch; scope `web.fetch.run`).
+    Synchronous fetch returning markdown, HTML, links, screenshots, structured
+    JSON or a branding profile, with optional pre-capture `actions`. Sprites
+    waits 120 seconds for response headers; `navigation.timeoutMs` (max 60,000
+    ms), `navigation.waitFor` (max 30,000 ms) and `actions.timeoutMs` (default
+    60,000 ms, max 600,000 ms) can together exceed that, so the example sets
     `navigation.timeoutMs: 30000` and the notes point long-running fetches to
     the async job route.
   - `POST /api/web/fetch/job`,

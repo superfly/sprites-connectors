@@ -50,7 +50,7 @@
         "outputs": {"formats": ["markdown", "links"]},
         "navigation": {"timeoutMs": 30000}
       },
-      "notes": ["Enabling `stealth: \"ultra\"` (Enterprise plans) or a proxy via `browser.location` adds 9 credits per page, and structured JSON output adds 5 credits per page. Keep `navigation.timeoutMs` and `actions.timeoutMs` below the gateway's 120-second response deadline, or enqueue an async job with `POST /api/web/fetch/job`."]
+      "notes": ["Enabling `stealth: \"ultra\"` (Enterprise plans) or a proxy via `browser.location` adds 9 credits per page, and structured JSON output adds 5 credits per page. Keep `navigation.timeoutMs`, `navigation.waitFor` and `actions.timeoutMs` below the gateway's 120-second response deadline, or enqueue an async job with `POST /api/web/fetch/job`."]
     },
     {
       "title": "Start an async fetch job with structured JSON extraction (6 credits per page)",
@@ -71,7 +71,7 @@
       "notes": ["Returns `{ \"jobId\": \"...\" }` immediately; poll `GET /api/web/fetch/JOB_ID/status` and read the result from `GET /api/web/fetch/JOB_ID`."]
     },
     {
-      "title": "Read an async fetch job's result; replace JOB_ID",
+      "title": "Read an async fetch job's result (free); replace JOB_ID",
       "path": "/api/web/fetch/JOB_ID",
       "notes": ["Use `GET /api/web/fetch/JOB_ID/status` for lightweight status polling before reading the full output."]
     },
@@ -97,7 +97,7 @@
       "notes": ["Returns `{ \"jobId\": \"...\" }` immediately; poll `GET /api/web/crawl/JOB_ID/status` until `status` is `completed` or `failed`."]
     },
     {
-      "title": "Read a crawl job's paginated results; replace JOB_ID",
+      "title": "Read a crawl job's paginated results (free); replace JOB_ID",
       "path": "/api/web/crawl/JOB_ID?page=1&batchSize=20"
     },
     {
@@ -142,11 +142,11 @@
       },
       {
         "title": "Scope",
-        "body": "Only `POST /api/web/fetch`, `POST /api/web/fetch/job`, `GET /api/web/fetch/:id`, `GET /api/web/fetch/:id/status`, `POST /api/web/batch-fetch`, `GET /api/web/batch-fetch/:id`, `GET /api/web/batch-fetch/:id/status`, `POST /api/web/crawl`, `GET /api/web/crawl/:id`, `GET /api/web/crawl/:id/status`, `POST /api/web/search`, `GET /api/web/search/:id`, `GET /api/web/search/:id/status`, `GET /api/team/credit-info` and `GET /api/usage/job/:id` are forwarded. Browser sessions (`/api/session*`, `/api/sessions*`, WebMCP), Cloud Agents (`/api/task/*`), legacy scraping endpoints (`/api/scrape*`, `/api/crawl*`, `/api/extract*`), sandboxes, volumes, disks, images, snapshots, profiles, extensions, static IPs, secrets and vaults, X402 payment routes and hosted OAuth MCP are not forwarded. Fetch, batch-fetch and crawl requests accept an optional `browser.profileId` if a Sprite knows an existing profile ID on your team."
+        "body": "Only `POST /api/web/fetch`, `POST /api/web/fetch/job`, `GET /api/web/fetch/:id`, `GET /api/web/fetch/:id/status`, `POST /api/web/batch-fetch`, `GET /api/web/batch-fetch/:id`, `GET /api/web/batch-fetch/:id/status`, `POST /api/web/crawl`, `GET /api/web/crawl/:id`, `GET /api/web/crawl/:id/status`, `POST /api/web/search`, `GET /api/web/search/:id`, `GET /api/web/search/:id/status`, `GET /api/team/credit-info` and `GET /api/usage/job/:id` are forwarded. Browser sessions (`/api/session*`, `/api/sessions*`, WebMCP), Cloud Agents (`/api/task/*`), legacy scraping endpoints (`/api/scrape*`, `/api/crawl*`, `/api/extract*`), sandboxes, volumes, disks, images, snapshots, profiles, extensions, static IPs, secrets and vaults, X402 payment routes and hosted OAuth MCP are not forwarded. Fetch, batch-fetch and crawl requests accept an optional `browser.profileId`, which loads saved cookies and storage from an existing team profile if a Sprite knows its ID (without persisting changes back to it)."
       }
     ],
     "usage_notes": [
-      "Sprites waits 120 seconds for response headers. On synchronous `POST /api/web/fetch`, `navigation.timeoutMs` (max 60,000 ms) plus `actions.timeoutMs` (default 60,000 ms, max 600,000 ms) can exceed that deadline, so keep combined timeouts under 120 seconds or submit an async job via `POST /api/web/fetch/job` and poll `GET /api/web/fetch/:id/status`.",
+      "Sprites waits 120 seconds for response headers. On synchronous `POST /api/web/fetch`, `navigation.timeoutMs` (max 60,000 ms), `navigation.waitFor` (max 30,000 ms) and `actions.timeoutMs` (default 60,000 ms, max 600,000 ms) can together exceed that deadline, so keep combined timeouts under 120 seconds or submit an async job via `POST /api/web/fetch/job` and poll `GET /api/web/fetch/:id/status`.",
       "For `fetch`, `batch-fetch` and `crawl`, HTTP 200 with `status: \"completed\"` means Hyperbrowser loaded the page, not that the target site answered 200. Check `data.statusCode` (or each page's `statusCode`) to detect target 401, 403, 404 or 5xx pages.",
       "Crawl and batch-fetch results are paginated with `page` and `batchSize` (1 to 100, default 20) query parameters, returning `totalPages`, `totalPageBatches`, `currentPageBatch` and `batchSize` alongside `data`.",
       "Authentication and scope failures return `{\"error\": \"NOT AUTHENTICATED\"}` (401) or `{\"error\": \"API_KEY_SCOPE_DENIED\"}` (403); other errors return `{\"message\": \"...\"}`. On 429, honor the forwarded `Retry-After` header."
