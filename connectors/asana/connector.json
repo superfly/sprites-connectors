@@ -1,0 +1,195 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "asana",
+  "display_name": "Asana",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://app.asana.com",
+  "description": "Read Asana workspaces, projects, goals and tasks, and create, update and comment on tasks",
+  "long_description": "Bring an Asana personal access token; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the token reads your own Asana user record (GET /api/1.0/users/me). A Sprite can then read users, user task lists, workspaces, teams, projects, project briefs, status updates, sections, tasks, subtasks, dependencies, stories, tags, custom fields, attachment metadata, portfolios, goals, time periods and typeahead search, as well as create and update tasks and subtasks, move tasks between sections, link projects, tags and dependencies, and post task comments. Because Asana personal access tokens carry your full account permissions without granular scopes, writes appear under your name and notify followers. Deletes, the Batch API (which can invoke arbitrary routes), creating or updating projects, sections, tags, custom fields, portfolios, goals, project briefs or status updates, user, team, workspace and membership management, webhooks, rules, exports, audit logs, budgets, rates, time tracking, templates and duplications are not forwarded. Asana's API has no per-request charge within its rate limits.",
+  "website_url": "https://app.asana.com/0/my-apps",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/1.0/users"},
+    {"methods": ["GET"], "pattern": "/api/1.0/users/:user_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/users/:user_gid/favorites"},
+    {"methods": ["GET"], "pattern": "/api/1.0/users/:user_gid/teams"},
+    {"methods": ["GET"], "pattern": "/api/1.0/users/:user_gid/user_task_list"},
+    {"methods": ["GET"], "pattern": "/api/1.0/user_task_lists/:user_task_list_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/user_task_lists/:user_task_list_gid/tasks"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/users"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/teams"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/projects"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/projects/search"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/tasks/search"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/tasks/custom_id/:custom_id"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/tags"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/custom_fields"},
+    {"methods": ["GET"], "pattern": "/api/1.0/workspaces/:workspace_gid/typeahead"},
+    {"methods": ["GET"], "pattern": "/api/1.0/teams/:team_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/teams/:team_gid/projects"},
+    {"methods": ["GET"], "pattern": "/api/1.0/teams/:team_gid/users"},
+    {"methods": ["GET"], "pattern": "/api/1.0/projects"},
+    {"methods": ["GET"], "pattern": "/api/1.0/projects/:project_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/projects/:project_gid/task_counts"},
+    {"methods": ["GET"], "pattern": "/api/1.0/projects/:project_gid/sections"},
+    {"methods": ["GET"], "pattern": "/api/1.0/projects/:project_gid/tasks"},
+    {"methods": ["GET"], "pattern": "/api/1.0/projects/:project_gid/custom_field_settings"},
+    {"methods": ["GET"], "pattern": "/api/1.0/project_briefs/:project_brief_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/status_updates"},
+    {"methods": ["GET"], "pattern": "/api/1.0/status_updates/:status_update_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/sections/:section_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/sections/:section_gid/tasks"},
+    {"methods": ["POST"], "pattern": "/api/1.0/sections/:section_gid/addTask"},
+    {"methods": ["GET", "POST"], "pattern": "/api/1.0/tasks"},
+    {"methods": ["GET", "PUT"], "pattern": "/api/1.0/tasks/:task_gid"},
+    {"methods": ["GET", "POST"], "pattern": "/api/1.0/tasks/:task_gid/subtasks"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/setParent"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tasks/:task_gid/projects"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/addProject"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/removeProject"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tasks/:task_gid/tags"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/addTag"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/removeTag"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tasks/:task_gid/dependencies"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/addDependencies"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/removeDependencies"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tasks/:task_gid/dependents"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/addDependents"},
+    {"methods": ["POST"], "pattern": "/api/1.0/tasks/:task_gid/removeDependents"},
+    {"methods": ["GET", "POST"], "pattern": "/api/1.0/tasks/:task_gid/stories"},
+    {"methods": ["GET"], "pattern": "/api/1.0/stories/:story_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tags"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tags/:tag_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/tags/:tag_gid/tasks"},
+    {"methods": ["GET"], "pattern": "/api/1.0/custom_fields/:custom_field_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/attachments"},
+    {"methods": ["GET"], "pattern": "/api/1.0/attachments/:attachment_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/portfolios"},
+    {"methods": ["GET"], "pattern": "/api/1.0/portfolios/:portfolio_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/portfolios/:portfolio_gid/items"},
+    {"methods": ["GET"], "pattern": "/api/1.0/portfolios/:portfolio_gid/custom_field_settings"},
+    {"methods": ["GET"], "pattern": "/api/1.0/goals"},
+    {"methods": ["GET"], "pattern": "/api/1.0/goals/:goal_gid"},
+    {"methods": ["GET"], "pattern": "/api/1.0/goals/:goal_gid/parentGoals"},
+    {"methods": ["GET"], "pattern": "/api/1.0/goals/:goal_gid/custom_field_settings"},
+    {"methods": ["GET"], "pattern": "/api/1.0/goal_relationships"},
+    {"methods": ["GET"], "pattern": "/api/1.0/time_periods"},
+    {"methods": ["GET"], "pattern": "/api/1.0/time_periods/:time_period_gid"}
+  ],
+  "forward_request_headers": ["asana-enable", "asana-disable"],
+  "forward_response_headers": ["retry-after", "asana-change"],
+  "probe": {
+    "method": "GET",
+    "path": "/api/1.0/users/me",
+    "label": "current user",
+    "expect": [
+      ["data", "map"],
+      ["data.gid", "text"],
+      ["data.resource_type", "eq", "user"],
+      ["data.name", "string"],
+      ["errors", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Show the token's own user",
+      "path": "/api/1.0/users/me"
+    },
+    {
+      "title": "List workspaces visible to the token",
+      "path": "/api/1.0/workspaces"
+    },
+    {
+      "title": "List projects in a workspace; replace WORKSPACE_GID",
+      "path": "/api/1.0/workspaces/WORKSPACE_GID/projects?limit=20&opt_fields=name,archived,current_status_update.title",
+      "notes": ["Pass `limit` (up to 100) to paginate and copy `next_page.offset` to the next request. For the status type, use the update's GID in `GET /api/1.0/status_updates/STATUS_UPDATE_GID?opt_fields=status_type`."]
+    },
+    {
+      "title": "List sections in a project; replace PROJECT_GID",
+      "path": "/api/1.0/projects/PROJECT_GID/sections?limit=50"
+    },
+    {
+      "title": "List incomplete tasks in a project; replace PROJECT_GID",
+      "path": "/api/1.0/projects/PROJECT_GID/tasks?completed_since=now&limit=20&opt_fields=name,assignee.name,due_on,completed"
+    },
+    {
+      "title": "Search tasks in a workspace (requires Asana premium access); replace WORKSPACE_GID",
+      "path": "/api/1.0/workspaces/WORKSPACE_GID/tasks/search?text=release&completed=false&limit=10&opt_fields=name,assignee.name,due_on",
+      "notes": ["Returns 402 if the token's user lacks premium access in this workspace. Premium team membership qualifies. Try `GET /api/1.0/workspaces/WORKSPACE_GID/typeahead?resource_type=task&query=release` for non-exhaustive suggestions. Search has a 60 requests/minute limit."]
+    },
+    {
+      "title": "Create a task (writes to your workspace under your name); replace WORKSPACE_GID and PROJECT_GID",
+      "method": "POST",
+      "path": "/api/1.0/tasks",
+      "json": {
+        "data": {
+          "workspace": "WORKSPACE_GID",
+          "projects": ["PROJECT_GID"],
+          "name": "Review release checklist",
+          "notes": "Created through the Sprites Asana connector."
+        }
+      },
+      "notes": ["To update a task, send `PUT /api/1.0/tasks/TASK_GID` with `{\"data\": {...}}`; only fields included in `data` change. To move a task to a section, send `POST /api/1.0/sections/SECTION_GID/addTask` with `{\"data\": {\"task\": \"TASK_GID\"}}`."]
+    },
+    {
+      "title": "Post a comment on a task (writes under your name and notifies followers); replace TASK_GID",
+      "method": "POST",
+      "path": "/api/1.0/tasks/TASK_GID/stories",
+      "json": {
+        "data": {
+          "text": "Checked from a Sprite."
+        }
+      }
+    }
+  ],
+  "messages": {
+    "400": "Asana rejected the request (%{status}); check the errors array in the body for the invalid parameter",
+    "402": "This Asana endpoint or object requires a paid plan",
+    "403": "This Asana token does not have access to that workspace, project or object",
+    "404": "Not found in Asana; check the route and resource GIDs",
+    "429": "Asana rate limit reached; wait for the Retry-After header before retrying",
+    "500": "Asana reported a server error; the body's errors[].phrase identifies it for Asana support",
+    "provider_unreachable": "Could not reach Asana; retry later"
+  },
+  "discovery": {
+    "categories": ["productivity"],
+    "keywords": ["asana", "tasks", "projects", "project management", "work management", "boards", "kanban", "sections", "subtasks", "portfolios", "goals", "comments"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Read Asana projects, goals and tasks, and create, update and comment on tasks from a Sprite without putting your token on it.",
+    "setup": "Sign in to Asana, open the developer console at app.asana.com/0/my-apps, and create a personal access token (PAT). A PAT carries the full permissions of the Asana user who creates it and cannot be limited to specific scopes or projects; for narrower access or separate attribution, create a dedicated bot or guest user in Asana and generate the PAT from that account.",
+    "key_label": "Personal access token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Asana's REST API has no per-request charge. Saving or testing the token reads `GET /api/1.0/users/me`. Asana enforces rate limits per token: 150 requests a minute on free domains and 1,500 on paid domains, 60 requests a minute on workspace search, 50 concurrent GET requests and 15 concurrent writes, plus a per-minute graph-traversal cost quota. Workspace task and project search answer 402 if the caller lacks premium access in that workspace. Premium team membership in the workspace qualifies. When rate limited, Asana answers 429 with a `Retry-After` header, which is passed back."
+      },
+      {
+        "title": "Scope",
+        "body": "`GET` routes are forwarded for `/api/1.0/users`, `/api/1.0/users/:user_gid` (including `me`, `favorites`, `teams` and `user_task_list`), `/api/1.0/user_task_lists/:user_task_list_gid` and its `tasks`, `/api/1.0/workspaces` and `/api/1.0/workspaces/:workspace_gid` (with `users`, `teams`, `projects`, `projects/search`, `tasks/search`, `tasks/custom_id/:custom_id`, `tags`, `custom_fields` and `typeahead`), `/api/1.0/teams/:team_gid` (with `projects` and `users`), `/api/1.0/projects` and `/api/1.0/projects/:project_gid` (with `task_counts`, `sections`, `tasks` and `custom_field_settings`), `/api/1.0/project_briefs/:project_brief_gid`, `/api/1.0/status_updates` and `:status_update_gid`, `/api/1.0/sections/:section_gid` and `tasks`, `/api/1.0/tasks` and `/api/1.0/tasks/:task_gid` (with `subtasks`, `projects`, `tags`, `dependencies`, `dependents` and `stories`), `/api/1.0/stories/:story_gid`, `/api/1.0/tags` and `:tag_gid` (with `tasks`), `/api/1.0/custom_fields/:custom_field_gid`, `/api/1.0/attachments` and `:attachment_gid`, `/api/1.0/portfolios` and `:portfolio_gid` (with `items` and `custom_field_settings`), `/api/1.0/goals` and `:goal_gid` (with `parentGoals` and `custom_field_settings`), `/api/1.0/goal_relationships`, and `/api/1.0/time_periods` and `:time_period_gid`. Writes are forwarded for tasks (`POST /api/1.0/tasks`, partial `PUT /api/1.0/tasks/:task_gid`, `POST` on `subtasks`, `setParent`, `addProject`, `removeProject`, `addTag`, `removeTag`, `addDependencies`, `removeDependencies`, `addDependents`, `removeDependents` and `stories`), and `POST /api/1.0/sections/:section_gid/addTask`. Not forwarded: all `DELETE` routes, `POST /api/1.0/batch`, creating or updating projects, sections, tags, custom fields, portfolios, goals, project briefs or status updates, user, team, workspace and membership management, webhooks, rules, exports, audit logs, budgets, rates, time tracking, templates, duplications and attachment uploads."
+      },
+      {
+        "title": "Full account permissions",
+        "body": "Asana personal access tokens have no granular scopes and carry all permissions of the Asana user who generated them. Task writes appear under your name and can notify followers. A Sprite can add followers when creating a task even though the dedicated follower-management routes are blocked."
+      },
+      {
+        "title": "Not for Asana Gov",
+        "body": "This connector talks to `app.asana.com`, which serves standard commercial Asana workspaces across all data residency regions. Asana Gov (FedRAMP) uses `app.asana-gov.com` and is not covered."
+      }
+    ],
+    "usage_notes": [
+      "Wrap JSON request bodies in `{\"data\": {...}}` with `Content-Type: application/json`; responses also wrap results in `{\"data\": ...}`. `PUT /api/1.0/tasks/:task_gid` is a partial update and changes only the fields you send.",
+      "Paginate list calls with `limit=100` (maximum 100) and pass `next_page.offset` back as `?offset=...` on your gateway URL; do not request `next_page.uri` directly because it points to `app.asana.com` without the gateway. Workspace search (`tasks/search`, `projects/search`) accepts `limit` up to 100 but does not support `offset` pagination (sort by creation time and filter manually instead), and `typeahead` uses `count` without `offset`. Use `opt_fields` to fetch only the fields you need so requests stay within Asana's cost limit and finish inside the gateway's 120-second header timeout.",
+      "Use `me` or numeric user GIDs in `/api/1.0/users/:user_gid` paths; email addresses contain characters outside the default path parameter rule.",
+      "Attachment `download_url` values returned by `GET /api/1.0/attachments/:attachment_gid` expire after about two minutes; fetch the attachment again on demand rather than caching the URL.",
+      "Asana sends `Asana-Change` response headers to announce upcoming breaking changes; you can pass `Asana-Enable` or `Asana-Disable` request headers (both forwarded) during a deprecation window."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
