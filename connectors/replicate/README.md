@@ -66,10 +66,13 @@ Every route is from Replicate's HTTP API reference
 | `POST /v1/deployments/:deployment_owner/:deployment_name/predictions` | [deployments.predictions.create](https://replicate.com/docs/reference/http#deployments.predictions.create) |
 
 - Billing: https://replicate.com/docs/topics/billing. Public models charge for
-  active compute time or per-unit pricing; private models and deployments also
-  charge for instance setup and idle time. Canceling a time-billed run charges
-  for time used up to cancellation, and canceling an official model run may
-  still incur charges.
+  active compute time or per-unit pricing; private models (other than
+  fast-booting fine-tunes) and deployments also charge for instance setup and
+  idle time. Canceling a time-billed run charges for time used up to
+  cancellation, and canceling an official model run may still incur charges;
+  on private models and deployments, failed and canceled runs are billed for
+  instance time as normal, and a failed run of a model that calls other models
+  bills for the run duration plus any downstream models called.
 - Rate limits: https://replicate.com/docs/topics/predictions/rate-limits.
   600 requests/min for creating predictions, 3,000 requests/min for all other
   endpoints, with short bursts allowed. Stricter limits apply when credit is
