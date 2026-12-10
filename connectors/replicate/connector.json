@@ -1,0 +1,138 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "replicate",
+  "display_name": "Replicate",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.replicate.com",
+  "description": "Run open-source and official AI models, search the model catalog, and manage predictions",
+  "long_description": "Bring a Replicate API token; the gateway keeps it off your Sprite and sends it as a bearer token. Saving, replacing or testing the token reads the account it belongs to (GET /v1/account), which costs nothing. A Sprite can then search and browse models, versions, examples, READMEs, collections and hardware, inspect existing deployments, run predictions against official models, pinned model versions or existing deployments, poll or list predictions, and cancel running predictions. Predictions can bill your Replicate account for compute time or per-unit model pricing. Model creation, updates and deletion, deployment creation, scaling and deletion, fine-tuning trainings, file uploads, webhook signing secrets and token or billing management are not forwarded.",
+  "website_url": "https://replicate.com/account/api-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/account"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/predictions"},
+    {"methods": ["GET"], "pattern": "/v1/predictions/:prediction_id"},
+    {"methods": ["POST"], "pattern": "/v1/predictions/:prediction_id/cancel"},
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["GET"], "pattern": "/v1/models/:model_owner/:model_name"},
+    {"methods": ["POST"], "pattern": "/v1/models/:model_owner/:model_name/predictions"},
+    {"methods": ["GET"], "pattern": "/v1/models/:model_owner/:model_name/versions"},
+    {"methods": ["GET"], "pattern": "/v1/models/:model_owner/:model_name/versions/:version_id"},
+    {"methods": ["GET"], "pattern": "/v1/models/:model_owner/:model_name/examples"},
+    {"methods": ["GET"], "pattern": "/v1/models/:model_owner/:model_name/readme"},
+    {"methods": ["GET"], "pattern": "/v1/search"},
+    {"methods": ["GET"], "pattern": "/v1/collections"},
+    {"methods": ["GET"], "pattern": "/v1/collections/:collection_slug"},
+    {"methods": ["GET"], "pattern": "/v1/hardware"},
+    {"methods": ["GET"], "pattern": "/v1/deployments"},
+    {"methods": ["GET"], "pattern": "/v1/deployments/:deployment_owner/:deployment_name"},
+    {"methods": ["POST"], "pattern": "/v1/deployments/:deployment_owner/:deployment_name/predictions"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_request_headers": ["prefer", "cancel-after"],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/account",
+    "label": "account",
+    "expect": [
+      ["type", "in", ["user", "organization"]],
+      ["username", "text"],
+      ["detail", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Read the authenticated account (free)",
+      "path": "/v1/account"
+    },
+    {
+      "title": "Search public models, collections and docs (free)",
+      "path": "/v1/search?query=flux&limit=5"
+    },
+    {
+      "title": "Inspect a model and its latest input schema (free)",
+      "path": "/v1/models/black-forest-labs/flux-schnell",
+      "notes": ["Read `.latest_version.openapi_schema.components.schemas.Input` for the model's input parameters."]
+    },
+    {
+      "title": "Run an official model in sync mode (spends Replicate credit)",
+      "method": "POST",
+      "path": "/v1/models/black-forest-labs/flux-schnell/predictions",
+      "headers": [{"name": "Prefer", "value": "wait=60"}],
+      "json": {"input": {"prompt": "a small green sprite sitting on a server rack"}},
+      "notes": ["`Prefer: wait=60` waits up to 60 seconds (Replicate's maximum, within the gateway's 120-second header timeout). If the prediction is still running when it returns, poll `GET /v1/predictions/PREDICTION_ID`. Omit `Prefer` for async mode."]
+    },
+    {
+      "title": "Create a prediction on a pinned version (spends Replicate credit); replace VERSION_ID",
+      "method": "POST",
+      "path": "/v1/predictions",
+      "headers": [{"name": "Cancel-After", "value": "5m"}],
+      "json": {"version": "VERSION_ID", "input": {"text": "Alice"}},
+      "notes": ["Find `VERSION_ID` with `GET /v1/models/OWNER/MODEL/versions`. Replace `input` with fields from that version's schema; `text` only works on models that accept it. Read the returned `id` and poll `GET /v1/predictions/PREDICTION_ID` until `status` is `succeeded`, `failed`, `canceled` or `aborted`."]
+    },
+    {
+      "title": "Poll a prediction (free); replace PREDICTION_ID",
+      "path": "/v1/predictions/PREDICTION_ID"
+    },
+    {
+      "title": "Cancel a running prediction; replace PREDICTION_ID",
+      "method": "POST",
+      "path": "/v1/predictions/PREDICTION_ID/cancel",
+      "notes": ["Canceling a time-billed run still charges for the time it ran; canceling an official model run may still incur charges."]
+    },
+    {
+      "title": "Run an existing deployment in sync mode (spends Replicate credit); replace OWNER and DEPLOYMENT",
+      "method": "POST",
+      "path": "/v1/deployments/OWNER/DEPLOYMENT/predictions",
+      "headers": [{"name": "Prefer", "value": "wait=60"}],
+      "json": {"input": {"prompt": "hello"}},
+      "notes": ["This body assumes the deployment's model takes `prompt`. Use the input fields required by the deployed model version."]
+    }
+  ],
+  "messages": {
+    "400": "Replicate rejected the request (%{status}); check the response detail field",
+    "402": "Replicate billing required or credit exhausted; check your balance or payment method at replicate.com/account/billing",
+    "404": "Replicate model, version, deployment or prediction not found; check the owner, name and id",
+    "422": "Replicate could not validate the request or model input; check detail and invalid_fields",
+    "429": "Replicate rate limit reached (600 prediction creates/min, 3,000 other requests/min, lower when credit is low); wait and retry",
+    "provider_unreachable": "Could not reach Replicate; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference", "media"],
+    "keywords": ["replicate", "predictions", "models", "image generation", "video generation", "audio", "llm", "open-source models", "flux", "cog", "deployments"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Run Replicate models and browse the model catalog from a Sprite without putting your API token on it.",
+    "setup": "Sign in at replicate.com, open Account → API tokens (replicate.com/account/api-tokens) and create a token (it starts with `r8_`). Replicate tokens carry full account access; the gateway restricts requests to the routes listed below.",
+    "key_label": "API token",
+    "key_placeholder": "r8_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the token reads `GET /v1/account` and costs nothing; browsing models, versions, examples, READMEs, collections, hardware, search, deployments and predictions is also free. Creating predictions (`POST /v1/predictions`, `POST /v1/models/:model_owner/:model_name/predictions` and `POST /v1/deployments/:deployment_owner/:deployment_name/predictions`) can bill your Replicate account for compute time or per-unit model pricing. Select models offer limited free runs. Private models (except fast-booting fine-tunes) and deployments also bill for instance setup and idle time while instances are online. Canceling a time-billed run charges for time used up to cancellation, and canceling an official model run may still incur charges; on private models and deployments, failed and canceled runs still bill for instance time, and a failed run of a model that calls other models bills for the run and any downstream models called. A passing key check does not prove billing is configured or credit remains; Replicate answers 402 when it cannot bill the account."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/account`, `GET` and `POST /v1/predictions`, `GET /v1/predictions/:prediction_id`, `POST /v1/predictions/:prediction_id/cancel`, `GET /v1/models`, `GET /v1/models/:model_owner/:model_name`, `POST /v1/models/:model_owner/:model_name/predictions`, `GET /v1/models/:model_owner/:model_name/versions`, `GET /v1/models/:model_owner/:model_name/versions/:version_id`, `GET /v1/models/:model_owner/:model_name/examples`, `GET /v1/models/:model_owner/:model_name/readme`, `GET /v1/search`, `GET /v1/collections`, `GET /v1/collections/:collection_slug`, `GET /v1/hardware`, `GET /v1/deployments`, `GET /v1/deployments/:deployment_owner/:deployment_name` and `POST /v1/deployments/:deployment_owner/:deployment_name/predictions` are forwarded, along with the `Prefer` and `Cancel-After` request headers. Model creation, updates and deletion, deployment creation, updates and deletion, fine-tuning trainings, file uploads, webhook signing secrets and token or billing management are not."
+      },
+      {
+        "title": "Output files and streaming",
+        "body": "Prediction output files are served from `replicate.delivery` (and subdomains) and are deleted after one hour for API predictions. Streaming event URLs (`urls.stream`) live on `stream.replicate.com`. Neither host is covered by this gateway (`api.replicate.com` only): unauthenticated `replicate.delivery` URLs can be downloaded directly from the Sprite before they expire, while any URL requiring the `Authorization` header cannot be fetched through this connector. Use sync mode (`Prefer: wait=60`) or poll `GET /v1/predictions/:prediction_id` instead of SSE streaming."
+      }
+    ],
+    "usage_notes": [
+      "Pass `Prefer: wait=60` (1 to 60 seconds, within the gateway's 120-second response-header deadline) on prediction creation to wait for fast models in one request. If the prediction is still `starting` or `processing` when it returns, poll `GET /v1/predictions/:prediction_id`.",
+      "Pass `Cancel-After` (for example `5m` or `90s`, minimum `5s`, maximum `24h`) when creating a prediction to automatically cancel runs that take too long.",
+      "Response fields `urls.get`, `urls.cancel`, `next` and `previous` contain full `https://api.replicate.com/v1/...` URLs. Keep this gateway's base URL and copy only the `/v1/...` path and query string so the gateway attaches your token.",
+      "Pass input files to models as public HTTPS URLs or small `data:` URIs (under 1 MB); Replicate's `/v1/files` upload endpoint is not forwarded.",
+      "Prediction history includes predictions from the token's user or organization, including runs started outside Sprites. Prediction creation bodies can tell Replicate to send prediction data to a caller-supplied webhook URL.",
+      "Error bodies are JSON with a `detail` string (often RFC 7807 `application/problem+json` with `title` and `status`); 422 validation errors may also include `invalid_fields`. Rate limits are 600 requests/min for creating predictions and 3,000 requests/min for other endpoints, with stricter throttling when credit is low or with granted credit and no payment method (1 req/s, 6/min)."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
