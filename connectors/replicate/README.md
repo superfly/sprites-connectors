@@ -105,8 +105,9 @@ Every route is from Replicate's HTTP API reference
     associated predictions and output files.
   - Deployment creation, updates and deletion (`POST /v1/deployments`,
     `PATCH /v1/deployments/:owner/:name`, `DELETE /v1/deployments/:owner/:name`):
-    provisions or scales dedicated always-on GPU hardware billed continuously,
-    or destroys production deployments.
+    provisions or scales dedicated GPU instances, or destroys deployments.
+    Instances bill for setup and idle time while online; deployments can scale
+    to zero.
   - Fine-tuning trainings (`GET /v1/trainings`, `GET /v1/trainings/:id`,
     `POST /v1/trainings/:id/cancel`,
     `POST /v1/models/:owner/:name/versions/:id/trainings`): long-running GPU

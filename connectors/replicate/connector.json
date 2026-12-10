@@ -71,7 +71,7 @@
       "path": "/v1/predictions",
       "headers": [{"name": "Cancel-After", "value": "5m"}],
       "json": {"version": "VERSION_ID", "input": {"text": "Alice"}},
-      "notes": ["Find `VERSION_ID` with `GET /v1/models/OWNER/MODEL/versions`. Returns 201 with an `id`; poll `GET /v1/predictions/PREDICTION_ID` until `status` is `succeeded`, `failed`, `canceled` or `aborted`."]
+      "notes": ["Find `VERSION_ID` with `GET /v1/models/OWNER/MODEL/versions`. Replace `input` with fields from that version's schema; `text` only works on models that accept it. Read the returned `id` and poll `GET /v1/predictions/PREDICTION_ID` until `status` is `succeeded`, `failed`, `canceled` or `aborted`."]
     },
     {
       "title": "Poll a prediction (free); replace PREDICTION_ID",
@@ -88,7 +88,8 @@
       "method": "POST",
       "path": "/v1/deployments/OWNER/DEPLOYMENT/predictions",
       "headers": [{"name": "Prefer", "value": "wait=60"}],
-      "json": {"input": {"prompt": "hello"}}
+      "json": {"input": {"prompt": "hello"}},
+      "notes": ["This body assumes the deployment's model takes `prompt`. Use the input fields required by the deployed model version."]
     }
   ],
   "messages": {
@@ -113,7 +114,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the token reads `GET /v1/account` and costs nothing; browsing models, versions, examples, READMEs, collections, hardware, search, deployments and predictions is also free. Creating predictions (`POST /v1/predictions`, `POST /v1/models/:model_owner/:model_name/predictions` and `POST /v1/deployments/:deployment_owner/:deployment_name/predictions`) bills your Replicate account (prepaid credit or monthly billing) for active compute time or per-unit model pricing; private models (except fast-booting fine-tunes) and deployments also bill for instance setup and idle time. Canceling a time-billed run charges for time used up to cancellation, and canceling an official model run may still incur charges; on private models and deployments, failed and canceled runs still bill for instance time, and a failed run of a model that calls other models bills for the run and any downstream models called. A passing key check does not prove billing is configured or credit remains; Replicate answers 402 when it cannot bill the account."
+        "body": "Saving or testing the token reads `GET /v1/account` and costs nothing; browsing models, versions, examples, READMEs, collections, hardware, search, deployments and predictions is also free. Creating predictions (`POST /v1/predictions`, `POST /v1/models/:model_owner/:model_name/predictions` and `POST /v1/deployments/:deployment_owner/:deployment_name/predictions`) can bill your Replicate account for compute time or per-unit model pricing. Select models offer limited free runs. Private models (except fast-booting fine-tunes) and deployments also bill for instance setup and idle time while instances are online. Canceling a time-billed run charges for time used up to cancellation, and canceling an official model run may still incur charges; on private models and deployments, failed and canceled runs still bill for instance time, and a failed run of a model that calls other models bills for the run and any downstream models called. A passing key check does not prove billing is configured or credit remains; Replicate answers 402 when it cannot bill the account."
       },
       {
         "title": "Scope",
@@ -129,6 +130,7 @@
       "Pass `Cancel-After` (for example `5m` or `90s`, minimum `5s`, maximum `24h`) when creating a prediction to automatically cancel runs that take too long.",
       "Response fields `urls.get`, `urls.cancel`, `next` and `previous` contain full `https://api.replicate.com/v1/...` URLs. Keep this gateway's base URL and copy only the `/v1/...` path and query string so the gateway attaches your token.",
       "Pass input files to models as public HTTPS URLs or small `data:` URIs (under 1 MB); Replicate's `/v1/files` upload endpoint is not forwarded.",
+      "Prediction history includes predictions from the token's user or organization, including runs started outside Sprites. Prediction creation bodies can tell Replicate to send prediction data to a caller-supplied webhook URL.",
       "Error bodies are JSON with a `detail` string (often RFC 7807 `application/problem+json` with `title` and `status`); 422 validation errors may also include `invalid_fields`. Rate limits are 600 requests/min for creating predictions and 3,000 requests/min for other endpoints, with stricter throttling when credit is low or with granted credit and no payment method (1 req/s, 6/min)."
     ],
     "mark_svg": {"file": "mark.svg"}
