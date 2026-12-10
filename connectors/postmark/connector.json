@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://api.postmarkapp.com",
   "description": "Send transactional and templated email, and read messages, bounces, suppressions and delivery stats",
-  "long_description": "Bring a Postmark Server API token; the gateway keeps it off your Sprite and sends it in the X-Postmark-Server-Token header. Saving, replacing or testing the token reads GET /deliverystats, which sends no email and has no charge. A Sprite can then send single, batch and templated emails, validate template syntax, list and read templates and message streams, search and inspect outbound and inbound messages (including opens, clicks and raw dumps), read bounces and stream suppressions, and read outbound delivery statistics. Every email sent counts towards your Postmark monthly email volume, including sends on a Sandbox server. Server configuration (GET and PUT /server, which also return API tokens), webhooks (which return webhook credentials), template and message stream writes, bulk email campaigns, bounce and suppression mutations, inbound rule triggers, inbound message bypass or retry, and Account-token endpoints (servers, domains, sender signatures, cross-server template push and data removal) are not forwarded.",
+  "long_description": "Bring a Postmark Server API token; the gateway keeps it off your Sprite and sends it in the X-Postmark-Server-Token header. Saving, replacing or testing the token reads GET /deliverystats, which sends no email and has no charge. A Sprite can then send single, batch and templated emails, validate template syntax, list and read templates and message streams, search and inspect outbound and inbound messages (including opens, clicks and raw dumps), read bounces and stream suppressions, and read outbound delivery statistics. Every recipient (To, Cc and Bcc) of every email sent counts as one email towards your Postmark monthly volume, including sends on a Sandbox server. Server configuration (GET and PUT /server, which also return API tokens), webhooks (which return webhook credentials), template and message stream writes, bulk email campaigns, bounce and suppression mutations, inbound rule triggers, inbound message bypass or retry, and Account-token endpoints (servers, domains, sender signatures, cross-server template push and data removal) are not forwarded.",
   "website_url": "https://account.postmarkapp.com/servers",
   "auth": {"header": "x-postmark-server-token"},
   "allowed_paths": [
@@ -81,13 +81,13 @@
       "headers": [{"name": "Accept", "value": "application/json"}]
     },
     {
-      "title": "Send a single email (counts towards your Postmark monthly volume); replace SENDER and RECIPIENT",
+      "title": "Send a single email (counts per recipient towards your Postmark monthly volume); replace SENDER_EMAIL and RECIPIENT_EMAIL",
       "method": "POST",
       "path": "/email",
       "headers": [{"name": "Accept", "value": "application/json"}],
       "json": {
-        "From": "SENDER@example.com",
-        "To": "RECIPIENT@example.com",
+        "From": "SENDER_EMAIL",
+        "To": "RECIPIENT_EMAIL",
         "Subject": "Hello from my Sprite",
         "TextBody": "Sent through the Sprites gateway.",
         "MessageStream": "outbound"
@@ -95,13 +95,13 @@
       "notes": ["`From` must be a verified Sender Signature or verified sending domain on your Postmark account. Returns `MessageID` and `ErrorCode: 0` when accepted."]
     },
     {
-      "title": "Send an email using a template (counts towards your Postmark monthly volume); replace SENDER, RECIPIENT and TEMPLATE_ALIAS",
+      "title": "Send an email using a template (counts per recipient towards your Postmark monthly volume); replace SENDER_EMAIL, RECIPIENT_EMAIL and TEMPLATE_ALIAS",
       "method": "POST",
       "path": "/email/withTemplate",
       "headers": [{"name": "Accept", "value": "application/json"}],
       "json": {
-        "From": "SENDER@example.com",
-        "To": "RECIPIENT@example.com",
+        "From": "SENDER_EMAIL",
+        "To": "RECIPIENT_EMAIL",
         "TemplateAlias": "TEMPLATE_ALIAS",
         "TemplateModel": {"name": "Alex"},
         "MessageStream": "outbound"
@@ -164,7 +164,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the token reads `GET /deliverystats`, which sends no email and has no charge. Postmark bills by monthly email volume: the Free developer plan includes 100 emails a month with no overages, and paid plans start at $15 a month for 10,000 emails (extra emails $1.20 to $1.80 per 1,000 depending on plan). Every email sent through `POST /email`, `POST /email/batch`, `POST /email/withTemplate` or `POST /email/batchWithTemplates` counts towards your monthly volume, including messages sent on a Sandbox server. Read and template-validation routes have no per-request charge."
+        "body": "Saving or testing the token reads `GET /deliverystats`, which sends no email and has no charge. Postmark bills by monthly email volume: the Free developer plan includes 100 emails a month with no overages, and paid plans start at $15 a month for 10,000 emails (extra emails $1.20 to $1.80 per 1,000 depending on plan). Every recipient (`To`, `Cc` and `Bcc`) of an email sent through `POST /email`, `POST /email/batch`, `POST /email/withTemplate` or `POST /email/batchWithTemplates` counts as one email towards your monthly volume, including messages sent on a Sandbox server. Read and template-validation routes have no per-request charge."
       },
       {
         "title": "Scope",

@@ -35,12 +35,14 @@ Community submission (`owner: community`), not submitted by Postmark.
   token `POSTMARK_API_TEST` (documented for `/email` only) returns HTTP 403
   with `ErrorCode: 10` on `/deliverystats`, so `probe.errors` classifies 403
   with `ErrorCode == 10` as `invalid_api_key`.
-- Pricing and billing: https://postmarkapp.com/pricing and
-  https://postmarkapp.com/developer/user-guide/sandbox-mode. The Free
+- Pricing and billing: https://postmarkapp.com/pricing,
+  https://postmarkapp.com/support/article/1107-how-does-monthly-pricing-work
+  and https://postmarkapp.com/developer/user-guide/sandbox-mode. The Free
   developer plan includes 100 emails/month (no overages); paid plans start at
   $15/month for 10,000 emails with overages of $1.20 to $1.80 per 1,000
-  depending on tier. Sandbox server sends count towards monthly email volume.
-  Read endpoints and `POST /templates/validate` have no per-request charge.
+  depending on tier. Each `To`, `Cc` and `Bcc` recipient counts as one email
+  towards monthly volume, including sends on a Sandbox server. Read endpoints
+  and `POST /templates/validate` have no per-request charge.
 - Rate limits and payload caps: Postmark does not publish fixed numeric API
   rate limits and documents HTTP 429 when requests exceed acceptable use; live
   responses include `RateLimit-Limit`, `RateLimit-Remaining`,
