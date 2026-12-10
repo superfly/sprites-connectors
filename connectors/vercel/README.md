@@ -146,8 +146,22 @@ Community submission (`owner: community`), not submitted by Vercel.
   `GET /v1/projects/:projectId/deployments/:deploymentId/runtime-logs`
   streams newline-delimited JSON, so the example note advises passing a short
   client timeout such as `curl --max-time 30`.
+- Sensitive fields in forwarded read responses: although dedicated
+  environment variable endpoints are blocked, `GET /v10/projects` and
+  `GET /v9/projects/:idOrName` still include each project's `env` list
+  (`plain` values in plaintext; encrypted/sensitive values remain encrypted
+  with `decrypted: false`), `link.deployHooks` URLs (which Vercel's docs at
+  https://vercel.com/docs/deploy-hooks#security warn allow anyone with the
+  URL to trigger a deployment without authentication), and `protectionBypass`
+  automation bypass secrets
+  (https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation);
+  `GET /v2/deployments/:id/aliases`, `GET /v4/aliases` and
+  `GET /v4/aliases/:idOrAlias` also return `protectionBypass` shareable-link
+  tokens. The Scope notice calls these out so users can scope tokens to a
+  single project or avoid projects with Deploy Hooks or bypass secrets when
+  needed.
 - Left out on purpose:
-  - Environment variables (`GET/POST/PATCH/DELETE /v10/projects/:idOrName/env`,
+  - Dedicated environment variable endpoints (`GET/POST/PATCH/DELETE /v10/projects/:idOrName/env`,
     `GET/PATCH/DELETE /v1/projects/:idOrName/env/:id`, `/v1/env`, `/v1/env/:id`)
     because `?decrypt=true` and `/env/:id` return decrypted project and team
     secrets, which would defeat keeping secrets off the Sprite.
