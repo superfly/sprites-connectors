@@ -69,7 +69,6 @@
     {"methods": ["GET"], "pattern": "/api/v4/projects/:id/jobs/:job_id/trace"},
     {"methods": ["GET"], "pattern": "/api/v4/projects/:id/releases"},
     {"methods": ["GET"], "pattern": "/api/v4/projects/:id/releases/:tag_name"},
-    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/releases/permalink/latest"},
     {"methods": ["GET"], "pattern": "/api/v4/search"},
     {"methods": ["GET"], "pattern": "/api/v4/groups/:id/search"},
     {"methods": ["GET"], "pattern": "/api/v4/projects/:id/search"}
@@ -151,8 +150,8 @@
     }
   ],
   "messages": {
-    "400": "GitLab rejected the request (%{status}); check the query parameters and body",
-    "403": "GitLab refused the request: the token lacks the scope or permission this endpoint needs (`read_api` or `User: Read` for the key check), or its owner cannot access this resource",
+    "400": "GitLab rejected the request (%{status}); check the query parameters",
+    "403": "GitLab refused the request: the token lacks the scope or permission this endpoint needs (read_api or User: Read for the key check), or its owner cannot access this resource",
     "404": "Not found in GitLab; check the numeric project or group ID, issue or merge request IID, and that the token can see private resources",
     "429": "GitLab.com rate limit reached; wait for the Retry-After header and retry",
     "provider_unreachable": "Could not reach GitLab.com; retry later"
@@ -175,7 +174,7 @@
       },
       {
         "title": "Scope",
-        "body": "Read-only (`GET` only): `/api/v4/user`; `/api/v4/projects`, `/api/v4/projects/:id` and `languages`; `/api/v4/groups`, `/api/v4/groups/:id` and its `projects`, `subgroups`, `issues`, `merge_requests` and `search`; `/api/v4/projects/:id/repository/` (`tree`, `blobs/:sha` and `raw`, `files/:file_path`, `raw` and `blame`, `compare`, `commits`, `commits/:sha` and its `diff`, `comments`, `discussions`, `statuses` and `merge_requests`, `branches`, `branches/:branch`, `tags` and `tags/:tag_name`); `/api/v4/issues`, `/api/v4/projects/:id/issues`, `:issue_iid` and its `notes` and `discussions`, `labels` and `milestones`; `/api/v4/merge_requests`, `/api/v4/projects/:id/merge_requests`, `:merge_request_iid` and its `diffs`, `raw_diffs`, `commits`, `pipelines`, `versions`, `notes` and `discussions`; `/api/v4/pipelines`, `/api/v4/projects/:id/pipelines`, `latest`, `:pipeline_id` and its `jobs`, `trigger_jobs`, `test_report` and `test_report_summary`, `jobs`, `jobs/:job_id` and `trace`; `/api/v4/projects/:id/releases`, `:tag_name` and `permalink/latest`; and `/api/v4/search` and `/api/v4/projects/:id/search`. Repository writes, issue and merge request writes and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, deploy keys, token management, member management, user administration and billing are not forwarded."
+        "body": "Read-only (`GET` only): `/api/v4/user`; `/api/v4/projects`, `/api/v4/projects/:id` and `languages`; `/api/v4/groups`, `/api/v4/groups/:id` and its `projects`, `subgroups`, `issues`, `merge_requests` and `search`; `/api/v4/projects/:id/repository/` (`tree`, `blobs/:sha` and `raw`, `files/:file_path`, `raw` and `blame`, `compare`, `commits`, `commits/:sha` and its `diff`, `comments`, `discussions`, `statuses` and `merge_requests`, `branches`, `branches/:branch`, `tags` and `tags/:tag_name`); `/api/v4/issues`, `/api/v4/projects/:id/issues`, `:issue_iid` and its `notes` and `discussions`, `labels` and `milestones`; `/api/v4/merge_requests`, `/api/v4/projects/:id/merge_requests`, `:merge_request_iid` and its `diffs`, `raw_diffs`, `commits`, `pipelines`, `versions`, `notes` and `discussions`; `/api/v4/pipelines`, `/api/v4/projects/:id/pipelines`, `latest`, `:pipeline_id` and its `jobs`, `trigger_jobs`, `test_report` and `test_report_summary`, `jobs`, `jobs/:job_id` and `trace`; `/api/v4/projects/:id/releases` and `:tag_name`; and `/api/v4/search` and `/api/v4/projects/:id/search`. Repository writes, issue and merge request writes and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, deploy keys, token management, member management, user administration and billing are not forwarded."
       },
       {
         "title": "Smallest scopes",

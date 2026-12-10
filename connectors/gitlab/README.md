@@ -90,7 +90,7 @@ All forwarded routes are `GET` (read-only).
 | `GET /api/v4/merge_requests`, `/api/v4/projects/:id/merge_requests`, `/merge_requests/:merge_request_iid`, `/diffs`, `/raw_diffs`, `/commits`, `/pipelines`, `/versions` | [Merge requests](https://docs.gitlab.com/api/merge_requests/) |
 | `GET /api/v4/pipelines`, `/api/v4/projects/:id/pipelines`, `/pipelines/latest`, `/pipelines/:pipeline_id`, `/test_report`, `/test_report_summary` | [Pipelines](https://docs.gitlab.com/api/pipelines/) |
 | `GET /api/v4/projects/:id/pipelines/:pipeline_id/jobs`, `/trigger_jobs`, `/api/v4/projects/:id/jobs`, `/jobs/:job_id`, `/jobs/:job_id/trace` | [Jobs](https://docs.gitlab.com/api/jobs/) |
-| `GET /api/v4/projects/:id/releases`, `/releases/:tag_name`, `/releases/permalink/latest` | [Project releases](https://docs.gitlab.com/api/releases/) |
+| `GET /api/v4/projects/:id/releases`, `/releases/:tag_name` | [Project releases](https://docs.gitlab.com/api/releases/) |
 | `GET /api/v4/search`, `/api/v4/groups/:id/search`, `/api/v4/projects/:id/search` | [Search](https://docs.gitlab.com/api/search/) |
 
 ### Left out on purpose
@@ -120,10 +120,13 @@ All forwarded routes are `GET` (read-only).
   `/user/emails`, `/user/runners`, `Sudo` header), runner registration and
   management, subscriptions and plan limits, audit events, and instance
   admin endpoints.
-- **Deprecated and beta/feature-flagged routes**: deprecated
-  `/merge_requests/:iid/changes` (replaced by `/diffs`), deprecated
-  `/pipelines/:pipeline_id/bridges` (replaced by `/trigger_jobs`), and beta
-  feature-flagged `POST /projects/:id/repository/blobs/batch`
+- **Redirect-only, deprecated and beta/feature-flagged routes**:
+  `GET /projects/:id/releases/permalink/latest` (returns HTTP 303 with an
+  empty body and `Location` header, which the gateway does not follow or
+  forward; callers can use `GET /api/v4/projects/:id/releases?per_page=1`
+  instead), deprecated `/merge_requests/:iid/changes` (replaced by `/diffs`),
+  deprecated `/pipelines/:pipeline_id/bridges` (replaced by `/trigger_jobs`),
+  and beta feature-flagged `POST /projects/:id/repository/blobs/batch`
   (`repository_blobs_batch_api`, disabled by default).
 
 ## Path parameters
@@ -143,8 +146,7 @@ The gateway's `safePath` check also rejects `%2F` (URL-encoded slashes), so:
   the list endpoints or via commit SHAs.
 
 `/pipelines/latest` is a literal beside `/pipelines/:pipeline_id` and wins by
-the route matcher's rules; `permalink` in `/releases/permalink/latest` is
-likewise reserved at that position.
+the route matcher's rules.
 
 ## Verification
 
