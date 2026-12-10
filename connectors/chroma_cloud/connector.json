@@ -109,9 +109,9 @@
     }
   ],
   "messages": {
-    "400": "Chroma Cloud rejected the request (%{status}); check the path IDs (record routes need a collection UUID) and JSON body",
+    "400": "Chroma Cloud rejected the request (%{status}); check the path IDs (PUT, fork and record routes need a collection UUID) and JSON body",
     "403": "This Chroma Cloud API key lacks permission for this tenant, database or operation",
-    "404": "Not found in Chroma Cloud; check the tenant UUID, database name, collection ID and that the database is in AWS us-east-1",
+    "404": "Not found in Chroma Cloud; check the tenant UUID, database name, collection name or UUID and that the database is in AWS us-east-1",
     "409": "Conflict in Chroma Cloud (%{status}); the collection name may already exist",
     "422": "Chroma Cloud could not parse or validate the request body; check the body's message field",
     "429": "Chroma Cloud rate or concurrency limit reached; wait and retry",
@@ -157,7 +157,7 @@
     ],
     "usage_notes": [
       "Call `GET /api/v2/auth/identity` first to read the key's `tenant` UUID and allowed `databases` list. A team-wide key may list `\"*\"` in `databases`, in which case `GET /api/v2/tenants/:tenant/databases` lists the database names.",
-      "`GET .../collections/:collection_id` accepts a collection name or UUID, while record routes (`count`, `indexing_status`, `get`, `query`, `search`, `add`, `update`, `upsert`), `PUT .../collections/:collection_id` and `POST .../fork` require the collection's UUID `id`.",
+      "`GET .../collections/:collection_id` looks up a collection by its name (despite Chroma's OpenAPI naming the path parameter `collection_id`), while `PUT .../collections/:collection_id`, `POST .../fork` and record routes (`count`, `indexing_status`, `get`, `query`, `search`, `add`, `update`, `upsert`) require the collection's UUID `id`.",
       "The HTTP API expects pre-computed dense or sparse vectors in `embeddings` and `query_embeddings`; it does not run client-side embedding functions. Chroma Cloud limits writes to 300 records per request, queries to 300 results, and concurrency to 10 concurrent reads and 10 concurrent writes per collection."
     ],
     "mark_svg": {"file": "mark.svg"}

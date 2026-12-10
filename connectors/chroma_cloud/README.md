@@ -64,11 +64,14 @@ Community submission (`owner: community`), not submitted by Chroma.
 
   Collection names may contain dots as well as letters, digits, dashes and
   underscores (https://docs.trychroma.com/docs/collections/manage-collections),
-  and `GET .../collections/:collection_id` accepts either a collection name
-  or UUID, so `path_param` adds `.` (`\A[A-Za-z0-9._-]+\z`); the gateway's
-  path safety check still blocks `.`, `..` and encoded dots or slashes.
-  Record routes, `PUT .../collections/:collection_id` and `POST .../fork`
-  require a collection UUIDv4.
+  and `GET .../collections/:collection_id` looks up a collection by its name
+  (Chroma's OpenAPI summary says "by ID or name", but the server handler
+  queries by collection `name` only; UUID lookup is the unforwarded
+  `collections/by-id/:collection_id` route). `path_param` therefore adds `.`
+  (`\A[A-Za-z0-9._-]+\z`); the gateway's path safety check still blocks `.`,
+  `..` and encoded dots or slashes. Record routes,
+  `PUT .../collections/:collection_id` and `POST .../fork` require a
+  collection UUIDv4.
 - Pricing and quotas:
   https://docs.trychroma.com/cloud/pricing and
   https://docs.trychroma.com/cloud/quotas-limits.
