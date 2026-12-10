@@ -45,6 +45,7 @@
     {"methods": ["GET"], "pattern": "/v1/bulk-redirects"},
     {"methods": ["GET"], "pattern": "/v1/bulk-redirects/versions"},
     {"methods": ["GET"], "pattern": "/v1/security/firewall/config"},
+    {"methods": ["GET"], "pattern": "/v1/security/firewall/config/:configVersion"},
     {"methods": ["GET"], "pattern": "/v1/security/firewall/attack-status"},
     {"methods": ["GET"], "pattern": "/v1/security/firewall/events"},
     {"methods": ["GET"], "pattern": "/v1/security/firewall/events/summary"},

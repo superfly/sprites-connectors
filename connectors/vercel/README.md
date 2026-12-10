@@ -29,7 +29,7 @@ Community submission (`owner: community`), not submitted by Vercel.
     (https://vercel.com/docs/rest-api/getting-started) documents a `oneOf`
     response that may be either a bare array or a paginated object, whereas
     `GET /v7/deployments?limit=1` always returns a JSON object.
-- Routes (all read-only `GET`, 41 routes):
+- Routes (all read-only `GET`, 42 routes):
   - Deployments:
     - `GET /v7/deployments`:
       https://vercel.com/docs/rest-api/deployments/list-deployments
@@ -107,6 +107,8 @@ Community submission (`owner: community`), not submitted by Vercel.
   - Firewall and Web Analytics:
     - `GET /v1/security/firewall/config`:
       https://vercel.com/docs/rest-api/security/returns-activated-waf-config
+    - `GET /v1/security/firewall/config/:configVersion`:
+      https://vercel.com/docs/rest-api/security/read-firewall-configuration
     - `GET /v1/security/firewall/attack-status`:
       https://vercel.com/docs/rest-api/security/read-active-attack-data
     - `GET /v1/security/firewall/events`:
@@ -200,7 +202,7 @@ On 2026-12-10:
   with an empty Bearer value), `GET /v7/deployments?limit=1` returned HTTP
   403 `{"error":{"code":"forbidden","message":"The request is missing an authentication token","missingToken":true}}`.
 - Every allowed route was called with the made-up key on 2026-12-10:
-  - 39 of 41 routes returned HTTP 403 `{"error":{"code":"forbidden","message":"Not authorized","invalidToken":true}}`
+  - 40 of 42 routes returned HTTP 403 `{"error":{"code":"forbidden","message":"Not authorized","invalidToken":true}}`
     (the Web Analytics and Bulk Redirects routes validate required query
     parameters such as `projectId`, `since`, `until` and `by` before auth and
     returned 403 once those parameters were supplied).
