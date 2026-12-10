@@ -132,15 +132,6 @@ On 2026-12-10:
 
 ## Icons
 
-Derived from Writer's official black circle icon on the Writer Newsroom Brand
-Assets page (https://writer.com/newsroom, file
-https://writer.com/wp-content/uploads/2026/10/Writer_icon_dark.svg). `icon.svg`
-keeps the black circle and white `W` paths (`#000000` and `#FFFFFF`), drops the
-XML declaration (required by the connector SVG check) and crops `viewBox` to
-`0 1 100 100` to remove the 1 px top gap. `mark.svg` combines the circle and
-`W` paths into one `fill-rule="evenodd"` cutout path in `currentColor` as
-required for connector marks. The logo is a proprietary trademark of WRITER,
-Inc., used here to identify the service; no licence is claimed. Writer's Brand
-Guidelines on https://writer.com/newsroom reserve all rights and state not to
-modify brand assets or colors, which a maintainer should note for the cropped
-viewBox and monochrome `mark.svg`.
+Both SVGs come from the [generic connector template](../../template/connector/).
+[WRITER's brand guidelines](https://writer.com/newsroom/) prohibit modifying
+its artwork or colors.
