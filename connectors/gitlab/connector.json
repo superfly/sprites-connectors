@@ -6,18 +6,14 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://gitlab.com",
-  "description": "Read GitLab.com projects, groups, repositories, issues, merge requests, pipelines and jobs",
-  "long_description": "Bring a GitLab.com personal, project or group access token; the gateway keeps it off your Sprite and sends it in the PRIVATE-TOKEN header. Saving or testing the token reads its owner's profile (GET /api/v4/user). Use read_api on a legacy token or User: Read and the needed read permissions on a fine-grained personal token. A Sprite can then read projects, groups, repository contents, issues, merge requests, pipelines, job logs, releases and search results across resources the token can see. All forwarded routes are read-only. Project and group details can still return legacy runner registration tokens to owners or administrators. GitLab.com's REST API has no per-request charge. Self-managed GitLab and GitLab Dedicated are not covered.",
+  "description": "Read GitLab.com groups, repositories, issues, merge requests, pipelines and jobs",
+  "long_description": "Bring a GitLab.com personal, project or group access token; the gateway keeps it off your Sprite and sends it in the PRIVATE-TOKEN header. Saving or testing the token reads its owner's profile (GET /api/v4/user). Use read_api on a legacy token or User: Read and the needed read permissions on a fine-grained personal token. A Sprite can then read group listings, project languages, repository contents, issues, merge requests, pipelines, job logs, releases and search results across resources the token can see. All forwarded routes are read-only. Project listings and details, group details and group project listings are excluded because they can return legacy runner registration tokens. GitLab.com's REST API has no per-request charge. Self-managed GitLab and GitLab Dedicated are not covered.",
   "website_url": "https://gitlab.com/-/user_settings/personal_access_tokens",
   "auth": {"header": "private-token"},
   "allowed_paths": [
     {"methods": ["GET"], "pattern": "/api/v4/user"},
-    {"methods": ["GET"], "pattern": "/api/v4/projects"},
-    {"methods": ["GET"], "pattern": "/api/v4/projects/:id"},
     {"methods": ["GET"], "pattern": "/api/v4/projects/:id/languages"},
     {"methods": ["GET"], "pattern": "/api/v4/groups"},
-    {"methods": ["GET"], "pattern": "/api/v4/groups/:id"},
-    {"methods": ["GET"], "pattern": "/api/v4/groups/:id/projects"},
     {"methods": ["GET"], "pattern": "/api/v4/groups/:id/subgroups"},
     {"methods": ["GET"], "pattern": "/api/v4/groups/:id/issues"},
     {"methods": ["GET"], "pattern": "/api/v4/groups/:id/merge_requests"},
@@ -111,9 +107,9 @@
       "path": "/api/v4/user"
     },
     {
-      "title": "List projects you are a member of",
-      "path": "/api/v4/projects?membership=true&per_page=20",
-      "notes": ["Use each project's numeric `id` in later requests; the gateway rejects `%2F` in URL-encoded project paths."]
+      "title": "Find a project ID; replace PROJECT_NAME",
+      "path": "/api/v4/search?scope=projects&search=PROJECT_NAME",
+      "notes": ["Where project search is available, use the result's numeric `id` in later requests. Otherwise, copy the project ID from the GitLab UI. The gateway rejects `%2F` in URL-encoded project paths."]
     },
     {
       "title": "List a project's repository tree; replace PROJECT_ID",
@@ -170,15 +166,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com enforces Free plan limits of 5,000 requests an hour sustained and 100 a minute burst for authenticated API traffic, and a general authenticated API limit of 2,000 requests a minute per user (Premium limits of 15,000 an hour and 1,250 a minute and Ultimate limits of 25,000 an hour and 2,000 a minute are planned for January 2027). Endpoint-specific limits include 100 a minute for Search and 400 a minute for single-project reads. The `RateLimit-*` and `Retry-After` headers are passed back when returned."
+        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com enforces Free plan limits of 5,000 requests an hour sustained and 100 a minute burst for authenticated API traffic, and a general authenticated API limit of 2,000 requests a minute per user (Premium limits of 15,000 an hour and 1,250 a minute and Ultimate limits of 25,000 an hour and 2,000 a minute are planned for January 2027). Endpoint-specific limits include 100 a minute for Search. The `RateLimit-*` and `Retry-After` headers are passed back when returned."
       },
       {
         "title": "Scope",
-        "body": "Read-only (`GET` only): `/api/v4/user`; `/api/v4/projects`, `/api/v4/projects/:id` and `languages`; `/api/v4/groups`, `/api/v4/groups/:id` and its `projects`, `subgroups`, `issues`, `merge_requests` and `search`; `/api/v4/projects/:id/repository/` (`tree`, `blobs/:sha` and `raw`, `files/:file_path`, `raw` and `blame`, `compare`, `commits`, `commits/:sha` and its `diff`, `comments`, `discussions`, `statuses` and `merge_requests`, `branches`, `branches/:branch`, `tags` and `tags/:tag_name`); `/api/v4/issues`, `/api/v4/projects/:id/issues`, `:issue_iid` and its `notes` and `discussions`, `labels` and `milestones`; `/api/v4/merge_requests`, `/api/v4/projects/:id/merge_requests`, `:merge_request_iid` and its `diffs`, `raw_diffs`, `commits`, `pipelines`, `versions`, `notes` and `discussions`; `/api/v4/pipelines`, `/api/v4/projects/:id/pipelines`, `latest`, `:pipeline_id` and its `jobs`, `trigger_jobs`, `test_report` and `test_report_summary`, `jobs`, `jobs/:job_id` and `trace`; `/api/v4/projects/:id/releases` and `:tag_name`; and `/api/v4/search` and `/api/v4/projects/:id/search`. Repository writes, issue and merge request writes and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, deploy keys, token management, member management, user administration and billing are not forwarded."
-      },
-      {
-        "title": "Runner registration tokens",
-        "body": "GitLab can include a legacy runner registration token in project and group details for owners or administrators, even though runner management routes are blocked. Use a token with a lower role when the Sprite does not need owner-level access."
+        "body": "Read-only (`GET` only): current user, group listings and subgroups, project languages, repository contents and history, issues, merge requests, pipelines, jobs and job traces, releases, and search. Project list and detail routes, group details and group project listings are excluded because they can expose legacy runner registration tokens to callers with sufficient permissions. Repository writes, issue and merge request writes and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, deploy keys, token management, member management, user administration and billing are not forwarded."
       },
       {
         "title": "Smallest scopes",

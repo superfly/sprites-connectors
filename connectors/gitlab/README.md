@@ -55,8 +55,8 @@ Community submission (`owner: community`), not submitted by GitLab.
   2,000/minute authenticated API limit are in effect; Premium (15,000/hour
   and 1,250/minute) and Ultimate (25,000/hour and 2,000/minute) plan limits
   are planned to take effect in January 2027. Endpoint-specific limits also
-  apply (for example 100/minute for Search, 400/minute for single-project
-  and single-group reads, 50/minute for `GET /api/v4/groups`, 500/minute
+  apply (for example 100/minute for Search, 50/minute for
+  `GET /api/v4/groups`, 500/minute
   for repository files, 400/minute for blame, 5/minute for blobs over
   10 MB). Unauthenticated IP traffic is limited to 60 requests/hour.
   Throttled requests return HTTP 429 with plain-text body and `Retry-After`,
@@ -72,13 +72,15 @@ Community submission (`owner: community`), not submitted by GitLab.
 
 ## Routes
 
-All forwarded routes are `GET` (read-only).
+All 57 forwarded routes are `GET` (read-only). To find a numeric project ID,
+use `/api/v4/search?scope=projects&search=PROJECT_NAME` where project search
+is available, or copy the ID from the GitLab UI.
 
 | Route | Docs |
 | --- | --- |
 | `GET /api/v4/user` | [Users — Retrieve the current user](https://docs.gitlab.com/api/users/#retrieve-the-current-user) |
-| `GET /api/v4/projects`, `/api/v4/projects/:id`, `/api/v4/projects/:id/languages` | [Projects](https://docs.gitlab.com/api/projects/) |
-| `GET /api/v4/groups`, `/api/v4/groups/:id`, `/api/v4/groups/:id/projects`, `/api/v4/groups/:id/subgroups` | [Groups](https://docs.gitlab.com/api/groups/) |
+| `GET /api/v4/projects/:id/languages` | [Projects](https://docs.gitlab.com/api/projects/) |
+| `GET /api/v4/groups`, `/api/v4/groups/:id/subgroups` | [Groups](https://docs.gitlab.com/api/groups/) |
 | `GET /api/v4/groups/:id/issues` | [Issues — List all group issues](https://docs.gitlab.com/api/issues/#list-all-group-issues) |
 | `GET /api/v4/groups/:id/merge_requests` | [Merge requests — List group merge requests](https://docs.gitlab.com/api/merge_requests/#list-group-merge-requests) |
 | `GET /api/v4/projects/:id/repository/tree`, `/blobs/:sha`, `/blobs/:sha/raw`, `/compare` | [Repositories](https://docs.gitlab.com/api/repositories/) |
@@ -114,6 +116,10 @@ All forwarded routes are `GET` (read-only).
     even with those endpoints excluded.
   - Triggering or retrying pipelines consumes CI/CD compute minutes, and
     `PUT /projects/:id/issues/:issue_iid` can clear `confidential`.
+- **Project and group metadata reads**: `GET /api/v4/projects`,
+  `GET /api/v4/projects/:id`, `GET /api/v4/groups/:id` and
+  `GET /api/v4/groups/:id/projects` can return legacy runner registration
+  tokens to callers with sufficient permissions.
 - **Secrets, credentials, tokens and keys**: personal, project, group and
   impersonation token endpoints, SSH/GPG keys, deploy keys and deploy tokens,
   CI/CD variables (including `GET /projects/:id/pipelines/:pipeline_id/variables`),
@@ -159,8 +165,8 @@ the route matcher's rules.
   requests to `GET https://gitlab.com/api/v4/user` with no `PRIVATE-TOKEN`
   header, an empty `PRIVATE-TOKEN:` header, and a made-up token all
   returned HTTP 401 `{"message":"401 Unauthorized"}`.
-- On 2026-12-10 sending the made-up `PRIVATE-TOKEN` to every one of the 61
-  allowed routes on `https://gitlab.com` returned HTTP 401
+- On 2026-12-10 sending the made-up `PRIVATE-TOKEN` to every route in the
+  earlier 61-route list on `https://gitlab.com` returned HTTP 401
   `{"message":"401 Unauthorized"}` (none returned 404).
 - As an unauthenticated route-existence control on `https://gitlab.com` on
   2026-12-10, `GET /api/v4/projects/278964/definitely_not_a_real_route`
