@@ -35,6 +35,11 @@ Community submission (`owner: community`), not submitted by Postmark.
   token `POSTMARK_API_TEST` (documented for `/email` only) returns HTTP 403
   with `ErrorCode: 10` on `/deliverystats`, so `probe.errors` classifies 403
   with `ErrorCode == 10` as `invalid_api_key`.
+- IP Allowlisting: https://postmarkapp.com/developer/user-guide/ip-allowlisting.
+  Account or server IP allowlists gate email sending endpoints only and return
+  HTTP 403 with `ErrorCode: 1480`; `GET /deliverystats` and other read routes
+  are unaffected, so an allowlisted server passes the key check and refuses
+  sends unless the allowlist is off or covers the gateway IP.
 - Pricing and billing: https://postmarkapp.com/pricing,
   https://postmarkapp.com/support/article/1107-how-does-monthly-pricing-work
   and https://postmarkapp.com/developer/user-guide/sandbox-mode. The Free
