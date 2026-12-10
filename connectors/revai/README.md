@@ -135,7 +135,8 @@ Community submission (`owner: community`), not submitted by Rev AI.
   (`transcriber: "human"`) bills $1.99/min (plus optional `rush` +$1.25/min
   and `verbatim` +$0.50/min add-ons); `docs.rev.ai/api/asynchronous#billing`
   documents a 1-minute minimum for human transcription (while
-  `rev.ai/pricing` prints 15 seconds). Translation and summarization bill
+  `rev.ai/pricing` prints 15 seconds). A human job with `test_mode: true`
+  returns a dummy transcript without charge. Translation and summarization bill
   $0.002/min (standard) or $0.025/min (premium); language identification and
   forced alignment bill $0.003/min (15-second minimum); sentiment analysis
   and topic extraction bill $0.0008 per 10 words.
@@ -143,11 +144,12 @@ Community submission (`owner: community`), not submitted by Rev AI.
   return immediately with `status: in_progress`, so no call blocks against
   the gateway's 120-second response header deadline. Direct
   `multipart/form-data` uploads are capped at 8,000,000 bytes (8 MB) by
-  the Sprites gateway (below Rev AI's 2 GB multipart limit); for larger
-  files callers pass `source_config.url` (Rev AI supports up to 5 TB).
+  the Sprites gateway. For larger files, pass `source_config.url`.
+  Rev AI documents 2 GB multipart and 5 TB URL limits for asynchronous
+  speech-to-text.
 - Rate limits: https://docs.rev.ai/api/asynchronous#api-limits (10,000
   transcription submissions per 10 minutes, 500 processed per 10 minutes,
-  maximum 17-hour audio duration, 5 concurrent multipart uploads) and
+  maximum 17-hour audio duration (6 hours for Telugu), 5 concurrent multipart uploads) and
   https://docs.rev.ai/api/custom-vocabulary#api-limits (150 custom
   vocabulary submissions per 2 minutes; up to 6,000 phrases for English,
   1,000 for other languages). Sentiment analysis and topic extraction cap
