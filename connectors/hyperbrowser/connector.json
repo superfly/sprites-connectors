@@ -50,7 +50,7 @@
         "outputs": {"formats": ["markdown", "links"]},
         "navigation": {"timeoutMs": 30000}
       },
-      "notes": ["Enabling a proxy via `browser.location` adds 9 credits per page, and structured JSON output adds 5 credits per page. Keep `navigation.timeoutMs` and `actions.timeoutMs` below the gateway's 120-second response deadline, or enqueue an async job with `POST /api/web/fetch/job`."]
+      "notes": ["Enabling `stealth: \"ultra\"` (Enterprise plans) or a proxy via `browser.location` adds 9 credits per page, and structured JSON output adds 5 credits per page. Keep `navigation.timeoutMs` and `actions.timeoutMs` below the gateway's 120-second response deadline, or enqueue an async job with `POST /api/web/fetch/job`."]
     },
     {
       "title": "Start an async fetch job with structured JSON extraction (6 credits per page)",
@@ -132,13 +132,13 @@
   "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
     "tagline": "Fetch, crawl and search the web with Hyperbrowser from a Sprite without putting your key on it.",
-    "setup": "Sign in at app.hyperbrowser.ai and create an API key. Unrestricted keys work on every forwarded route; if you create a scoped key, grant `usage.read` (required for the key check) plus the `web.*` scopes for the routes your Sprite will call.",
+    "setup": "Sign in at app.hyperbrowser.ai and create an API key. Unrestricted keys work on every forwarded route; if you create a scoped key, grant `usage.read` (required for the key check) plus the `web.*` scopes for the routes your Sprite will call. Free accounts start with 5,000 credits.",
     "key_label": "API key",
     "key_placeholder": "hb_...",
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /api/team/credit-info` and spends no credits; reading job status, job results and `GET /api/usage/job/:id` also spends no credits. Hyperbrowser bills 1 credit = $0.001 (1,000 credits = $1.00). `POST /api/web/fetch` and `POST /api/web/fetch/job` cost 1 credit per page, plus 9 credits per page when a proxy is enabled via `browser.location` and 5 credits per page for structured JSON output. `POST /api/web/batch-fetch` (Scale, Ultra and Custom plans only; lower plans return 402) and `POST /api/web/crawl` (up to 100 pages per job) bill per page at Fetch rates. `POST /api/web/search` costs 5 credits per query, or 10 credits per query with `location`."
+        "body": "Saving or testing the key reads `GET /api/team/credit-info` and spends no credits; reading job status, job results and `GET /api/usage/job/:id` also spends no credits. Hyperbrowser bills 1 credit = $0.001 (1,000 credits = $1.00); free accounts start with 5,000 credits. `POST /api/web/fetch` and `POST /api/web/fetch/job` cost 1 credit per page, plus 9 credits per page with `stealth: \"ultra\"` (Enterprise plans) or a proxy via `browser.location`, and plus 5 credits per page for structured JSON output. `POST /api/web/batch-fetch` (Scale, Ultra and Custom plans only; lower plans return 402) and `POST /api/web/crawl` (up to 100 pages per job, subject to plan limits) bill per page at Fetch rates. `POST /api/web/search` costs 5 credits per query, or 10 credits per query with `location`."
       },
       {
         "title": "Scope",

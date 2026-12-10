@@ -78,13 +78,16 @@ Community submission (`owner: community`), not submitted by Hyperbrowser.
     https://www.hyperbrowser.ai/docs/api-reference/get-job-usage (scope
     `usage.read`; read credit, page, step and token usage for a completed job).
   - Job IDs are UUID v4 strings and fit the default `:param` rule.
-- Pricing and credits: https://www.hyperbrowser.ai/docs/pricing and
+- Pricing and credits: https://www.hyperbrowser.ai/docs/pricing,
+  https://www.hyperbrowser.ai/pricing and
   https://www.hyperbrowser.ai/docs/platform/usage-and-credits. 1 credit =
-  $0.001 (1,000 credits = $1.00). Fetch costs 1 credit/page, +9 credits/page
-  with proxy (`browser.location`) and +5 credits/page with structured JSON
-  output. Batch Fetch and Crawl bill per page at Fetch rates. Search costs 5
-  credits/query, or 10 credits/query with `location`. Reading credit info, job
-  status, job results and per-job usage spends no credits.
+  $0.001 (1,000 credits = $1.00); free accounts start with 5,000 credits. Fetch
+  costs 1 credit/page, +9 credits/page with `stealth: "ultra"` (Enterprise
+  plans, https://www.hyperbrowser.ai/docs/sessions/stealth) or a proxy
+  (`browser.location`), and +5 credits/page with structured JSON output. Batch
+  Fetch and Crawl bill per page at Fetch rates. Search costs 5 credits/query,
+  or 10 credits/query with `location`. Reading credit info, job status, job
+  results and per-job usage spends no credits.
 - Rate limits and errors:
   https://www.hyperbrowser.ai/docs/platform/rate-limits-and-errors. Plans cap
   concurrent sessions and batch-fetch jobs (429 with `Retry-After`, which is
