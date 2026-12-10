@@ -188,19 +188,7 @@ the route matcher's rules.
 
 ## Icons
 
-Both icons come from GitLab's official press kit at
-https://about.gitlab.com/press/press-kit/:
-
-- `icon.svg`: `https://about.gitlab.com/images/press/gitlab-logo-500-rgb.svg`
-  (Logomark, full color), with its four paths and official colours
-  (`#e24329`, `#fc6d26`, `#fca326`) converted from `<style>` classes to inline
-  `fill` attributes, `width`/`height`/`id`/`data-name` removed, and cropped
-  to the centered square `viewBox="109 109 162 162"`.
-- `mark.svg`: `https://about.gitlab.com/images/press/gitlab-logo-600-rgb.svg`
-  (Logomark, 1-color), with `<style>` and `<g id="LOGO">` removed, `fill` set
-  to `currentColor`, and cropped to the centered square
-  `viewBox="90 90 200 200"`.
-
-The GitLab logo is GitLab Inc.'s trademark (guidelines at
-https://handbook.gitlab.com/handbook/marketing/brand-experience/trademark-guidelines/),
-used here to identify the service; no licence is claimed.
+Both SVGs come from the [generic connector template](../../template/connector/).
+[GitLab's trademark guidelines](https://handbook.gitlab.com/handbook/marketing/brand-experience/trademark-guidelines/)
+do not permit using the GitLab logo in an integration's interface without
+separate permission.

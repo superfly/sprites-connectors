@@ -157,7 +157,7 @@
     "keywords": ["gitlab", "git", "repositories", "merge requests", "issues", "ci/cd", "pipelines", "jobs", "commits", "branches", "releases", "code search"]
   },
   "icon_svg": {"file": "icon.svg"},
-  "icon_bg_class": "bg-orange-500/20",
+  "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
     "tagline": "Read GitLab.com projects, repositories, issues, merge requests and CI pipelines from a Sprite without putting your token on it.",
     "setup": "In GitLab.com, open Edit profile → Access → Personal access tokens (gitlab.com/-/user_settings/personal_access_tokens) and create a token. For a legacy token, grant only the `read_api` scope (this connector is read-only). For a fine-grained personal access token, grant `User: Read` (the key check needs it) plus read permissions for only the groups and projects the Sprite should reach. Project and group access tokens (GitLab.com Premium and Ultimate) with `read_api` also work.",
