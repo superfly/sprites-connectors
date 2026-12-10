@@ -146,11 +146,6 @@ documented `TeamCreditInfoResponse` schema (`usage`, `limit`, `remaining`).
 
 ## Icons
 
-Hyperbrowser publishes no separate brand kit page in its docs. Both icons are
-the two-path lightning mark from the logo served on Hyperbrowser's
-documentation site
-(https://mintcdn.com/s2labs/zKpTDqzfkiUOx-RW/logo/light.svg, first two `<path>`
-elements, cropped to a centered square `viewBox="-26 0 140 140"`; the wordmark
-paths are dropped). `icon.svg` keeps the original `#1D1D1D` fill; `mark.svg`
-uses the same paths in `currentColor`. The logo is Hyperbrowser's trademark,
-used here to identify the service; no licence is claimed.
+Both SVGs come from the [generic connector template](../../template/connector/).
+[Hyperbrowser's terms](https://hyperbrowser.ai/terms) require written consent
+to use its trademarks in connection with another product or service.
