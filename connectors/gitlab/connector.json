@@ -1,0 +1,200 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "gitlab",
+  "display_name": "GitLab",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://gitlab.com",
+  "description": "Read GitLab.com projects, groups, repositories, issues, merge requests, pipelines and jobs",
+  "long_description": "Bring a GitLab.com personal, project or group access token; the gateway keeps it off your Sprite and sends it in the PRIVATE-TOKEN header. Saving or testing the token reads the token owner's profile (GET /api/v4/user), which needs the read_api, read_user or api scope on a legacy token, or User: Read on a fine-grained personal access token. A Sprite can then read projects, groups, repository trees, blobs, files, branches, tags, commits, comparisons, issues, merge requests, diffs, comments, discussions, labels, milestones, pipelines, jobs, job logs, releases and search results across the resources the token can see. All forwarded routes are read-only; repository writes, issue and merge request edits and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, token management, member management, user administration and billing are not forwarded. GitLab.com's REST API has no per-request charge, subject to plan rate limits. Self-managed GitLab and GitLab Dedicated use their own hosts and are not covered.",
+  "website_url": "https://gitlab.com/-/user_settings/personal_access_tokens",
+  "auth": {"header": "private-token"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v4/user"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/languages"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups/:id"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups/:id/projects"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups/:id/subgroups"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups/:id/issues"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups/:id/merge_requests"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/tree"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/blobs/:sha"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/blobs/:sha/raw"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/files/:file_path"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/files/:file_path/raw"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/files/:file_path/blame"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/compare"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits/:sha"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits/:sha/diff"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits/:sha/comments"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits/:sha/discussions"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits/:sha/statuses"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/commits/:sha/merge_requests"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/branches"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/branches/:branch"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/tags"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/repository/tags/:tag_name"},
+    {"methods": ["GET"], "pattern": "/api/v4/issues"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/issues"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/issues/:issue_iid"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/issues/:issue_iid/notes"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/issues/:issue_iid/discussions"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/labels"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/milestones"},
+    {"methods": ["GET"], "pattern": "/api/v4/merge_requests"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/diffs"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/raw_diffs"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/commits"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/pipelines"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/versions"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/notes"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/merge_requests/:merge_request_iid/discussions"},
+    {"methods": ["GET"], "pattern": "/api/v4/pipelines"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines/latest"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines/:pipeline_id"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines/:pipeline_id/jobs"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines/:pipeline_id/trigger_jobs"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines/:pipeline_id/test_report"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/pipelines/:pipeline_id/test_report_summary"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/jobs"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/jobs/:job_id"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/jobs/:job_id/trace"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/releases"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/releases/:tag_name"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/releases/permalink/latest"},
+    {"methods": ["GET"], "pattern": "/api/v4/search"},
+    {"methods": ["GET"], "pattern": "/api/v4/groups/:id/search"},
+    {"methods": ["GET"], "pattern": "/api/v4/projects/:id/search"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._+@-]+\\z",
+  "forward_response_headers": [
+    "link",
+    "x-page",
+    "x-next-page",
+    "x-prev-page",
+    "x-per-page",
+    "x-total",
+    "x-total-pages",
+    "x-next-cursor",
+    "x-prev-cursor",
+    "ratelimit-limit",
+    "ratelimit-name",
+    "ratelimit-observed",
+    "ratelimit-remaining",
+    "ratelimit-reset",
+    "ratelimit-resettime",
+    "retry-after",
+    "x-request-id"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v4/user",
+    "label": "current user",
+    "expect": [
+      ["id", "integer"],
+      ["username", "text"],
+      ["state", "text"],
+      ["error", "absent"],
+      ["message", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Show the authenticated user",
+      "path": "/api/v4/user"
+    },
+    {
+      "title": "List projects you are a member of",
+      "path": "/api/v4/projects?membership=true&per_page=20",
+      "notes": ["Use each project's numeric `id` in later requests; the gateway rejects `%2F` in URL-encoded project paths."]
+    },
+    {
+      "title": "List a project's repository tree; replace PROJECT_ID",
+      "path": "/api/v4/projects/PROJECT_ID/repository/tree?per_page=50",
+      "notes": ["Pass `path=subdir&ref=main` to browse a subdirectory, then read nested files by their blob `id` through `/repository/blobs/BLOB_SHA/raw`."]
+    },
+    {
+      "title": "Read a raw file by blob SHA; replace PROJECT_ID and BLOB_SHA",
+      "path": "/api/v4/projects/PROJECT_ID/repository/blobs/BLOB_SHA/raw"
+    },
+    {
+      "title": "List open issues in a project; replace PROJECT_ID",
+      "path": "/api/v4/projects/PROJECT_ID/issues?state=opened&per_page=20"
+    },
+    {
+      "title": "List open merge requests in a project; replace PROJECT_ID",
+      "path": "/api/v4/projects/PROJECT_ID/merge_requests?state=opened&per_page=20"
+    },
+    {
+      "title": "Read a merge request's diffs; replace PROJECT_ID and MERGE_REQUEST_IID",
+      "path": "/api/v4/projects/PROJECT_ID/merge_requests/MERGE_REQUEST_IID/diffs"
+    },
+    {
+      "title": "List recent pipelines for a project; replace PROJECT_ID",
+      "path": "/api/v4/projects/PROJECT_ID/pipelines?per_page=10"
+    },
+    {
+      "title": "Read a CI job log; replace PROJECT_ID and JOB_ID",
+      "path": "/api/v4/projects/PROJECT_ID/jobs/JOB_ID/trace"
+    },
+    {
+      "title": "Search issues in a project; replace PROJECT_ID",
+      "path": "/api/v4/projects/PROJECT_ID/search?scope=issues&search=bug"
+    }
+  ],
+  "messages": {
+    "400": "GitLab rejected the request (%{status}); check the query parameters and body",
+    "403": "GitLab refused the request: the token lacks the scope or permission this endpoint needs (`read_api` or `User: Read` for the key check), or its owner cannot access this resource",
+    "404": "Not found in GitLab; check the numeric project or group ID, issue or merge request IID, and that the token can see private resources",
+    "429": "GitLab.com rate limit reached; wait for the Retry-After header and retry",
+    "provider_unreachable": "Could not reach GitLab.com; retry later"
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": ["gitlab", "git", "repositories", "merge requests", "issues", "ci/cd", "pipelines", "jobs", "commits", "branches", "releases", "code search"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-orange-500/20",
+  "presentation": {
+    "tagline": "Read GitLab.com projects, repositories, issues, merge requests and CI pipelines from a Sprite without putting your token on it.",
+    "setup": "In GitLab.com, open Edit profile → Access → Personal access tokens (gitlab.com/-/user_settings/personal_access_tokens) and create a token. For a legacy token, grant only the `read_api` scope (this connector is read-only). For a fine-grained personal access token, grant `User: Read` (the key check needs it) plus read permissions for only the groups and projects the Sprite should reach. Project and group access tokens (GitLab.com Premium and Ultimate) with `read_api` also work.",
+    "key_label": "Access token",
+    "key_placeholder": "glpat-...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com applies plan rate limits to authenticated traffic (Free: 5,000 requests an hour sustained and 100 a minute burst for API traffic; Premium: 15,000 an hour and 1,250 a minute; Ultimate: 25,000 an hour and 2,000 a minute), plus endpoint-specific limits such as 100 a minute for Search and 400 a minute for single-project reads. The `RateLimit-*` and `Retry-After` headers are passed back."
+      },
+      {
+        "title": "Scope",
+        "body": "Read-only (`GET` only): `/api/v4/user`; `/api/v4/projects`, `/api/v4/projects/:id` and `languages`; `/api/v4/groups`, `/api/v4/groups/:id` and its `projects`, `subgroups`, `issues`, `merge_requests` and `search`; `/api/v4/projects/:id/repository/` (`tree`, `blobs/:sha` and `raw`, `files/:file_path`, `raw` and `blame`, `compare`, `commits`, `commits/:sha` and its `diff`, `comments`, `discussions`, `statuses` and `merge_requests`, `branches`, `branches/:branch`, `tags` and `tags/:tag_name`); `/api/v4/issues`, `/api/v4/projects/:id/issues`, `:issue_iid` and its `notes` and `discussions`, `labels` and `milestones`; `/api/v4/merge_requests`, `/api/v4/projects/:id/merge_requests`, `:merge_request_iid` and its `diffs`, `raw_diffs`, `commits`, `pipelines`, `versions`, `notes` and `discussions`; `/api/v4/pipelines`, `/api/v4/projects/:id/pipelines`, `latest`, `:pipeline_id` and its `jobs`, `trigger_jobs`, `test_report` and `test_report_summary`, `jobs`, `jobs/:job_id` and `trace`; `/api/v4/projects/:id/releases`, `:tag_name` and `permalink/latest`; and `/api/v4/search` and `/api/v4/projects/:id/search`. Repository writes, issue and merge request writes and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, deploy keys, token management, member management, user administration and billing are not forwarded."
+      },
+      {
+        "title": "Smallest scopes",
+        "body": "Grant only `read_api` on a legacy personal, project or group access token; this connector forwards `GET` routes only and never needs the full `api` scope. On a fine-grained personal access token, grant `User: Read` for the key check and read permissions only for the groups, projects and resources the Sprite needs. GitLab returns 403 when a token lacks permission for a route."
+      },
+      {
+        "title": "Token expiry",
+        "body": "GitLab access tokens expire at midnight UTC on their expiry date (defaulting to 365 days, up to 365 or 400 days depending on instance settings) and are not refreshed. When the token expires, requests fail with 401; create a new token in GitLab.com and replace it here."
+      },
+      {
+        "title": "GitLab.com only",
+        "body": "This connector talks to `gitlab.com`. Self-managed GitLab and GitLab Dedicated run on your own hostname and are not covered. GitLab's MCP server uses OAuth and is out of scope."
+      }
+    ],
+    "usage_notes": [
+      "Use numeric project and group IDs (`PROJECT_ID`, `GROUP_ID`) rather than URL-encoded paths like `group%2Fproject`: the gateway rejects `%2F` in path segments. For nested repository files, list the directory with `GET /api/v4/projects/:id/repository/tree?path=dir&ref=main` and read each file by its blob `id` via `GET /api/v4/projects/:id/repository/blobs/:sha/raw`; `/repository/files/:file_path` works for top-level files without `/` in the path. For branch or tag names containing `/`, query the list endpoint with `?search=...` or use a commit SHA.",
+      "GitLab returns pagination headers (`Link`, `X-Page`, `X-Next-Page`, `X-Prev-Page`, `X-Per-Page`, `X-Total`, `X-Total-Pages`, `X-Next-Cursor` and `X-Prev-Cursor`), all forwarded. When following a `Link` header (`rel=\"next\"`), keep the Sprites gateway host and path and copy only the query string so the gateway attaches your token.",
+      "On GitLab.com, `GET /api/v4/issues` rejects `scope=all` with 400; pass `scope=assigned_to_me` or `scope=created_by_me`, or query a specific project or group. Keep `per_page` modest (default 20, max 100) and use keyset pagination on large collections so responses start within the gateway's 120-second wait."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
