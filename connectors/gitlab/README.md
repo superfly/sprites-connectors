@@ -16,8 +16,8 @@ Community submission (`owner: community`), not submitted by GitLab.
   `connector.json`). Token creation and lifetime:
   https://docs.gitlab.com/user/profile/personal_access_tokens/ (Edit profile
   → Access → Personal access tokens, `https://gitlab.com/-/user_settings/personal_access_tokens`;
-  default and maximum expiry 365 days, extendable up to 400 days; not
-  refreshed). Fine-grained personal access tokens (GA in GitLab 19.2):
+  default expiry 365 days, subject to group policy; not refreshed).
+  Fine-grained personal access tokens (GA in GitLab 19.2):
   https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens/ and
   https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens_rest/.
   Project and group access tokens (GitLab.com Premium and Ultimate; backed by

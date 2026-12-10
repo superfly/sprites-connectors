@@ -153,7 +153,7 @@
     "400": "GitLab rejected the request (%{status}); check the query parameters",
     "403": "GitLab refused the request: the token lacks the scope or permission this endpoint needs (read_api or User: Read for the key check), or its owner cannot access this resource",
     "404": "Not found in GitLab; check the numeric project or group ID, issue or merge request IID, and that the token can see private resources",
-    "429": "GitLab.com rate limit reached; wait for the Retry-After header and retry",
+    "429": "GitLab.com rate limit reached; honor Retry-After if present, otherwise retry with backoff",
     "provider_unreachable": "Could not reach GitLab.com; retry later"
   },
   "discovery": {
@@ -170,11 +170,15 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com enforces Free plan limits of 5,000 requests an hour sustained and 100 a minute burst for authenticated API traffic, and 2,000 requests a minute for authenticated API traffic overall (Premium limits of 15,000 an hour and 1,250 a minute and Ultimate limits of 25,000 an hour and 2,000 a minute are planned for January 2027), plus endpoint-specific limits such as 100 a minute for Search and 400 a minute for single-project reads. The `RateLimit-*` and `Retry-After` headers are passed back when returned."
+        "body": "GitLab.com's REST API has no per-request charge. Saving or testing the token reads `GET /api/v4/user`, which changes nothing and has no cost. GitLab.com enforces Free plan limits of 5,000 requests an hour sustained and 100 a minute burst for authenticated API traffic, and a general authenticated API limit of 2,000 requests a minute per user (Premium limits of 15,000 an hour and 1,250 a minute and Ultimate limits of 25,000 an hour and 2,000 a minute are planned for January 2027). Endpoint-specific limits include 100 a minute for Search and 400 a minute for single-project reads. The `RateLimit-*` and `Retry-After` headers are passed back when returned."
       },
       {
         "title": "Scope",
         "body": "Read-only (`GET` only): `/api/v4/user`; `/api/v4/projects`, `/api/v4/projects/:id` and `languages`; `/api/v4/groups`, `/api/v4/groups/:id` and its `projects`, `subgroups`, `issues`, `merge_requests` and `search`; `/api/v4/projects/:id/repository/` (`tree`, `blobs/:sha` and `raw`, `files/:file_path`, `raw` and `blame`, `compare`, `commits`, `commits/:sha` and its `diff`, `comments`, `discussions`, `statuses` and `merge_requests`, `branches`, `branches/:branch`, `tags` and `tags/:tag_name`); `/api/v4/issues`, `/api/v4/projects/:id/issues`, `:issue_iid` and its `notes` and `discussions`, `labels` and `milestones`; `/api/v4/merge_requests`, `/api/v4/projects/:id/merge_requests`, `:merge_request_iid` and its `diffs`, `raw_diffs`, `commits`, `pipelines`, `versions`, `notes` and `discussions`; `/api/v4/pipelines`, `/api/v4/projects/:id/pipelines`, `latest`, `:pipeline_id` and its `jobs`, `trigger_jobs`, `test_report` and `test_report_summary`, `jobs`, `jobs/:job_id` and `trace`; `/api/v4/projects/:id/releases` and `:tag_name`; and `/api/v4/search` and `/api/v4/projects/:id/search`. Repository writes, issue and merge request writes and comments, merges, pipeline runs, CI/CD variables, webhooks, runners, deploy keys, token management, member management, user administration and billing are not forwarded."
+      },
+      {
+        "title": "Runner registration tokens",
+        "body": "GitLab can include a legacy runner registration token in project and group details for owners or administrators, even though runner management routes are blocked. Use a token with a lower role when the Sprite does not need owner-level access."
       },
       {
         "title": "Smallest scopes",
@@ -192,7 +196,7 @@
     "usage_notes": [
       "Use numeric project and group IDs (`PROJECT_ID`, `GROUP_ID`) rather than URL-encoded paths like `group%2Fproject`: the gateway rejects `%2F` in path segments. For nested repository files, list the directory with `GET /api/v4/projects/:id/repository/tree?path=dir&ref=main` and read each file by its blob `id` via `GET /api/v4/projects/:id/repository/blobs/:sha/raw`; `/repository/files/:file_path` works for top-level files without `/` in the path. For branch or tag names containing `/`, query the list endpoint with `?search=...` or use a commit SHA.",
       "GitLab returns pagination headers (`Link`, `X-Page`, `X-Next-Page`, `X-Prev-Page`, `X-Per-Page`, `X-Total`, `X-Total-Pages`, `X-Next-Cursor` and `X-Prev-Cursor`), all forwarded. When following a `Link` header (`rel=\"next\"`), keep the Sprites gateway host and path and copy only the query string so the gateway attaches your token.",
-      "On GitLab.com, `GET /api/v4/issues` rejects `scope=all` with 400; pass `scope=assigned_to_me` or `scope=created_by_me`, or query a specific project or group. Keep `per_page` modest (default 20, max 100) and use keyset pagination on large collections so responses start within the gateway's 120-second wait."
+      "If `GET /api/v4/issues?scope=all` returns 400 on GitLab.com, query a specific project or group, or use `scope=assigned_to_me` or `scope=created_by_me`. Keep `per_page` modest (default 20, max 100) and use keyset pagination where supported."
     ],
     "mark_svg": {"file": "mark.svg"}
   }
