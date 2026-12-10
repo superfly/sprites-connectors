@@ -105,8 +105,8 @@
     },
     {
       "title": "List projects in a workspace; replace WORKSPACE_GID",
-      "path": "/api/1.0/workspaces/WORKSPACE_GID/projects?limit=20&opt_fields=name,archived,current_status_update.status_type",
-      "notes": ["Pass `limit` (up to 100) to paginate; pass `next_page.offset` as `?offset=...` on the next request."]
+      "path": "/api/1.0/workspaces/WORKSPACE_GID/projects?limit=20&opt_fields=name,archived,current_status_update.title",
+      "notes": ["Pass `limit` (up to 100) to paginate and copy `next_page.offset` to the next request. For the status type, use the update's GID in `GET /api/1.0/status_updates/STATUS_UPDATE_GID?opt_fields=status_type`."]
     },
     {
       "title": "List sections in a project; replace PROJECT_GID",
@@ -117,9 +117,9 @@
       "path": "/api/1.0/projects/PROJECT_GID/tasks?completed_since=now&limit=20&opt_fields=name,assignee.name,due_on,completed"
     },
     {
-      "title": "Search tasks in a workspace (paid plans only); replace WORKSPACE_GID",
+      "title": "Search tasks in a workspace (requires Asana premium access); replace WORKSPACE_GID",
       "path": "/api/1.0/workspaces/WORKSPACE_GID/tasks/search?text=release&completed=false&limit=10&opt_fields=name,assignee.name,due_on",
-      "notes": ["Returns 402 on free workspaces; use `GET /api/1.0/workspaces/WORKSPACE_GID/typeahead?resource_type=task&query=release` on free plans. Search has a 60 requests/minute limit."]
+      "notes": ["Returns 402 if the token's user lacks premium access in this workspace. Premium team membership qualifies. Try `GET /api/1.0/workspaces/WORKSPACE_GID/typeahead?resource_type=task&query=release` for non-exhaustive suggestions. Search has a 60 requests/minute limit."]
     },
     {
       "title": "Create a task (writes to your workspace under your name); replace WORKSPACE_GID and PROJECT_GID",
@@ -168,7 +168,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Asana's REST API has no per-request charge. Saving or testing the token reads `GET /api/1.0/users/me`. Asana enforces rate limits per token: 150 requests a minute on free domains and 1,500 on paid domains, 60 requests a minute on workspace search, 50 concurrent GET requests and 15 concurrent writes, plus a per-minute graph-traversal cost quota. Paid features such as workspace task and project search answer 402 on free workspaces. When rate limited, Asana answers 429 with a `Retry-After` header, which is passed back."
+        "body": "Asana's REST API has no per-request charge. Saving or testing the token reads `GET /api/1.0/users/me`. Asana enforces rate limits per token: 150 requests a minute on free domains and 1,500 on paid domains, 60 requests a minute on workspace search, 50 concurrent GET requests and 15 concurrent writes, plus a per-minute graph-traversal cost quota. Workspace task and project search answer 402 if the caller lacks premium access in that workspace. Premium team membership in the workspace qualifies. When rate limited, Asana answers 429 with a `Retry-After` header, which is passed back."
       },
       {
         "title": "Scope",
@@ -176,7 +176,7 @@
       },
       {
         "title": "Full account permissions",
-        "body": "Asana personal access tokens have no granular scopes and carry all permissions of the Asana user who generated them. Tasks created, updated or commented on through this connector appear under your name and notify followers."
+        "body": "Asana personal access tokens have no granular scopes and carry all permissions of the Asana user who generated them. Task writes appear under your name and can notify followers. A Sprite can add followers when creating a task even though the dedicated follower-management routes are blocked."
       },
       {
         "title": "Not for Asana Gov",

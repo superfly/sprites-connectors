@@ -50,8 +50,8 @@ Community submission (`owner: community`), not submitted by Asana.
   | `GET /api/1.0/workspaces/:workspace_gid/users` | [Get users in a workspace](https://developers.asana.com/reference/getusersforworkspace) |
   | `GET /api/1.0/workspaces/:workspace_gid/teams` | [Get teams in a workspace](https://developers.asana.com/reference/getteamsforworkspace) |
   | `GET /api/1.0/workspaces/:workspace_gid/projects` | [Get all projects in a workspace](https://developers.asana.com/reference/getprojectsforworkspace) |
-  | `GET /api/1.0/workspaces/:workspace_gid/projects/search` | [Search projects in a workspace](https://developers.asana.com/reference/searchprojectsforworkspace) (paid plans; 402 on free) |
-  | `GET /api/1.0/workspaces/:workspace_gid/tasks/search` | [Search tasks in a workspace](https://developers.asana.com/reference/searchtasksforworkspace) (paid plans; 402 on free) |
+  | `GET /api/1.0/workspaces/:workspace_gid/projects/search` | [Search projects in a workspace](https://developers.asana.com/reference/searchprojectsforworkspace) (requires premium access in the workspace) |
+  | `GET /api/1.0/workspaces/:workspace_gid/tasks/search` | [Search tasks in a workspace](https://developers.asana.com/reference/searchtasksforworkspace) (requires premium access in the workspace) |
   | `GET /api/1.0/workspaces/:workspace_gid/tasks/custom_id/:custom_id` | [Get a task for a given custom ID](https://developers.asana.com/reference/gettaskforcustomid) |
   | `GET /api/1.0/workspaces/:workspace_gid/tags` | [Get tags in a workspace](https://developers.asana.com/reference/gettagsforworkspace) |
   | `GET /api/1.0/workspaces/:workspace_gid/custom_fields` | [Get a workspace's custom fields](https://developers.asana.com/reference/getcustomfieldsforworkspace) |
