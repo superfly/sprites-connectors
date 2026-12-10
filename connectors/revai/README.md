@@ -206,12 +206,6 @@ missing `email`, `total_balance`, or `hipaa_enabled` fail.
 
 ## Icons
 
-Both icons are the spiral logomark from Rev's official black wordmark SVG
-served on https://www.rev.com/
-(`https://cdn.prod.website-files.com/65dd0e80788a2f545d95cd65/66c50188ae4243df653ebd77_rev-logo-black.svg`,
-fourth `<path>`, cropped to `viewBox="0 0.83 22.76 22.76"`; the wordmark
-paths are dropped). The same spiral mark appears in the white logo on
-https://docs.rev.ai/ and as the black favicon on https://www.rev.ai/ and
-https://docs.rev.ai/. `icon.svg` keeps the original black ink (`#000000`);
-`mark.svg` uses `currentColor`. The logo is Rev's trademark, used here to
-identify the service; no licence is claimed.
+Both SVGs come from the [generic connector template](../../template/connector/).
+[Rev AI's terms](https://www.rev.ai/about/terms) allow logos in customer and
+vendor lists, but restrict modifying site artwork without authorization.

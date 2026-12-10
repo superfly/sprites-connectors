@@ -157,7 +157,7 @@
     ]
   },
   "icon_svg": {"file": "icon.svg"},
-  "icon_bg_class": "bg-violet-500/20",
+  "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
     "tagline": "Transcribe audio, generate captions and summaries, and run Rev AI speech insights from a Sprite without putting your access token on it.",
     "setup": "Sign in at rev.ai, open the Access Token page (rev.ai/access-token) and click Generate New Access Token, then paste it here. Rev AI displays a new token only once and allows at most two active tokens per account. New accounts include free credits equivalent to 5 hours of Reverb transcription.",
