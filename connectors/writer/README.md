@@ -50,12 +50,20 @@ Community submission (`owner: community`), not submitted by Writer.
   `api.writer.com` return `x-request-id`, and `retry-after` is standard on 429,
   so `forward_response_headers` forwards both.
 - Models and pricing: https://dev.writer.com/home/models and
-  https://dev.writer.com/home/pricing. `palmyra-x6` is $2.00 / 1M input tokens
-  and $8.00 / 1M output tokens (1M context window). `palmyra-x4` and
-  `palmyra-x5` are deprecated on December 14, 2026, so examples use
-  `palmyra-x6`. External BYOM models add a 10% pass-through fee on Enterprise
-  plans. Knowledge Graph processing is $0.00015/page for data extraction,
-  $0.055/page for OCR file parsing and $0.12/page for web access.
+  https://dev.writer.com/home/pricing (1 credit = $1 USD). `palmyra-x6` is
+  $2.00 / 1M input tokens and $8.00 / 1M output tokens (1M context window).
+  `palmyra-x4` and `palmyra-x5` are deprecated on December 14, 2026, so
+  examples use `palmyra-x6`. External BYOM models (AWS Bedrock or OpenRouter,
+  Enterprise plans, https://dev.writer.com/home/external-models) are billed
+  directly by the provider at its rate card plus a 10% Writer pass-through fee
+  paid in credits. Knowledge Graph file processing is $0.00015/page for data
+  extraction and $0.055/page for OCR file parsing ($0.12/page web access
+  applies to web-type graphs updated via `PUT /v1/graphs/:graph_id` or Control
+  Center, which are not forwarded). `POST /v1/graphs/question` spends Writer
+  credits, and `POST /v1/chat` notes that `usage` does not include Knowledge
+  Graph tool usage. Because `DELETE` routes are not forwarded, uploaded files
+  and created Knowledge Graphs persist in the Writer account until deleted
+  outside Sprites.
 - Timeouts: Sprites waits 120 seconds for response headers and Writer exposes no
   request-timeout parameter, so the examples and usage notes recommend
   `stream: true` and modest `max_tokens` (or lower `query_config.max_subquestions`
@@ -127,8 +135,12 @@ On 2026-12-10:
 Derived from Writer's official black circle icon on the Writer Newsroom Brand
 Assets page (https://writer.com/newsroom, file
 https://writer.com/wp-content/uploads/2026/10/Writer_icon_dark.svg). `icon.svg`
-keeps the black circle and white `W` paths, drops the XML declaration and crops
-`viewBox` to `0 1 100 100` to remove the 1 px top gap. `mark.svg` combines the
-circle and `W` paths into one `fill-rule="evenodd"` cutout path in
-`currentColor`. The logo is WRITER, Inc.'s trademark, used here to identify the
-service; no licence is claimed.
+keeps the black circle and white `W` paths (`#000000` and `#FFFFFF`), drops the
+XML declaration (required by the connector SVG check) and crops `viewBox` to
+`0 1 100 100` to remove the 1 px top gap. `mark.svg` combines the circle and
+`W` paths into one `fill-rule="evenodd"` cutout path in `currentColor` as
+required for connector marks. The logo is a proprietary trademark of WRITER,
+Inc., used here to identify the service; no licence is claimed. Writer's Brand
+Guidelines on https://writer.com/newsroom reserve all rights and state not to
+modify brand assets or colors, which a maintainer should note for the cropped
+viewBox and monochrome `mark.svg`.
