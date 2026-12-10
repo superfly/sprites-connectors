@@ -1,0 +1,187 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "writer",
+  "display_name": "Writer",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.writer.com",
+  "description": "Palmyra chat and text completions, Knowledge Graph Q&A, and files on Writer's API",
+  "long_description": "Bring a Writer API key from Control Center; the gateway keeps it off your Sprite and sends it as a bearer token to api.writer.com. Saving, replacing or testing the key lists available models (GET /v1/models), which runs no model and spends no credits. A Sprite can then run chat and text completions, list, create, read and query Knowledge Graphs, and upload, list, read, download and retry files. Model completions, Knowledge Graph questions, and file ingestion and parsing spend your organization's Writer credits; uploaded files and created graphs persist in your account until deleted outside Sprites. Updating or deleting Knowledge Graphs, removing files from graphs, deleting files, the deprecated Applications and PDF parser APIs, Consumption (billing), Logs and Audit Events exports, Legacy APIs and WRITER MCP are not forwarded.",
+  "website_url": "https://app.writer.com/controlcenter",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["POST"], "pattern": "/v1/chat"},
+    {"methods": ["POST"], "pattern": "/v1/completions"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/graphs"},
+    {"methods": ["GET"], "pattern": "/v1/graphs/:graph_id"},
+    {"methods": ["POST"], "pattern": "/v1/graphs/question"},
+    {"methods": ["POST"], "pattern": "/v1/graphs/:graph_id/file"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/files"},
+    {"methods": ["GET"], "pattern": "/v1/files/:file_id"},
+    {"methods": ["GET"], "pattern": "/v1/files/:file_id/download"},
+    {"methods": ["POST"], "pattern": "/v1/files/retry"}
+  ],
+  "forward_request_headers": ["content-disposition"],
+  "forward_response_headers": ["x-request-id", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/models",
+    "label": "models",
+    "expect": [
+      ["models", "list"],
+      ["models[].id", "text"],
+      ["models[].name", "text"],
+      ["tpe", "absent"],
+      ["errors", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "List available models (no charge)",
+      "path": "/v1/models"
+    },
+    {
+      "title": "Chat completion with Palmyra X6 (spends Writer credits; billed per input and output token)",
+      "method": "POST",
+      "path": "/v1/chat",
+      "json": {
+        "model": "palmyra-x6",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Explain in two sentences why keeping API keys off a sandbox reduces risk."
+          }
+        ],
+        "max_tokens": 512,
+        "stream": false
+      },
+      "notes": [
+        "Set `stream: true` for Server-Sent Events. The gateway waits 120 seconds for response headers and Writer has no request timeout parameter, so stream long generations and cap `max_tokens`.",
+        "Use `palmyra-x6`; Writer deprecates `palmyra-x4` and `palmyra-x5` on December 14, 2026. Pass custom functions, a Knowledge Graph (`type: \"graph\"`) or model delegation (`type: \"llm\"`) in `tools`."
+      ]
+    },
+    {
+      "title": "Text generation with Palmyra X6 (spends Writer credits; billed per input and output token)",
+      "method": "POST",
+      "path": "/v1/completions",
+      "json": {
+        "model": "palmyra-x6",
+        "prompt": "Write a two-sentence overview of persistent Linux sandboxes for coding agents.",
+        "max_tokens": 256,
+        "stream": false
+      },
+      "notes": [
+        "Set `stream: true` for Server-Sent Events on longer generations."
+      ]
+    },
+    {
+      "title": "List Knowledge Graphs (no charge)",
+      "path": "/v1/graphs?limit=20",
+      "notes": [
+        "With an org-scoped key, omitting `team_ids` returns only org-wide graphs; repeat `team_ids` (for example `?team_ids=42&team_ids=43`) to include team-scoped graphs. Page with `after` and `before`."
+      ]
+    },
+    {
+      "title": "Ask a Knowledge Graph a question; replace GRAPH_ID (spends Writer credits)",
+      "method": "POST",
+      "path": "/v1/graphs/question",
+      "json": {
+        "graph_ids": ["GRAPH_ID"],
+        "question": "What are the key findings in the uploaded reports?",
+        "stream": false,
+        "query_config": {
+          "max_tokens": 1000
+        }
+      },
+      "notes": [
+        "Set `stream: true` or lower `query_config.max_subquestions` if complex queries approach the gateway's 120-second header timeout."
+      ]
+    },
+    {
+      "title": "Create a Knowledge Graph (writes to your Writer account; no charge until files are processed)",
+      "method": "POST",
+      "path": "/v1/graphs",
+      "json": {
+        "name": "Research notes",
+        "description": "Reference documents for Sprite queries"
+      },
+      "notes": [
+        "With an org-scoped key, omitting `team_ids` or passing an empty list creates an org-wide graph. Pass a nonempty `team_ids` list to restrict it to specific teams. Omit `team_ids` with a team-scoped key."
+      ]
+    },
+    {
+      "title": "List uploaded files (no charge)",
+      "path": "/v1/files?limit=20",
+      "notes": [
+        "Filter with `graph_id`, `status` (`in_progress`, `completed`, `failed`) or `file_types` (comma-separated extensions such as `pdf,docx`)."
+      ]
+    },
+    {
+      "title": "Upload a file (processing can spend Writer credits)",
+      "method": "POST",
+      "path": "/v1/files",
+      "notes": [
+        "Set `GATEWAY_BASE_URL` to your connector's gateway URL. Send raw bytes with `curl -H 'Content-Disposition: attachment; filename=notes.txt' -H 'Content-Type: text/plain' --data-binary @notes.txt \"$GATEWAY_BASE_URL/v1/files\"`. Curl sends the required `Content-Length`.",
+        "Pass `?graphId=GRAPH_ID` to attach the file to a Knowledge Graph during upload. The file inherits that graph's access, which may be org-wide. Keep uploads within the gateway's 8,000,000-byte (8 MB) request body limit."
+      ]
+    },
+    {
+      "title": "Attach an uploaded file to a Knowledge Graph; replace GRAPH_ID and FILE_ID (processing can spend Writer credits)",
+      "method": "POST",
+      "path": "/v1/graphs/GRAPH_ID/file",
+      "json": {
+        "file_id": "FILE_ID"
+      }
+    },
+    {
+      "title": "Check a file's metadata and processing status; replace FILE_ID (no charge)",
+      "path": "/v1/files/FILE_ID"
+    }
+  ],
+  "messages": {
+    "400": "Writer rejected the request (%{status}); check errors[].description in the body (including guardrail blocks)",
+    "403": "Writer denied access (%{status}); check that your API key has the Models or Knowledge graphs and files permission in Control Center",
+    "404": "Writer resource not found; check the graph_id, file_id or model ID",
+    "410": "Writer file is gone (deleted or expired)",
+    "413": "Request body is too large for Writer or the gateway (Sprites caps direct uploads at 8,000,000 bytes / 8 MB)",
+    "422": "Writer could not validate the request parameters; see errors[].description",
+    "429": "Writer rate limit or model quota exceeded; wait and retry with backoff",
+    "503": "Writer model service is temporarily unavailable; retry shortly",
+    "507": "Writer file storage quota exceeded",
+    "provider_unreachable": "Could not reach Writer; retry later"
+  },
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["writer", "palmyra", "llm", "chat", "completions", "text generation", "knowledge graph", "rag", "files", "ai"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Run Palmyra completions and query Knowledge Graphs on Writer from a Sprite without putting your API key on it.",
+    "setup": "Sign in to Control Center at app.writer.com/controlcenter, open Security & compliance > API Keys, select New, turn on Models (required for the key check and completions) and optionally Knowledge graphs and files, leave Playbooks and Usage and spend off, then select Generate and copy the key (shown once). Legacy API keys stop working on January 1, 2027.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key calls `GET /v1/models` without spending credits or checking your balance or Knowledge Graph access. Model completions spend Writer credits (1 credit = $1 USD) per input and output token (`palmyra-x6`: $2 per 1M input tokens and $8 per 1M output tokens). External BYOM models on Enterprise plans are billed by your provider plus a 10% Writer fee in credits. Knowledge Graph questions spend credits. File operations that trigger processing can incur per-page charges ($0.00015 for Knowledge Graph data extraction and $0.055 for OCR parsing). Listing and reading models, graphs and files and creating an empty graph spend no credits."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/models`, `POST /v1/chat`, `POST /v1/completions`, `GET` and `POST /v1/graphs`, `GET /v1/graphs/:graph_id`, `POST /v1/graphs/question`, `POST /v1/graphs/:graph_id/file`, `GET` and `POST /v1/files`, `GET /v1/files/:file_id`, `GET /v1/files/:file_id/download` and `POST /v1/files/retry` are forwarded, plus the `Content-Disposition` request header needed for file uploads. Updating or deleting Knowledge Graphs, removing files from graphs, deleting files, the deprecated Applications (`/v1/applications/*`) and PDF parser (`/v1/tools/pdf-parser/*`) APIs, Consumption (billing), Logs and Audit Events exports, Legacy APIs and WRITER MCP are not forwarded. Because deletes are not forwarded, uploaded files and created graphs persist in your Writer account until deleted in Control Center or with your key outside Sprites. With an org-scoped key, `POST /v1/graphs` creates an org-wide Knowledge Graph unless `team_ids` is set; keys without a required permission category receive 403 on those routes."
+      },
+      {
+        "title": "Default region only",
+        "body": "Requests go to `https://api.writer.com`. Organizations deployed in the EU (`api.eu2.writer.com`) are not covered by this connector."
+      }
+    ],
+    "usage_notes": [
+      "The gateway waits 120 seconds for response headers and Writer has no request timeout parameter, so set `\"stream\": true` on long chat, text or Knowledge Graph queries and cap `max_tokens`.",
+      "Use `palmyra-x6` for new work; Writer deprecates `palmyra-x4` and `palmyra-x5` on December 14, 2026. Legacy API keys stop working on January 1, 2027. Note that `usage` in `POST /v1/chat` responses does not include Knowledge Graph tool usage.",
+      "For `POST /v1/files`, send raw binary bytes (`--data-binary @file.pdf`) with `Content-Type` and `Content-Disposition: attachment; filename=file.pdf`; keep uploads within the gateway's 8,000,000-byte (8 MB) request body limit.",
+      "Writer enforces 400 RPM and 25,000 TPM by default. Error bodies use `{\"tpe\": \"...\", \"errors\": [{\"description\": \"...\", \"key\": \"...\"}], \"extras\": ...}`; missing or invalid keys return 401 and keys lacking a permission return 403."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
