@@ -96,9 +96,9 @@ Left out on purpose:
   configuration, and archiving schedules deletion after 45 days.
 - Bulk Email API (`POST /email/bulk`, `GET /email/bulk`,
   `GET /email/bulk/:id`, https://postmarkapp.com/developer/api/bulk-email):
-  unbounded broadcast marketing campaigns that require separate Postmark
-  support approval; transactional/batch sends up to 500 messages are covered
-  by `/email/batch` and `/email/batchWithTemplates`.
+  requires separate Postmark approval. The allowed send endpoints can still
+  send through Broadcast streams by setting `MessageStream`; batch routes
+  accept up to 500 messages.
 - Bounce activation (`PUT /bounces/:bounce_id/activate`) and suppression
   writes (`POST /message-streams/:stream_id/suppressions`,
   `POST /message-streams/:stream_id/suppressions/delete`): mutating
