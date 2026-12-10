@@ -105,7 +105,7 @@
       "method": "POST",
       "path": "/api/v2/tenants/TENANT/databases/DATABASE/collections/COLLECTION_ID/fork",
       "json": {"new_name": "sprites_notes_branch"},
-      "notes": ["Shares unchanged blocks with the source; Chroma Cloud limits each root collection tree to 256 fork edges."]
+      "notes": ["Shares unchanged blocks with the source; Chroma Cloud limits each root collection tree to 256 fork edges (deleted forks still count)."]
     }
   ],
   "messages": {
@@ -144,7 +144,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key reads `GET /api/v2/auth/identity` and costs nothing. Chroma Cloud bills usage across your account: writes are $2.50 per logical GiB (`add`, `update`, `upsert`), reads are $0.0075 per TiB queried plus $0.09 per GiB returned (`get`, `query`, `search`), storage is $0.33 per GiB-month prorated hourly, and collection forks are $0.03 per fork call. Full-text and regex filters count as multiple query units. New accounts include $5 in free credits."
+        "body": "Saving or testing the key reads `GET /api/v2/auth/identity` and costs nothing. Chroma Cloud bills usage across your account: writes are $2.50 per logical GiB (`add`, `update`, `upsert`), reads are $0.0075 per TiB queried plus $0.09 per GiB returned (`count`, `get`, `query`, `search`), storage is $0.33 per GiB-month prorated hourly, and collection forks are $0.03 per fork call. Each metadata predicate adds a query unit, and full-text and regex filters count as multiple query units (`N - 2` for an `N`-character pattern). New accounts include $5 in free credits."
       },
       {
         "title": "Scope",
@@ -158,7 +158,7 @@
     "usage_notes": [
       "Call `GET /api/v2/auth/identity` first to read the key's `tenant` UUID and allowed `databases` list. A team-wide key may list `\"*\"` in `databases`, in which case `GET /api/v2/tenants/:tenant/databases` lists the database names.",
       "`GET .../collections/:collection_id` looks up a collection by its name (despite Chroma's OpenAPI naming the path parameter `collection_id`), while `PUT .../collections/:collection_id`, `POST .../fork` and record routes (`count`, `indexing_status`, `get`, `query`, `search`, `add`, `update`, `upsert`) require the collection's UUID `id`.",
-      "The HTTP API expects pre-computed dense or sparse vectors in `embeddings` and `query_embeddings`; it does not run client-side embedding functions. Chroma Cloud limits writes to 300 records per request, queries to 300 results, and concurrency to 10 concurrent reads and 10 concurrent writes per collection."
+      "The HTTP API expects pre-computed vectors (dense vectors in `embeddings` and `query_embeddings`, and dense or sparse vectors in `/search` `rank` queries); it does not run client-side embedding functions. Chroma Cloud limits writes to 300 records per request, queries to 300 results, and concurrency to 10 concurrent reads and 10 concurrent writes per collection."
     ],
     "mark_svg": {"file": "mark.svg"}
   }

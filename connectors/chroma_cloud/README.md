@@ -76,11 +76,14 @@ Community submission (`owner: community`), not submitted by Chroma.
   https://docs.trychroma.com/cloud/pricing and
   https://docs.trychroma.com/cloud/quotas-limits.
   New accounts receive $5 in free credits. Writes (`add`, `update`, `upsert`)
-  cost $2.50 per logical GiB; reads (`get`, `query`, `search`) cost $0.0075
-  per TiB queried plus $0.09 per GiB returned (full-text and regex filters
-  count as `N - 2` additional query units for an `N`-character pattern);
-  storage costs $0.33 per GiB-month prorated hourly; collection forks cost
-  $0.03 per fork request (copy-on-write, 256 fork edges per root tree).
+  cost $2.50 per logical GiB; reads (`count`, `get`, `query`, `search`;
+  Chroma's frontend meters `count` as a read alongside `get`, `query` and
+  `search`) cost $0.0075 per TiB queried plus $0.09 per GiB returned (each
+  metadata predicate adds an additional query unit, and full-text and regex
+  filters count as `N - 2` additional query units for an `N`-character
+  pattern); storage costs $0.33 per GiB-month prorated hourly; collection
+  forks cost $0.03 per fork request (copy-on-write, 256 fork edges per root
+  tree; deleted forks still count).
   Quotas include 300 records per write, 300 results per query, 4,096 max
   embedding dimensions, 16,384 bytes max document size, 10 concurrent reads
   and 10 concurrent writes per collection. No forwarded endpoint takes a
