@@ -169,6 +169,15 @@ pass.
 ## Icons
 
 Both SVGs come from the [generic connector template](../../template/connector/).
+They are placeholders, not Anchor's logo, and do not meet CONTRIBUTING.md's
+vendor-logo requirement. No separate licence for the template artwork is
+recorded in this repository; no vendor-logo licence is claimed.
+
 Section 7 of [Anchor's terms of use](https://anchorbrowser.io/terms) names
 the Anchor logo as Anchor's mark and requires written consent to use,
 copy or display the site's materials for other purposes.
+Anchor links its [media kit](https://www.notion.so/Anchor-Browser-Media-Kit-29195a6988f380fcbfc1d98316069914)
+from its website, but no explicit reuse licence was found. **Before merge,
+obtain permission or an explicitly licensed vendor asset, replace both
+placeholders and record the asset URL and licence here.** Passing the SVG
+safety checks does not resolve this requirement.
