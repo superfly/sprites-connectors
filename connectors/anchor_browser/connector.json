@@ -35,7 +35,7 @@
   },
   "examples": [
     {
-      "title": "Start a browser session (bills $0.01 plus browser time until it ends)",
+      "title": "Start a browser session (spends credits on creation, browser time and egress)",
       "method": "POST",
       "path": "/v1/sessions",
       "json": {"session": {"timeout": {"max_duration": 10, "idle_timeout": 3}}},
@@ -60,9 +60,9 @@
       ]
     },
     {
-      "title": "Poll an async web task (free); replace WORKFLOW_ID",
+      "title": "Poll an async web task (no separate listed charge); replace WORKFLOW_ID",
       "path": "/v1/tools/perform-web-task/WORKFLOW_ID/status",
-      "notes": ["`data.status` is `RUNNING`, `COMPLETED` or `FAILED`; a completed task carries `data.result` and the `data.sessionId` to end."]
+      "notes": ["`data.status` is `RUNNING`, `COMPLETED` or `FAILED`; `COMPLETED` can still carry `data.result.status: error`, so check the result before using it. End `data.sessionId` after either success or failure; polling does not stop browser billing."]
     },
     {
       "title": "List running browser sessions (free)",
@@ -77,14 +77,14 @@
       "notes": ["Returns the page itself (HTML, or the file for PDFs and downloads), not JSON. Pages behind a CAPTCHA can take close to two minutes, near the gateway's 120-second deadline; failed fetches are not billed."]
     },
     {
-      "title": "Screenshot a web page as PNG (runs a browser; Anchor lists no separate price)",
+      "title": "Screenshot a web page as PNG (browser usage spends credits; tool price undocumented)",
       "method": "POST",
       "path": "/v1/tools/screenshot",
       "json": {"url": "https://fly.io/docs/sprites/", "width": 1280, "height": 800, "wait": 2000},
       "notes": ["Add `?sessionId=SESSION_ID` to capture the current page of a running session instead."]
     },
     {
-      "title": "Print a web page to PDF (runs a browser; Anchor lists no separate price)",
+      "title": "Print a web page to PDF (browser usage spends credits; tool price undocumented)",
       "method": "POST",
       "path": "/v1/tools/page-pdf",
       "json": {"url": "https://fly.io/docs/sprites/", "printBackground": true}
@@ -113,11 +113,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key lists session status with `GET /v1/sessions/all/status`, which starts no browser and spends no credits; polling a web task and ending a session are also free. One credit is one US dollar. `POST /v1/sessions` costs $0.01 per browser plus $0.05 per browser hour, and Anchor Proxy data costs $8 per GB, until the session is ended or reaches its `timeout` (20 minutes by default). `POST /v1/tools/perform-web-task` costs $0.01 to $0.10 per AI step by model tier (up to 200 steps by default) plus the browser it runs in; without `sessionId` it starts a browser and leaves it running. `POST /v1/tools/fetch/webpage` costs 0.005 credits per successful fetch. Anchor's pricing lists no separate price for `POST /v1/tools/screenshot` or `POST /v1/tools/page-pdf`. A session created with `session.x402: true` pays x402-protected sites automatically through Amazon Bedrock AgentCore Payments."
+        "body": "Saving or testing the key lists session status with `GET /v1/sessions/all/status`, which starts no browser and spends no credits; polling a web task and ending a session have no separate listed charge, but polling does not stop browser billing. One credit is one US dollar. `POST /v1/sessions` costs $0.01 per browser plus $0.05 per browser hour, metered in full minutes. Anchor Proxy data costs $8 per GB; proxyless and bring-your-own-proxy egress costs $0.20 per GB. A session bills until ended or timed out (maximum duration defaults to 20 minutes). `POST /v1/tools/perform-web-task` costs $0.01 to $0.10 per AI step by model tier (up to 200 steps by default) plus the browser it runs in; without `sessionId` it starts a browser and leaves it running. `POST /v1/tools/fetch/webpage` costs 0.005 credits per successful fetch, with no browser-hour or proxy charges; failed fetches are not billed. Browser usage spends credits for screenshots and PDFs too; Anchor's pricing lists no separate tool price for `POST /v1/tools/screenshot` or `POST /v1/tools/page-pdf`. A session created with `session.x402: true` pays x402-protected sites automatically through Amazon Bedrock AgentCore Payments."
       },
       {
         "title": "Scope",
-        "body": "Only `POST /v1/sessions`, `DELETE /v1/sessions/:session_id`, `GET /v1/sessions/all/status`, `POST /v1/tools/perform-web-task`, `GET /v1/tools/perform-web-task/:workflow_id/status`, `POST /v1/tools/fetch/webpage`, `POST /v1/tools/screenshot` and `POST /v1/tools/page-pdf` are forwarded. A Sprite can list the running sessions associated with the key, and can end any session whose ID it knows or run tasks, screenshots and PDFs in it, including sessions started outside the Sprite. A new session can load saved profiles, identities, 1Password integrations, volumes and extensions if the Sprite knows their IDs, though none of them can be listed or changed here. Ending all sessions, session reads and history, tokens, recordings, files, OS-level input, batch sessions, automation tasks, code execution, profiles, identities, applications, integrations, extensions, certificates, volumes, webhooks, events, billing and the hosted MCP servers are not forwarded."
+        "body": "Only `POST /v1/sessions`, `DELETE /v1/sessions/:session_id`, `GET /v1/sessions/all/status`, `POST /v1/tools/perform-web-task`, `GET /v1/tools/perform-web-task/:workflow_id/status`, `POST /v1/tools/fetch/webpage`, `POST /v1/tools/screenshot` and `POST /v1/tools/page-pdf` are forwarded. A Sprite can list the running sessions associated with the key, and can end any session whose ID it knows or run tasks, screenshots and PDFs in it, including sessions started outside the Sprite. A new session can load saved profiles by name and identities, 1Password integrations, volumes and extensions by ID. Session creation can also save profile changes with `browser.profile.persist`, refresh identity authentication and write downloaded files to a mounted volume unless `browser.volume.read_only` is true. The gateway restricts methods and paths, not these body options. Direct management routes for those saved resources are not forwarded. Ending all sessions, session reads and history, tokens, recordings, files, OS-level input, batch sessions, automation tasks, code execution, profiles, identities, applications, integrations, extensions, certificates, volumes, webhooks, events, billing and the hosted MCP servers are not forwarded."
       }
     ],
     "usage_notes": [

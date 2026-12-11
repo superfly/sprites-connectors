@@ -32,6 +32,13 @@ Community submission (`owner: community`), not submitted by Anchor Browser.
     `live.anchorbrowser.io`) and carry a session token, so anyone holding
     one can reach the browser until the session ends; the Sprite connects to
     the CDP URL directly, without the API key.
+    The session-create schema can load profiles by name, and identities,
+    integrations, volumes and extensions by ID. Blocking their management
+    routes does not make these resources read-only: `browser.profile.persist`
+    saves profile changes, identity authentication can refresh saved login
+    state, and a mounted volume receives downloads unless
+    `browser.volume.read_only` is true. These body options cannot be filtered
+    by this path-and-method allowlist; the Scope notice discloses them.
   - `DELETE /v1/sessions/:session_id`,
     https://docs.anchorbrowser.io/api-reference/browser-sessions/end-browser-session.
     Kept because a session bills until it ends, and Anchor tells every
@@ -51,7 +58,10 @@ Community submission (`owner: community`), not submitted by Anchor Browser.
   - `GET /v1/tools/perform-web-task/:workflow_id/status`,
     https://docs.anchorbrowser.io/api-reference/ai-tools/get-perform-web-task-status.
     Workflow IDs look like `perform-web-task-execution-<uuid>-<uuid>` and fit
-    the default `:param` rule.
+    the default `:param` rule. `COMPLETED` describes the workflow, not task
+    success: the task-completion guide documents `result.status: error`
+    inside a completed workflow. Check the nested result and end `sessionId`
+    on success or failure; polling does not stop browser billing.
   - `POST /v1/tools/fetch/webpage` (Web Unlocker),
     https://docs.anchorbrowser.io/api-reference/tools/web-unlocker (guide:
     https://docs.anchorbrowser.io/advanced/web-unlocker). Returns the page
@@ -75,13 +85,17 @@ Community submission (`owner: community`), not submitted by Anchor Browser.
   (https://docs.anchorbrowser.io/advanced/session-timeout).
 - Pricing: https://docs.anchorbrowser.io/pricing. One credit is one US dollar;
   the Free plan has 5 credits a month. Browsers cost $0.01 each plus $0.05 per
-  browser hour, Anchor Proxy data $8 per GB ($0.2 per GB proxyless egress),
-  AI steps $0.01 to $0.10 each by model tier, and Web Unlocker $0.005 per
-  successful fetch. The default task model, GPT-5.6 Luna, is in the $0.05
+  browser hour, metered in full minutes. Anchor Proxy data costs $8 per GB;
+  proxyless and bring-your-own-proxy egress costs $0.20 per GB. AI steps cost
+  $0.01 to $0.10 each by model tier, and Web Unlocker costs $0.005 per
+  successful fetch with no browser-hour or proxy charge; failed fetches
+  are not billed. The default task model, GPT-5.6 Luna, is in the $0.05
   Standard tier and `max_steps` defaults to 200, so the example sets
   `max_steps: 20`. The pricing page lists no price for the screenshot and PDF
-  tools, for polling a task, or for listing and ending sessions; the Billing
-  notice says so instead of guessing. `session.x402: true` (in the session
+  tools, or for polling a task and ending sessions; the Billing notice
+  distinguishes unlisted tool fees from metered browser usage, and the
+  screenshot and PDF titles explicitly warn that browser usage spends
+  credits. `session.x402: true` (in the session
   schema) lets the browser pay x402-protected resources through Amazon
   Bedrock AgentCore Payments, which the Billing notice mentions.
 - Errors and rate limits: https://docs.anchorbrowser.io/errors. Error bodies
