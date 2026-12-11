@@ -1,0 +1,131 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "anchor_browser",
+  "display_name": "Anchor Browser",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.anchorbrowser.io",
+  "description": "Cloud browsers for agents: start and end browser sessions, run web tasks from a prompt, fetch, screenshot and print pages",
+  "long_description": "Bring an Anchor Browser API key; the gateway keeps it off your Sprite and sends it in the anchor-api-key header. Saving, replacing or testing the key lists the status of the account's browser sessions (GET /v1/sessions/all/status), which starts no browser and spends no credits. A Sprite can then start a cloud browser session and end it, run a natural-language web task in a session (synchronously or as an async workflow it polls), fetch the rendered page behind bot protection with Web Unlocker, and capture a page as a PNG screenshot or a PDF. The Sprite drives a session step by step by connecting Playwright or Puppeteer straight to the session's cdp_url on connect.anchorbrowser.io, which needs no API key. Sessions, web tasks and Web Unlocker fetches spend your Anchor credits, and a session bills until it is ended or times out. Session reads and history, ending all sessions, session tokens, recordings, files and OS-level input routes, batch sessions, automation tasks, code execution, profiles, identities and applications, integrations, extensions, certificates, volumes, webhooks, events, billing, agent access and the hosted MCP servers are not forwarded.",
+  "website_url": "https://app.anchorbrowser.io/api-keys",
+  "auth": {"header": "anchor-api-key"},
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/v1/sessions"},
+    {"methods": ["DELETE"], "pattern": "/v1/sessions/:session_id"},
+    {"methods": ["GET"], "pattern": "/v1/sessions/all/status"},
+    {"methods": ["POST"], "pattern": "/v1/tools/perform-web-task"},
+    {"methods": ["GET"], "pattern": "/v1/tools/perform-web-task/:workflow_id/status"},
+    {"methods": ["POST"], "pattern": "/v1/tools/fetch/webpage"},
+    {"methods": ["POST"], "pattern": "/v1/tools/screenshot"},
+    {"methods": ["POST"], "pattern": "/v1/tools/page-pdf"}
+  ],
+  "forward_response_headers": ["retry-after", "x-request-id"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/sessions/all/status",
+    "label": "session status",
+    "expect": [
+      ["data", "map"],
+      ["data.count", "integer"],
+      ["data.items", "list"],
+      ["message", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Start a browser session (bills $0.01 plus browser time until it ends)",
+      "method": "POST",
+      "path": "/v1/sessions",
+      "json": {"session": {"timeout": {"max_duration": 10, "idle_timeout": 3}}},
+      "notes": [
+        "Returns `data.id`, `data.cdp_url` and `data.live_view_url`. Connect Playwright or Puppeteer to `cdp_url` directly; it is on `connect.anchorbrowser.io`, outside the gateway, and carries a session token, so keep it and the live view URL out of shared logs.",
+        "End it with `DELETE /v1/sessions/SESSION_ID` (`-X DELETE`, no body) as soon as the work is done. `timeout` is in minutes (defaults 20 and 5) and caps the bill if the Sprite never ends the session. On the Free plan keep the body this small; proxy, captcha solving and extra stealth need paid plans."
+      ]
+    },
+    {
+      "title": "Run a web task in a session as an async workflow (AI steps spend credits); replace SESSION_ID",
+      "method": "POST",
+      "path": "/v1/tools/perform-web-task?sessionId=SESSION_ID",
+      "json": {
+        "prompt": "Return the title and price of the first three books",
+        "url": "https://books.toscrape.com",
+        "max_steps": 20,
+        "async": true
+      },
+      "notes": [
+        "Returns `data.workflow_id` at once; poll `GET /v1/tools/perform-web-task/WORKFLOW_ID/status`. Each AI step costs $0.01 to $0.10 by model tier, and `max_steps` defaults to 200, so set it.",
+        "Pass `sessionId` in the query string; a `sessionId` in the body is ignored. Without it the task starts its own browser and leaves it open, so end the `sessionId` it reports."
+      ]
+    },
+    {
+      "title": "Poll an async web task (free); replace WORKFLOW_ID",
+      "path": "/v1/tools/perform-web-task/WORKFLOW_ID/status",
+      "notes": ["`data.status` is `RUNNING`, `COMPLETED` or `FAILED`; a completed task carries `data.result` and the `data.sessionId` to end."]
+    },
+    {
+      "title": "List running browser sessions (free)",
+      "path": "/v1/sessions/all/status",
+      "notes": ["Returns `{\"data\": {\"count\": N, \"items\": [...]}}` with each running session's `session_id`, `status`, `tags` and `created_at`; use it to find sessions left running."]
+    },
+    {
+      "title": "Fetch a rendered page through Web Unlocker (0.005 credits per successful fetch)",
+      "method": "POST",
+      "path": "/v1/tools/fetch/webpage",
+      "json": {"url": "https://fly.io/docs/sprites/", "options": {"return_partial_on_timeout": true}},
+      "notes": ["Returns the page itself (HTML, or the file for PDFs and downloads), not JSON. Pages behind a CAPTCHA can take close to two minutes, near the gateway's 120-second deadline; failed fetches are not billed."]
+    },
+    {
+      "title": "Screenshot a web page as PNG (runs a browser; Anchor lists no separate price)",
+      "method": "POST",
+      "path": "/v1/tools/screenshot",
+      "json": {"url": "https://fly.io/docs/sprites/", "width": 1280, "height": 800, "wait": 2000},
+      "notes": ["Add `?sessionId=SESSION_ID` to capture the current page of a running session instead."]
+    },
+    {
+      "title": "Print a web page to PDF (runs a browser; Anchor lists no separate price)",
+      "method": "POST",
+      "path": "/v1/tools/page-pdf",
+      "json": {"url": "https://fly.io/docs/sprites/", "printBackground": true}
+    }
+  ],
+  "messages": {
+    "400": "Anchor Browser rejected the request (%{status}); the response body names the field",
+    "402": "Anchor Browser credits are too low to start a browser; add credits or change plan at app.anchorbrowser.io",
+    "403": "Anchor Browser refused the request: the project reached its cost limit, the account is locked, or the feature is not on your plan",
+    "404": "Anchor Browser could not find that session or workflow",
+    "409": "Another web task is already running on this Anchor Browser session",
+    "422": "Anchor Browser could not reach the page or solve its challenge",
+    "429": "Anchor Browser session rate or concurrent browser limit reached; wait for Retry-After or end sessions you no longer need",
+    "provider_unreachable": "Could not reach Anchor Browser; retry later"
+  },
+  "discovery": {
+    "categories": ["web-scraping", "developer-tools"],
+    "keywords": ["anchor", "anchor browser", "cloud browser", "headless browser", "browser automation", "browser agent", "web task", "playwright", "puppeteer", "cdp", "web unlocker", "captcha", "screenshot", "pdf"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Give a Sprite Anchor cloud browsers and web tasks without putting your Anchor key on it.",
+    "setup": "Sign in at app.anchorbrowser.io and create an API key under API Keys. The Free plan includes 5 credits a month (one credit is one US dollar); on it, start sessions with an empty body, because proxy, captcha solving and extra stealth need a paid plan.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key lists session status with `GET /v1/sessions/all/status`, which starts no browser and spends no credits; polling a web task and ending a session are also free. One credit is one US dollar. `POST /v1/sessions` costs $0.01 per browser plus $0.05 per browser hour, and Anchor Proxy data costs $8 per GB, until the session is ended or reaches its `timeout` (20 minutes by default). `POST /v1/tools/perform-web-task` costs $0.01 to $0.10 per AI step by model tier (up to 200 steps by default) plus the browser it runs in; without `sessionId` it starts a browser and leaves it running. `POST /v1/tools/fetch/webpage` costs 0.005 credits per successful fetch. Anchor's pricing lists no separate price for `POST /v1/tools/screenshot` or `POST /v1/tools/page-pdf`. A session created with `session.x402: true` pays x402-protected sites automatically through Amazon Bedrock AgentCore Payments."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /v1/sessions`, `DELETE /v1/sessions/:session_id`, `GET /v1/sessions/all/status`, `POST /v1/tools/perform-web-task`, `GET /v1/tools/perform-web-task/:workflow_id/status`, `POST /v1/tools/fetch/webpage`, `POST /v1/tools/screenshot` and `POST /v1/tools/page-pdf` are forwarded. A Sprite can list the running sessions associated with the key, and can end any session whose ID it knows or run tasks, screenshots and PDFs in it, including sessions started outside the Sprite. A new session can load saved profiles, identities, 1Password integrations, volumes and extensions if the Sprite knows their IDs, though none of them can be listed or changed here. Ending all sessions, session reads and history, tokens, recordings, files, OS-level input, batch sessions, automation tasks, code execution, profiles, identities, applications, integrations, extensions, certificates, volumes, webhooks, events, billing and the hosted MCP servers are not forwarded."
+      }
+    ],
+    "usage_notes": [
+      "Sprites waits 120 seconds for response headers. Run long web tasks with `async: true` and poll the status route; the browser behind a synchronous task that outlasts the deadline can keep running and billing, so check `GET /v1/sessions/all/status` and end its session.",
+      "To drive a session step by step, connect Playwright or Puppeteer to its `cdp_url`. The Anchor SDK helpers `agent.task` (Python) and `agentTask` (TypeScript) fail behind the gateway because they build the CDP address from the base URL; use `perform_web_task` or `Tools.performWebTask`, which call the forwarded route.",
+      "With a Sprite network policy, allow `connect.anchorbrowser.io` for CDP; every other Anchor call goes through the gateway.",
+      "End every session with `DELETE /v1/sessions/:session_id`, in a `finally` block. A Sprite that sleeps or is destroyed does not end its Anchor sessions."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
