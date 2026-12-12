@@ -168,16 +168,14 @@ pass.
 
 ## Icons
 
-Both SVGs come from the [generic connector template](../../template/connector/).
-They are placeholders, not Anchor's logo, and do not meet CONTRIBUTING.md's
-vendor-logo requirement. No separate licence for the template artwork is
-recorded in this repository; no vendor-logo licence is claimed.
+Both SVGs use the official mark served on [Anchor's website](https://anchorbrowser.io/):
+https://cdn.prod.website-files.com/68e76a236cc487333075990b/68e76a236cc48733307599a9_icon-anchor.svg.
+`icon.svg` preserves its path and radial-gradient colours, with the gradient
+ID namespaced as `anchor_browser-gradient`. `mark.svg` uses the same path in
+`currentColor` without the gradient.
 
-Section 7 of [Anchor's terms of use](https://anchorbrowser.io/terms) names
-the Anchor logo as Anchor's mark and requires written consent to use,
-copy or display the site's materials for other purposes.
-Anchor links its [media kit](https://www.notion.so/Anchor-Browser-Media-Kit-29195a6988f380fcbfc1d98316069914)
-from its website, but no explicit reuse licence was found. **Before merge,
-obtain permission or an explicitly licensed vendor asset, replace both
-placeholders and record the asset URL and licence here.** Passing the SVG
-safety checks does not resolve this requirement.
+The logo is Anchor's trademark, used here to identify the service at the
+maintainer's direction. No open-source or reuse licence is claimed.
+Section 7 of [Anchor's terms of use](https://anchorbrowser.io/terms) reserves
+rights in the logo and requires written consent for reuse of site materials;
+the maintainer's decision is not a grant of permission from Anchor.
