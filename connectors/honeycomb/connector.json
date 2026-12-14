@@ -1,0 +1,81 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "honeycomb",
+  "display_name": "Honeycomb",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.honeycomb.io",
+  "description": "Query Honeycomb telemetry and inspect boards, markers, triggers and SLOs in the US region",
+  "long_description": "Use a US Honeycomb Configuration Key to explore datasets, define queries and read markers, boards, triggers and service level objectives. Enterprise teams can also run queries and fetch results; SLO reads need Pro or Enterprise. Saving or testing the token reads its type and permissions from GET /1/auth. Sprites blocks ingestion, configuration changes outside query creation, and account administration.",
+  "website_url": "https://ui.honeycomb.io/",
+  "auth": {"header": "x-honeycomb-team"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/1/auth"},
+    {"methods": ["GET"], "pattern": "/1/datasets"},
+    {"methods": ["GET"], "pattern": "/1/datasets/:dataset"},
+    {"methods": ["POST"], "pattern": "/1/queries/:dataset"},
+    {"methods": ["GET"], "pattern": "/1/queries/:dataset/:query_id"},
+    {"methods": ["POST"], "pattern": "/1/query_results/:dataset"},
+    {"methods": ["GET"], "pattern": "/1/query_results/:dataset/:result_id"},
+    {"methods": ["GET"], "pattern": "/1/markers/:dataset"},
+    {"methods": ["GET"], "pattern": "/1/boards"},
+    {"methods": ["GET"], "pattern": "/1/boards/:board_id"},
+    {"methods": ["GET"], "pattern": "/1/triggers/:dataset"},
+    {"methods": ["GET"], "pattern": "/1/triggers/:dataset/:trigger_id"},
+    {"methods": ["GET"], "pattern": "/1/slos/:dataset"},
+    {"methods": ["GET"], "pattern": "/1/slos/:dataset/:slo_id"}
+  ],
+  "forward_response_headers": ["ratelimit", "ratelimit-policy", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/1/auth",
+    "label": "key permissions",
+    "expect": [
+      ["id", "text"],
+      ["type", "eq", "configuration"],
+      ["api_key_access", "map"],
+      ["environment", "map"],
+      ["team", "map"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Check the key's permissions", "path": "/1/auth"},
+    {"title": "List datasets and their slugs", "path": "/1/datasets"},
+    {"title": "List markers; replace DATASET with the dataset slug", "path": "/1/markers/DATASET"},
+    {
+      "title": "Define an event count for the last hour; replace DATASET",
+      "method": "POST",
+      "path": "/1/queries/DATASET",
+      "json": {"calculations": [{"op": "COUNT"}], "time_range": 3600},
+      "notes": ["This creates a query without running it. Use the returned id as QUERY_ID."]
+    },
+    {
+      "title": "Run the query (Enterprise); replace DATASET and QUERY_ID",
+      "method": "POST",
+      "path": "/1/query_results/DATASET",
+      "json": {"query_id": "QUERY_ID"},
+      "notes": ["Use the returned id as RESULT_ID. Each POST starts a new run."]
+    },
+    {"title": "Read results (Enterprise); replace DATASET and RESULT_ID", "path": "/1/query_results/DATASET/RESULT_ID", "notes": ["If complete is false, wait and repeat this GET. A failed run also returns 200, with complete true and an error field instead of data."]}
+  ],
+  "messages": {
+    "403": "Check your Honeycomb plan and the Configuration Key's permissions",
+    "429": "Honeycomb rate limit reached; wait for Retry-After before retrying"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["honeycomb", "observability", "tracing", "telemetry", "queries", "SLOs"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-amber-500/20",
+  "presentation": {
+    "tagline": "Investigate Honeycomb telemetry without putting the token on your Sprite.",
+    "setup": "As a Team Owner in the US region, open Environments > Manage Environments, select your environment, then choose API Keys > Configuration > Create Configuration API Key. Grant only what the Sprite needs: Create Datasets lists datasets, Manage Queries and Columns defines queries, Run Queries runs them, and Manage Markers, Manage Public Boards, Manage Triggers and Manage SLOs read those resources. Copy the Token, not the Key ID. Ingest and Management Keys are unsupported.",
+    "key_label": "Configuration Key token",
+    "notices": [
+      {"title": "Billing", "body": "Honeycomb lists no per-call charge for the key check, resource reads, query definitions or query runs. None ingest billable events. Running queries and reading results through the Query Data API require Enterprise and count toward API rate limits."},
+      {"title": "Scope", "body": "Read key metadata, datasets, query definitions, query results, markers, boards, triggers and SLOs. Only `POST /1/queries/:dataset` (define a query) and `POST /1/query_results/:dataset` (run it) allow writes. No ingestion, deletes or administration. US region only (`api.honeycomb.io`)."},
+      {"title": "Dataset access", "body": "Running queries requires Manage Queries and Columns plus Run Queries. These permissions let the key query every dataset in the environment, including datasets restricted in the UI."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
