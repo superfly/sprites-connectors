@@ -1,0 +1,58 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "nango",
+  "display_name": "Nango",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.nango.dev",
+  "description": "List integrations and check connection status in a Nango Cloud environment",
+  "long_description": "Sprites sends your Nango Environment API key as a bearer token and keeps it off the Sprite. Saving or testing the key lists integrations. With the connections list scope, a Sprite can also inspect connection metadata, tags and errors. The gateway blocks individual lookups, proxy requests, function calls, writes and administration. Use only the custom list scopes below to keep provider credentials out of responses.",
+  "website_url": "https://app.nango.dev/",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/integrations"},
+    {"methods": ["GET"], "pattern": "/connections"}
+  ],
+  "forward_response_headers": ["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/integrations",
+    "label": "integrations",
+    "expect": [["data", "list"], ["data[].unique_key", "text"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "List integrations", "path": "/integrations"},
+    {"title": "Check up to ten connections for errors", "path": "/connections?limit=10"}
+  ],
+  "messages": {
+    "403": "Use a Nango Environment API key with the list scope for this resource",
+    "429": "Nango account rate limit reached; wait the number of seconds in Retry-After before retrying"
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": ["nango", "integrations", "connections", "connection errors"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Check integrations and connection errors without putting your Nango key on the Sprite.",
+    "setup": "In app.nango.dev, select your environment and open Environment Settings > API Keys > Create API Key. Choose Custom and grant only `environment:integrations:list` and `environment:connections:list`. Omit the second scope if you only need integrations.",
+    "key_label": "Environment API key",
+    "notices": [
+      {
+        "title": "Credentials",
+        "body": "Never use Full access or `_credentials` scopes. Nango can include client secrets or access and refresh tokens in lists with those permissions. The key check cannot verify your scopes."
+      },
+      {
+        "title": "Billing",
+        "body": "Nango lists no per-request fee for the integrations key check or either list route. Neither creates connections or runs functions. Response data may count toward your plan's outbound data transfer allowance."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /integrations` and `GET /connections` are forwarded. Connection IDs, metadata and tags can identify end users, including their email addresses. Saving or testing the key checks only integration access."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
