@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "calendly",
+  "display_name": "Calendly",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.calendly.com",
+  "description": "Read Calendly meetings, check availability and create single-use scheduling links",
+  "long_description": "Use a personal access token for a private Calendly integration. Saving or testing the token reads your current user profile. A Sprite can look up scheduled events, invitees and event types, check available slots and busy times, and read availability schedules. With the scheduling_links:write scope it can also create single-use links. The gateway blocks booking, cancellation, schedule changes and account administration.",
+  "website_url": "https://calendly.com/app/developer?tab=personal_access_tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/users/me"},
+    {"methods": ["GET"], "pattern": "/scheduled_events"},
+    {"methods": ["GET"], "pattern": "/scheduled_events/:event"},
+    {"methods": ["GET"], "pattern": "/scheduled_events/:event/invitees"},
+    {"methods": ["GET"], "pattern": "/scheduled_events/:event/invitees/:invitee"},
+    {"methods": ["GET"], "pattern": "/event_types"},
+    {"methods": ["GET"], "pattern": "/event_types/:id"},
+    {"methods": ["GET"], "pattern": "/event_type_available_times"},
+    {"methods": ["GET"], "pattern": "/event_type_availability_schedules"},
+    {"methods": ["GET"], "pattern": "/user_availability_schedules"},
+    {"methods": ["GET"], "pattern": "/user_availability_schedules/:id"},
+    {"methods": ["GET"], "pattern": "/user_busy_times"},
+    {"methods": ["POST"], "pattern": "/scheduling_links"}
+  ],
+  "forward_response_headers": ["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/users/me",
+    "label": "current user",
+    "expect": [
+      ["resource", "map"],
+      ["resource.uri", "prefix", "https://api.calendly.com/users/"],
+      ["title", "absent"],
+      ["message", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Find your user URI in resource.uri", "path": "/users/me"},
+    {
+      "title": "List your meetings; replace USER_ID with the last part of your user URI",
+      "path": "/scheduled_events?user=https%3A%2F%2Fapi.calendly.com%2Fusers%2FUSER_ID"
+    },
+    {"title": "List invitees; replace EVENT_ID", "path": "/scheduled_events/EVENT_ID/invitees"},
+    {
+      "title": "List your event types; replace USER_ID",
+      "path": "/event_types?user=https%3A%2F%2Fapi.calendly.com%2Fusers%2FUSER_ID"
+    },
+    {
+      "title": "Create a single-use scheduling link; replace EVENT_TYPE_ID",
+      "method": "POST",
+      "path": "/scheduling_links",
+      "json": {"max_event_count": 1, "owner": "https://api.calendly.com/event_types/EVENT_TYPE_ID", "owner_type": "EventType"},
+      "notes": ["Requires scheduling_links:write. Anyone with the link can use it to book once."]
+    }
+  ],
+  "messages": {
+    "403": "Check your Calendly permissions and token scopes. The token check requires users:read.",
+    "429": "Calendly rate limit reached. Wait the number of seconds in X-RateLimit-Reset before retrying."
+  },
+  "discovery": {"categories": ["productivity"], "keywords": ["calendly", "scheduling", "meetings", "invitees", "availability", "booking links"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-blue-500/20",
+  "presentation": {
+    "tagline": "Find open times and share Calendly links without putting your token on the Sprite.",
+    "setup": "In Calendly, go to Profile menu > Developer > Personal access tokens. Create a dedicated token with users:read for the check. Add scheduled_events:read for meetings and invitees, event_types:read for event types and available slots, availability:read for schedules and busy times, and scheduling_links:write only to create links. Enter the emailed code and copy the token before leaving the page. Calendly shows it once.",
+    "key_label": "Personal access token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Calendly lists no per-call charge for the token check, reads or single-use link creation. All count toward your per-user limit of 50 requests per minute on Free or 500 on paid plans."
+      },
+      {
+        "title": "Scope",
+        "body": "GET only for `/users/me`, scheduled events and their invitees, event types, available times, event type and user availability schedules, and user busy times. The only write is `POST /scheduling_links`, which creates a single-use link without booking a meeting."
+      },
+      {
+        "title": "Private data",
+        "body": "Admin tokens can expose meetings across your organization. Invitee records can include email addresses, answers and links to cancel or reschedule. Treat those links as private."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
