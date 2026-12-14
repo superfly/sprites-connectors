@@ -11,11 +11,14 @@ Community submission (`owner: community`), not submitted by Discord.
   [Reset Token](https://docs.discord.com/developers/quick-start/getting-started)
   replaces the existing token. Paste only the token into Sprites.
 - Discord requires a [User-Agent](https://docs.discord.com/developers/reference#user-agent)
-  of the form `DiscordBot (URL, version)`. The manifest adds it to the probe
-  and allows callers to supply it. The example shows the curl flag in notes
-  because example header values cannot contain spaces. The probe script also
-  sets `Sprites-API-Gateway`; reviewers should check how the live gateway
-  handles the two values.
+  of the form `DiscordBot (URL, version)`. The manifest allows callers to
+  supply it; the example shows the curl flag in notes because example header
+  values cannot contain spaces. The probe sends only the gateway's own
+  `Sprites-API-Gateway` User-Agent: the gateway adds that header before any
+  `test_request_headers`, so setting `user-agent` there would send two
+  User-Agent headers. Discord answered 401 rather than a Cloudflare block to
+  `Sprites-API-Gateway` alone. Reviewers should check whether the live
+  gateway passes a Sprite's `User-Agent` through or adds its own beside it.
 - [Rate limits](https://docs.discord.com/developers/topics/rate-limits) apply
   per route and globally. The gateway passes back `Retry-After` and the
   `X-RateLimit-*` limit, remaining, reset, reset-after, bucket, global and
