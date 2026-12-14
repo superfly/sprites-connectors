@@ -32,7 +32,11 @@ object with a non-empty string `merchant.id` and no `errors`.
 | `GET /v2/payments` | [List payments](https://developer.squareup.com/reference/square/payments-api/list-payments) |
 | `GET /v2/payments/:payment_id` | [Get payment](https://developer.squareup.com/reference/square/payments-api/get-payment) |
 
-- Invoice IDs such as `inv:0-…` need `:` in `path_param`. List invoices
+- Invoice IDs such as `inv:0-…` contain `:`, and Square's
+  [Get invoice](https://developer.squareup.com/reference/square/invoices-api/get-invoice)
+  example percent-encodes it (`inv%3A0-…`), so `path_param` adds `:` and `%`
+  to the default set. Encoded separators are still refused by the gateway's
+  safe-path rule. List invoices
   takes `location_id` in the query. Order search takes location IDs in a
   JSON body and is the only POST.
 - [Square-Version](https://developer.squareup.com/docs/build-basics/versioning)
