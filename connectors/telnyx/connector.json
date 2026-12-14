@@ -7,13 +7,12 @@
   "owner": "community",
   "base_url": "https://api.telnyx.com",
   "description": "Send SMS and MMS, place calls and check delivery, call and verification status",
-  "long_description": "The gateway sends your Telnyx API key as a bearer token and keeps it off your Sprite. Saving, replacing or testing the key lists at most one phone number. A Sprite can list numbers and messaging profiles, send real messages, dial calls and look up messages, calls and verifications. Number purchases, configuration changes, billing, usage and account management are excluded.",
+  "long_description": "The gateway sends your Telnyx API key as a bearer token and keeps it off your Sprite. Saving, replacing or testing the key lists at most one phone number. A Sprite can list phone numbers, send real messages, dial calls and look up messages, calls and verifications. Messaging profiles (which carry a v1 API secret), number purchases, configuration changes, billing, usage and account management are excluded.",
   "website_url": "https://portal.telnyx.com/#/app/api-keys",
   "auth": "bearer",
   "path_param": "\\A[A-Za-z0-9_:-]+\\z",
   "allowed_paths": [
     {"methods": ["GET"], "pattern": "/v2/phone_numbers"},
-    {"methods": ["GET"], "pattern": "/v2/messaging_profiles"},
     {"methods": ["POST"], "pattern": "/v2/messages"},
     {"methods": ["GET"], "pattern": "/v2/messages/:id"},
     {"methods": ["POST"], "pattern": "/v2/calls"},
@@ -29,7 +28,6 @@
   },
   "examples": [
     {"title": "List phone numbers", "path": "/v2/phone_numbers"},
-    {"title": "List messaging profiles", "path": "/v2/messaging_profiles"},
     {
       "title": "Send an SMS (charges apply); replace FROM_NUMBER and TO_NUMBER",
       "method": "POST",
@@ -66,7 +64,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only `GET /v2/phone_numbers`, `GET /v2/messaging_profiles`, `POST /v2/messages`, `GET /v2/messages/:id`, `POST /v2/calls`, `GET /v2/calls/:call_control_id` and `GET /v2/verifications/:verification_id` are forwarded. The Sprite can contact real recipients and read message content. It cannot manage keys, billing or account settings."
+        "body": "Only `GET /v2/phone_numbers`, `POST /v2/messages`, `GET /v2/messages/:id`, `POST /v2/calls`, `GET /v2/calls/:call_control_id` and `GET /v2/verifications/:verification_id` are forwarded. The Sprite can contact real recipients and read message content. It cannot read messaging profiles, which hold a v1 API secret, or manage keys, billing or account settings."
       }
     ],
     "mark_svg": {"file": "mark.svg"}

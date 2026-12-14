@@ -18,7 +18,6 @@ to 60 seconds. The gateway allows 120 seconds for response headers.
 | Route | Telnyx reference |
 | --- | --- |
 | `GET /v2/phone_numbers` | [List phone numbers](https://developers.telnyx.com/api-reference/phone-number-configurations/list-phone-numbers) |
-| `GET /v2/messaging_profiles` | [List messaging profiles](https://developers.telnyx.com/api-reference/profiles/list-messaging-profiles) |
 | `POST /v2/messages` | [Send a message](https://developers.telnyx.com/api-reference/messages/send-a-message) |
 | `GET /v2/messages/:id` | [Retrieve a message](https://developers.telnyx.com/api-reference/messages/retrieve-a-message) |
 | `POST /v2/calls` | [Dial](https://developers.telnyx.com/api-reference/call-commands/dial) |
@@ -27,9 +26,12 @@ to 60 seconds. The gateway allows 120 seconds for response headers.
 
 `path_param` adds `:` for Telnyx call control IDs such as `v3:…`.
 The connector excludes API keys, balance, billing, usage, members, users
-and account settings. It also excludes number orders and releases, profile
-changes, active call commands and verification sends or code submissions
-to avoid extra charges or changes to existing resources and sign-in flows.
+and account settings. It excludes
+[messaging profiles](https://developers.telnyx.com/api-reference/profiles/list-messaging-profiles)
+because each one returns a `v1_secret` for authenticating to API v1.
+It also excludes number orders and releases, profile changes, active call
+commands and verification sends or code submissions to avoid extra charges
+or changes to existing resources and sign-in flows.
 
 [Rate limits](https://developers.telnyx.com/docs/development/api-fundamentals/reliability/rate-limiting)
 vary by endpoint and region. The gateway forwards `Retry-After`,
@@ -49,7 +51,7 @@ reviewers should check that successful responses omit it.
 
 On 2026-12-14, `BOGUS=not-a-real-key node scripts/probe.mjs telnyx --key-env BOGUS`
 returned HTTP 401, classified `invalid_api_key`. Curl with the same made-up
-key returned 401 and error `10009` (Authentication failed) on all seven
+key returned 401 and error `10009` (Authentication failed) on all six
 routes, using dummy IDs and empty JSON objects for POSTs.
 
 **Not run with a real key.** None was available. The assertions follow
