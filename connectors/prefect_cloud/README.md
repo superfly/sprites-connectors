@@ -35,9 +35,12 @@ workspace list supplies both UUIDs. All six workspace reads require `see_flows`.
 | `POST W/task_runs/filter` | [Read Task Runs](https://api.prefect.cloud/api/openapi.json#/paths/~1api~1accounts~1%7Baccount_id%7D~1workspaces~1%7Bworkspace_id%7D~1task_runs~1filter/post) |
 | `GET W/task_runs/:id` | [Read Task Run](https://api.prefect.cloud/api/openapi.json#/paths/~1api~1accounts~1%7Baccount_id%7D~1workspaces~1%7Bworkspace_id%7D~1task_runs~1%7Bid%7D/get) |
 
-The POSTs only filter records. Run details may include parameters and state
-messages. No run creation, retries, cancellation, state changes or deletion:
-these can start work or disrupt workflows. Logs, blocks, variables and
+The POSTs only filter records. Flow run responses include `parameters`,
+`job_variables` (per-run overrides of the work pool's job template, which
+[can set environment variables](https://docs.prefect.io/v3/how-to-guides/deployments/customize-job-variables))
+and `state.message` and `state.data`; the Scope notice says so. No run
+creation, retries, cancellation, state changes or deletion: these can start
+work or disrupt workflows. Logs, blocks, variables and
 deployments are outside this scope and can expose application data or
 configuration. No API keys, sessions, users, memberships, billing, account or
 workspace administration.

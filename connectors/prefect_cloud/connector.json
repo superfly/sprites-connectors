@@ -55,7 +55,7 @@
     "setup": "In Prefect Cloud, open the account and workspace menu in the left sidebar. Under your name, select API Keys, then Create API Key. Use a user key because the check reads your user profile.",
     "notices": [
       {"title": "Billing", "body": "Saving or testing a key makes one profile request. Prefect lists no per-request fee for the check or forwarded reads. Each workspace query uses one request against your account's API rate limit. No call starts compute."},
-      {"title": "Scope", "body": "A Sprite can read your profile, including email (`GET /api/me/`), and list workspaces (`GET /api/me/workspaces`). Within any workspace you can access, it can call `POST /filter` and `GET /:id` under `flows`, `flow_runs` and `task_runs`. Filters only read data. Run details can include parameters and state messages."}
+      {"title": "Scope", "body": "A Sprite can read your profile, including email (`GET /api/me/`), and list workspaces (`GET /api/me/workspaces`). In any workspace you can access, under `/api/accounts/:account_id/workspaces/:workspace_id`, it can call `POST flows/filter`, `POST flow_runs/filter` and `POST task_runs/filter`, and `GET flows/:id`, `GET flow_runs/:id` and `GET task_runs/:id`. Filters only read data. Flow run responses include parameters, job variable overrides (which can set environment variables), state messages and state data. Nothing that starts, changes or deletes runs is forwarded, and neither are logs, deployments, blocks, variables, API keys or account settings."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
