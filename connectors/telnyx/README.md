@@ -13,7 +13,10 @@ Only the two production POST routes can initiate contact. Both incur
 [charges](https://telnyx.com/pricing.md): messaging rates and carrier fees
 for sends, Voice API and trunking rates for calls. The other routes are
 read-only. The dial example limits ringing to 30 seconds and the call leg
-to 60 seconds. The gateway allows 120 seconds for response headers.
+to 60 seconds. Active call commands, hangup included, are not forwarded,
+and Telnyx ends an answered call leg after 14,400 seconds (4 hours) by
+default, so the Billing notice tells users to set `time_limit_secs`. The
+gateway allows 120 seconds for response headers.
 
 | Route | Telnyx reference |
 | --- | --- |

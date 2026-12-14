@@ -60,7 +60,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "The key check and other GET requests incur no messaging or calling charges. Sending SMS or MMS costs money; rates depend on destination, message type, SMS segments and carrier fees. Calls incur per-minute Voice API and SIP trunking charges. Optional features can cost extra."
+        "body": "The key check and other GET requests incur no messaging or calling charges. Sending SMS or MMS costs money; rates depend on destination, message type, SMS segments and carrier fees. Calls incur per-minute Voice API and SIP trunking charges. This connector cannot hang up a call, so an answered call runs until the other side or your Call Control application ends it, or for up to 4 hours unless `time_limit_secs` is set. Optional features can cost extra."
       },
       {
         "title": "Scope",
