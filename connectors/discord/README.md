@@ -80,6 +80,9 @@ the assertions follow the documented response. No fixture was recorded.
 
 ## Icons
 
-Both files use the [Simple Icons Discord path](https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/discord.svg),
-in Discord blurple `#5865F2` for `icon.svg` and `currentColor` for `mark.svg`.
-The Discord logo is a trademark, used to identify the service; no licence claimed.
+Both files use the [Simple Icons Discord path](https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/discord.svg)
+(simple-icons 15.22.0), in Discord blurple `#5865F2` for `icon.svg` and
+`currentColor` for `mark.svg`. Simple Icons lists Discord's
+[branding page](https://discord.com/branding) as the source and records no
+licence for this icon. The Discord logo is a trademark, used to identify the
+service; no licence claimed.
