@@ -46,7 +46,7 @@
       },
       {
         "title": "Billing",
-        "body": "Nango lists no per-request fee for the integrations key check or either list route. Neither creates connections or runs functions. Response data may count toward your plan's outbound data transfer allowance."
+        "body": "Nango charges no per-request fee for the integrations key check or either list route, and neither creates connections or runs functions. Nango bills data it sends to your backend as data transfer, so every response counts toward your plan's allowance: 10 GB a month on the free plan, then $0.50 per GB on pay-as-you-go."
       },
       {
         "title": "Scope",

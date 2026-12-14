@@ -29,7 +29,8 @@ Community submission (`owner: community`), not submitted by Nango.
   apply per account. Sprites forwards `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
   `X-RateLimit-Reset` (Unix time) and `Retry-After` (seconds on 429).
   [Pricing](https://nango.dev/pricing) lists no per-call fee for the probe or
-  list requests. Outbound data may count toward transfer usage.
+  list requests. Its FAQ counts data sent from Nango to your backend as data
+  transfer (10 GB a month free, then $0.50 per GB), so every response counts.
 - Left out: individual integration and connection reads can return credentials.
   The proxy, tools, actions and syncs can call external services or change data;
   records expose synced content. Connect sessions, all writes, key, environment,
