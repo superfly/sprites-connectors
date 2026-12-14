@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "buildkite",
+  "display_name": "Buildkite",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.buildkite.com",
+  "description": "Check Buildkite pipelines and investigate failed builds and jobs",
+  "long_description": "A Sprite can find pipelines, check build status and read jobs and their logs. Sprites keeps your API access token off the Sprite and checks it by reading the current token's metadata when you save or test it. The connector cannot start builds, retry jobs, change pipelines or manage your account.",
+  "website_url": "https://buildkite.com/user/api-access-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v2/access-token"},
+    {"methods": ["GET"], "pattern": "/v2/organizations"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines/:pipeline"},
+    {"methods": ["GET"], "pattern": "/v2/builds"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/builds"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines/:pipeline/builds"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines/:pipeline/builds/:number"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines/:pipeline/builds/:number/jobs"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines/:pipeline/builds/:number/jobs/:job"},
+    {"methods": ["GET"], "pattern": "/v2/organizations/:org/pipelines/:pipeline/builds/:number/jobs/:job/log"}
+  ],
+  "forward_response_headers": [
+    "link",
+    "ratelimit-remaining", "ratelimit-reset",
+    "ratelimit-user-remaining", "ratelimit-user-reset",
+    "ratelimit-deepbuildslist-remaining", "ratelimit-deepbuildslist-reset"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v2/access-token",
+    "label": "token details",
+    "expect": [["uuid", "text"], ["scopes", "list"], ["message", "absent"]]
+  },
+  "examples": [
+    {"title": "List organizations", "path": "/v2/organizations"},
+    {"title": "List pipelines; replace ORG", "path": "/v2/organizations/ORG/pipelines"},
+    {"title": "Check recent builds; replace ORG and PIPELINE", "path": "/v2/organizations/ORG/pipelines/PIPELINE/builds?exclude_jobs=true&per_page=10"},
+    {"title": "List jobs; replace ORG, PIPELINE and NUMBER", "path": "/v2/organizations/ORG/pipelines/PIPELINE/builds/NUMBER/jobs"},
+    {"title": "Read a job log; replace ORG, PIPELINE, NUMBER and JOB_ID", "path": "/v2/organizations/ORG/pipelines/PIPELINE/builds/NUMBER/jobs/JOB_ID/log"}
+  ],
+  "messages": {
+    "403": "Check the Buildkite token's scopes and organization access",
+    "404": "Check the organization and pipeline slugs, build number and job ID",
+    "429": "Buildkite rate limit reached. Wait the number of seconds in the exhausted quota's reset header before retrying."
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": ["buildkite", "ci", "continuous integration", "pipelines", "builds", "jobs", "logs"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#14CC80]/20",
+  "presentation": {
+    "tagline": "Investigate Buildkite failures from a Sprite without putting your token on it.",
+    "setup": "In Buildkite, open Personal Settings > API Access Tokens and create a token. Keep the credential type Token (a Public Key credential has no token to paste), select the organization you need and copy the token now. Buildkite only shows it once. Under REST API Scopes, grant read_builds for builds and jobs, read_pipelines for pipelines, read_organizations for organizations and read_build_logs only if you need logs.",
+    "key_label": "API access token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a token and reading Buildkite data have no separate per-request charge. API rate limits apply. None of these calls starts a job or spends build minutes."
+      },
+      {
+        "title": "Scope",
+        "body": "GET only: current token metadata (including the owner's name and email), organizations, pipelines, builds, jobs and job logs. Logs may contain sensitive output. A successful token check does not guarantee access to any particular resource."
+      }
+    ],
+    "usage_notes": [
+      "Use the organization and pipeline slugs, the pipeline's build number and the job UUID. For build status alone, add `exclude_jobs=true`.",
+      "For paginated results, copy the next page's query string from the Link header or jobs response onto the same gateway URL."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

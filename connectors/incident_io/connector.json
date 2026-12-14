@@ -1,0 +1,73 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "incident_io",
+  "display_name": "incident.io",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.incident.io",
+  "description": "Investigate incidents and alerts, check on-call schedules and look up catalog entries",
+  "long_description": "Use a Sprite to follow incident updates, check severities and alerts, see who is on call and look up services in the incident.io catalog. Sprites keeps your API key off the Sprite and checks it with GET /v1/identity when you save or test it. The connector only reads data your key can access. It cannot change incidents, page responders or manage your account.",
+  "website_url": "https://app.incident.io/~/settings/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/identity"},
+    {"methods": ["GET"], "pattern": "/v2/incidents"},
+    {"methods": ["GET"], "pattern": "/v2/incidents/:id"},
+    {"methods": ["GET"], "pattern": "/v2/incident_updates"},
+    {"methods": ["GET"], "pattern": "/v1/severities"},
+    {"methods": ["GET"], "pattern": "/v1/severities/:id"},
+    {"methods": ["GET"], "pattern": "/v2/alerts"},
+    {"methods": ["GET"], "pattern": "/v2/alerts/:id"},
+    {"methods": ["GET"], "pattern": "/v2/schedules"},
+    {"methods": ["GET"], "pattern": "/v2/schedules/:id"},
+    {"methods": ["GET"], "pattern": "/v2/schedule_entries"},
+    {"methods": ["GET"], "pattern": "/v3/catalog_types"},
+    {"methods": ["GET"], "pattern": "/v3/catalog_entries"},
+    {"methods": ["GET"], "pattern": "/v3/catalog_entries/:id"}
+  ],
+  "forward_response_headers": ["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-used", "x-ratelimit-reset", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/identity",
+    "label": "API key identity",
+    "expect": [
+      ["identity", "map"],
+      ["identity.name", "text"],
+      ["identity.roles", "list"],
+      ["errors", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Show the key's name and permissions", "path": "/v1/identity"},
+    {"title": "List up to ten incidents", "path": "/v2/incidents?page_size=10"},
+    {"title": "Read updates for an incident; replace INCIDENT_ID", "path": "/v2/incident_updates?incident_id=INCIDENT_ID"},
+    {"title": "List up to ten alerts", "path": "/v2/alerts?page_size=10"},
+    {"title": "List on-call schedules", "path": "/v2/schedules"},
+    {"title": "Read on-call shifts; replace SCHEDULE_ID", "path": "/v2/schedule_entries?schedule_id=SCHEDULE_ID"},
+    {"title": "List catalog types", "path": "/v3/catalog_types"},
+    {"title": "List entries for a catalog type; replace CATALOG_TYPE_ID", "path": "/v3/catalog_entries?catalog_type_id=CATALOG_TYPE_ID&page_size=10"}
+  ],
+  "messages": {
+    "403": "Check that your incident.io key has permission to read this resource",
+    "429": "incident.io rate limit reached; wait the number of seconds in Retry-After before retrying"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["incident.io", "incident response", "alerts", "on-call", "service catalog"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#F25533]/20",
+  "presentation": {
+    "tagline": "Follow incidents and check who is on call without putting your incident.io key on a Sprite.",
+    "setup": "In incident.io, open Settings → API keys and create a key. Choose View data for public incidents, View on-call resources for alerts and schedules, or View catalog for catalog lookups. Grant only the permissions you need. Copy the token when it appears, as incident.io shows it only once.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key calls `GET /v1/identity`. incident.io lists no per-request charge for it or for these read-only calls, but API access is only included on the Team, Pro and Enterprise plans, not Basic. Every call counts toward API rate limits. The default is 1,200 requests per minute per key. Listing incidents has a lower limit of 60 per minute."
+      },
+      {
+        "title": "Scope",
+        "body": "Read the key's identity, incidents, incident updates, severities, alerts, schedules, schedule entries, catalog types and catalog entries. A key with View all incident data can expose private incidents. The gateway blocks all writes and access to key management, users, roles, billing and account settings."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
