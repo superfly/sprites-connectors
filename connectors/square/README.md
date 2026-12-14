@@ -64,7 +64,6 @@ The success assertions follow Square's documented response. There is no fixture.
 
 ## Icons
 
-The [Square logo from Simple Icons v14](https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/square.svg)
-([CC0 1.0](https://cdn.jsdelivr.net/npm/simple-icons@v14/LICENSE.md)) uses
-`#3E4348` in `icon.svg` and `currentColor` in `mark.svg`. Square's trademark
+Both files use the `LogoJewel` path from [Square's homepage](https://squareup.com/us/en),
+in the original black for `icon.svg` and `currentColor` for `mark.svg`. Square's trademark
 identifies the service; no trademark licence is claimed.
