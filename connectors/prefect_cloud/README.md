@@ -47,8 +47,11 @@ workspace administration.
 
 - [Pricing](https://www.prefect.io/pricing) lists no per-call fee for the
   probe or reads. [Rate limits](https://docs.prefect.io/v3/concepts/rate-limits)
-  vary by plan. Each orchestration read counts once against the account's API
-  Requests bucket. Prefect returns 429 with `Retry-After`, which is forwarded.
+  vary by plan (625 a minute on Hobby). Each orchestration read counts once
+  against the account's API Requests bucket, which also counts the account's
+  workers and run state transitions, so the Billing notice warns that heavy
+  polling can slow them. Prefect returns 429 with `Retry-After`, which is
+  forwarded.
 - HTTP errors use `detail`. The OpenAPI 422 responses also allow
   `exception_message`, sometimes with `exception_detail` and `request_body`.
   A bad key returns 401, so the default classification needs no extra rule.
