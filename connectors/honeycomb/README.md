@@ -39,8 +39,9 @@ requires Enterprise. Manage Queries and Columns plus Run Queries grants access
 to **every dataset in the environment**, even those restricted in the UI.
 Query creation validates the definition. Creating a result runs it asynchronously
 over data from the last seven days, with a 10-second execution limit. Poll by
-result ID until `complete` is true. Honeycomb limits result creation to 10/minute
-or 1/minute with relational fields.
+result ID until `complete` is true. A failed run also returns 200, with
+`complete: true` and an `error` field in place of `data`. Honeycomb limits
+result creation to 10/minute or 1/minute with relational fields.
 
 Sprites forwards [rate limit headers](https://docs.honeycomb.io/api/rate-limit)
 `RateLimit`, `RateLimit-Policy` and `Retry-After` when present. Wait on 429.

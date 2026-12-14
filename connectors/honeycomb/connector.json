@@ -58,7 +58,7 @@
       "json": {"query_id": "QUERY_ID"},
       "notes": ["Use the returned id as RESULT_ID. Each POST starts a new run."]
     },
-    {"title": "Read results (Enterprise); replace DATASET and RESULT_ID", "path": "/1/query_results/DATASET/RESULT_ID", "notes": ["If complete is false, wait and repeat this GET."]}
+    {"title": "Read results (Enterprise); replace DATASET and RESULT_ID", "path": "/1/query_results/DATASET/RESULT_ID", "notes": ["If complete is false, wait and repeat this GET. A failed run also returns 200, with complete true and an error field instead of data."]}
   ],
   "messages": {
     "403": "Check your Honeycomb plan and the Configuration Key's permissions",
