@@ -39,7 +39,7 @@
     {"title": "List catalog items", "path": "/v2/catalog/list?types=ITEM"},
     {"title": "Find orders at one location; replace LOCATION_ID", "method": "POST", "path": "/v2/orders/search", "json": {"location_ids": ["LOCATION_ID"], "limit": 10}},
     {"title": "List invoices for a location; replace LOCATION_ID", "path": "/v2/invoices?location_id=LOCATION_ID"},
-    {"title": "List recent payments", "path": "/v2/payments?limit=10"}
+    {"title": "List recent payments", "path": "/v2/payments?limit=10", "notes": ["Without `location_id`, Square returns only the main location's payments from the past year."]}
   ],
   "messages": {
     "429": "Square rate limit reached; wait longer between retries"
