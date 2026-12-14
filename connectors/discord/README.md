@@ -23,6 +23,11 @@ Community submission (`owner: community`), not submitted by Discord.
   per route and globally. The gateway passes back `Retry-After` and the
   `X-RateLimit-*` limit, remaining, reset, reset-after, bucket, global and
   scope headers. On 429 wait for `Retry-After` or `retry_after` seconds.
+  Discord also [restricts an IP address](https://docs.discord.com/developers/topics/rate-limits#invalid-request-limit-aka-cloudflare-bans)
+  for a while after 10,000 responses with status 401, 403 or 429 in 10
+  minutes. Every user's requests leave from the gateway's IP addresses, so
+  bad tokens, failed key checks and missing channel permissions across all
+  Sprites users count toward one limit.
 - [HTTP errors](https://docs.discord.com/developers/topics/opcodes-and-status-codes#http)
   include 401 for missing or invalid authentication, 403 for insufficient
   permissions and 404 for missing resources. [Error bodies](https://docs.discord.com/developers/reference#error-messages)
