@@ -19,7 +19,7 @@ Community submission (`owner: community`), not submitted by Nango.
   A single metadata read needs no resource ID, runs no functions and avoids
   enumerating end users. A 200 must have a `data` array (possibly empty), a
   nonempty `unique_key` on each integration and no `error`.
-- [GET /connections](https://nango.dev/docs/reference/backend/http-api/connection/list)
+- [GET /connections](https://nango.dev/docs/reference/backend/http-api/connections/list)
   lists connection IDs, providers, metadata, tags and errors. Tags can contain
   email addresses. The probe does not test this separate permission.
 - Errors use `{"error":{"code":"...","message":"..."}}`. A bad key gives
@@ -41,8 +41,10 @@ Community submission (`owner: community`), not submitted by Nango.
 On 2026-12-14 `node scripts/probe.mjs nango --key-env BOGUS` classified a
 made-up key as `invalid_api_key` (HTTP 401). With the same key, curl returned
 401 `invalid_secret_key_format` on both `GET /integrations` and `GET /connections`.
-No real key was available. The probe has not been run with a real key; the
-assertions follow the documented response. `node scripts/check-connectors.mjs nango`
+A made-up key in UUID form got 401 `unknown_account` on both routes and the
+probe also classified it `invalid_api_key`. No real key was available. The
+probe has not been run with a real key; the assertions follow the documented
+response. `node scripts/check-connectors.mjs nango`
 and the ajv draft 2020 schema check passed.
 
 ## Icons
