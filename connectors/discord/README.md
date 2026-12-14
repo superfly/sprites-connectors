@@ -17,8 +17,9 @@ Community submission (`owner: community`), not submitted by Discord.
   `Sprites-API-Gateway` User-Agent: the gateway adds that header before any
   `test_request_headers`, so setting `user-agent` there would send two
   User-Agent headers. Discord answered 401 rather than a Cloudflare block to
-  `Sprites-API-Gateway` alone. Reviewers should check whether the live
-  gateway passes a Sprite's `User-Agent` through or adds its own beside it.
+  `Sprites-API-Gateway` alone. For forwarded requests, the gateway's
+  processed mode appends its own User-Agent after the caller's value.
+  Discord's handling of both values has not been tested with a real token.
 - [Rate limits](https://docs.discord.com/developers/topics/rate-limits) apply
   per route and globally. The gateway passes back `Retry-After` and the
   `X-RateLimit-*` limit, remaining, reset, reset-after, bucket, global and
@@ -80,9 +81,7 @@ the assertions follow the documented response. No fixture was recorded.
 
 ## Icons
 
-Both files use the [Simple Icons Discord path](https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/discord.svg)
-(simple-icons 15.22.0), in Discord blurple `#5865F2` for `icon.svg` and
-`currentColor` for `mark.svg`. Simple Icons lists Discord's
-[branding page](https://discord.com/branding) as the source and records no
-licence for this icon. The Discord logo is a trademark, used to identify the
-service; no licence claimed.
+Both files use the [symbol](https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e278299a53f5bf88615e90_Symbol.svg)
+from [Discord's branding page](https://discord.com/branding), in Discord blurple
+`#5865F2` for `icon.svg` and `currentColor` for `mark.svg`. The Discord logo
+is a trademark, used to identify the service; no licence claimed.
