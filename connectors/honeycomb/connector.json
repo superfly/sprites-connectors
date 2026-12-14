@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://api.honeycomb.io",
   "description": "Query Honeycomb telemetry and inspect boards, markers, triggers and SLOs in the US region",
-  "long_description": "Use a US Honeycomb Configuration Key to explore datasets, define queries and read markers, boards, triggers and service level objectives. Enterprise teams can also run queries and fetch results. Saving or testing the token reads its type and permissions from GET /1/auth. Sprites blocks ingestion, configuration changes outside query creation, and account administration.",
+  "long_description": "Use a US Honeycomb Configuration Key to explore datasets, define queries and read markers, boards, triggers and service level objectives. Enterprise teams can also run queries and fetch results; SLO reads need Pro or Enterprise. Saving or testing the token reads its type and permissions from GET /1/auth. Sprites blocks ingestion, configuration changes outside query creation, and account administration.",
   "website_url": "https://ui.honeycomb.io/",
   "auth": {"header": "x-honeycomb-team"},
   "allowed_paths": [

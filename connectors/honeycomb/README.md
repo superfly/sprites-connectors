@@ -35,8 +35,10 @@ are out of scope: Management Keys need a key ID and secret.
 
 [Pricing](https://www.honeycomb.io/pricing) lists no per-request fee for the
 probe or these routes. The [Query Data API](https://docs.honeycomb.io/api/openapi-public.yaml)
-requires Enterprise. Manage Queries and Columns plus Run Queries grants access
-to **every dataset in the environment**, even those restricted in the UI.
+requires Enterprise. The [SLO API](https://docs.honeycomb.io/api/slos/get-all-slos)
+requires Pro or Enterprise: other teams cannot grant Manage SLOs, and a key
+without it gets 401 on the SLO routes. Manage Queries and Columns plus Run
+Queries grants access to **every dataset in the environment**, even those restricted in the UI.
 Query creation validates the definition. Creating a result runs it asynchronously
 over data from the last seven days, with a 10-second execution limit. Poll by
 result ID until `complete` is true. A failed run also returns 200, with
