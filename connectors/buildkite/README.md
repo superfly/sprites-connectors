@@ -4,66 +4,74 @@ Community submission (`owner: community`), not submitted by Buildkite.
 
 ## Docs
 
-Sprites sends `Authorization: Bearer <token>` to `https://api.buildkite.com`
-([REST authentication](https://buildkite.com/docs/apis/rest-api#authentication)).
-Create a personal token in [Personal Settings > API Access Tokens](https://buildkite.com/user/api-access-tokens).
-Choose the target organization and copy the token when it appears. Buildkite
-only displays it once. Grant only the [scopes](https://buildkite.com/docs/apis/managing-api-tokens#token-scopes)
-you need: `read_organizations`, `read_pipelines`, `read_builds` (also covers
-jobs) and optionally `read_build_logs`. Logs can contain sensitive output.
+- Authentication: https://buildkite.com/docs/apis/rest-api#authentication.
+  Base URL `https://api.buildkite.com`, `Authorization: Bearer <token>`.
+  Tokens are created in Personal Settings > API Access Tokens
+  (https://buildkite.com/user/api-access-tokens), per
+  https://buildkite.com/docs/apis/managing-api-tokens. The credential type
+  must stay **Token**; the preview **Public Key** type registers an RSA key
+  and yields no bearer token. Each token is tied to one organization, chosen
+  under Organization Access, and Buildkite displays it only once.
+- Scopes: https://buildkite.com/docs/apis/managing-api-tokens#token-scopes.
+  The routes need `read_organizations`, `read_pipelines`, `read_builds`
+  (which also covers jobs) and, for logs only, `read_build_logs`. Logs can
+  contain sensitive output.
+- Probe: `GET /v2/access-token`, "Get the current token",
+  https://buildkite.com/docs/apis/rest-api/access-token#get-the-current-token.
+  It needs no scope and returns the token's `uuid`, `scopes`, `description`,
+  `created_at`, `expires_at` and owner `name` and `email`, without listing
+  resources or running a build. Asserts `uuid` is a non-empty string,
+  `scopes` is an array (possibly empty) and `message` (the error field) is
+  absent. A valid token passes without permission to read builds.
+- Routes, all `GET`:
+  - `/v2/organizations` and `/v2/organizations/:org`:
+    https://buildkite.com/docs/apis/rest-api/organizations
+  - `/v2/organizations/:org/pipelines` and `.../pipelines/:pipeline`:
+    https://buildkite.com/docs/apis/rest-api/pipelines
+  - `/v2/builds`, `/v2/organizations/:org/builds`,
+    `.../pipelines/:pipeline/builds` and `.../builds/:number`:
+    https://buildkite.com/docs/apis/rest-api/builds
+  - `.../builds/:number/jobs`, `.../jobs/:job` and `.../jobs/:job/log`:
+    https://buildkite.com/docs/apis/rest-api/jobs (List jobs, Get a job,
+    Get a job's log output)
+  - `/v2/access-token`, the probe.
 
-The gateway forwards [Link for pagination](https://buildkite.com/docs/apis/rest-api#pagination)
-and the remaining quota and reset headers for the organization, user and
-deep build listings. On [HTTP 429](https://buildkite.com/docs/apis/rest-api/rate-limits),
-Buildkite returns a JSON `message`. Wait the reset interval in seconds for
-the exhausted quota. Neither the probe nor the reads start billable jobs.
-
-### Routes
-
-| Route | Docs |
-| --- | --- |
-| `GET /v2/access-token` | [Current token](https://buildkite.com/docs/apis/rest-api/access-token#get-the-current-token) |
-| `GET /v2/organizations` | [List organizations](https://buildkite.com/docs/apis/rest-api/organizations#list-organizations) |
-| `GET /v2/organizations/:org` | [Get an organization](https://buildkite.com/docs/apis/rest-api/organizations#get-an-organization) |
-| `GET /v2/organizations/:org/pipelines` | [List pipelines](https://buildkite.com/docs/apis/rest-api/pipelines#list-pipelines) |
-| `GET /v2/organizations/:org/pipelines/:pipeline` | [Get a pipeline](https://buildkite.com/docs/apis/rest-api/pipelines#get-a-pipeline) |
-| `GET /v2/builds` | [List all builds](https://buildkite.com/docs/apis/rest-api/builds#list-all-builds) |
-| `GET /v2/organizations/:org/builds` | [Organization builds](https://buildkite.com/docs/apis/rest-api/builds#list-builds-for-an-organization) |
-| `GET /v2/organizations/:org/pipelines/:pipeline/builds` | [Pipeline builds](https://buildkite.com/docs/apis/rest-api/builds#list-builds-for-a-pipeline) |
-| `GET /v2/organizations/:org/pipelines/:pipeline/builds/:number` | [Get a build](https://buildkite.com/docs/apis/rest-api/builds#get-a-build) |
-| `GET /v2/organizations/:org/pipelines/:pipeline/builds/:number/jobs` | [List jobs](https://buildkite.com/docs/apis/rest-api/jobs#list-jobs) |
-| `GET /v2/organizations/:org/pipelines/:pipeline/builds/:number/jobs/:job` | [Get a job](https://buildkite.com/docs/apis/rest-api/jobs#get-a-job) |
-| `GET /v2/organizations/:org/pipelines/:pipeline/builds/:number/jobs/:job/log` | [Job log](https://buildkite.com/docs/apis/rest-api/jobs#get-a-jobs-log-output) |
-
-No writes: `DELETE /v2/access-token` would revoke the token, pipeline edits
-change CI configuration, and build or job actions can interrupt work or incur
-charges. The gateway excludes API settings, agent tokens, other keys, billing,
-members, invitations, users and account management. It also excludes job
-environment variables and remote sessions to avoid exposing runtime access.
-
-### Probe
-
-`GET /v2/access-token` reads just the current token's metadata, including
-the owner's name and email. It requires no scope and avoids listing resources
-or running a build. The documented 200 object must have non-empty `uuid` text,
-a `scopes` array (possibly empty) and no `message` error. A valid token can
-pass this check without permission to read builds.
+  Slugs, build numbers and job UUIDs fit the default `:param` rule.
+- Pagination: https://buildkite.com/docs/apis/rest-api#pagination, the `Link`
+  header, forwarded. List jobs pages with an `after` cursor in the body's
+  `links.next` instead.
+- Rate limits: https://buildkite.com/docs/apis/rest-api/rate-limits (200 per
+  minute per organization, 50 per user by default). The `RateLimit-*`,
+  `RateLimit-User-*` and `RateLimit-DeepBuildsList-*` remaining and reset
+  headers are forwarded. A 429 carries a JSON `message` and `scope`; wait the
+  matching reset header's seconds before retrying.
+- Billing: the probe and the reads start no jobs and use no build minutes,
+  and carry no separate per-request charge; only rate limits apply.
+- Errors are `{"message": "..."}`. A wrong token is 401, so no `errors` rule
+  is needed.
+- Left out on purpose: every write. `DELETE /v2/access-token` would revoke
+  the token, pipeline edits change CI configuration, and build or job
+  actions (create, cancel, rebuild, retry, unblock, reprioritize, log
+  deletion) can interrupt work or start billable jobs. Also left out: API
+  settings, agent tokens, other keys, billing, members, invitations, users
+  and account management, job environment variables (`read_job_env`) and
+  SSH or remote desktop sessions, which expose runtime access.
 
 ## Verification
 
-On 2026-12-14, `node scripts/probe.mjs buildkite --key-env BOGUS` classified
-a made-up token as `invalid_api_key`. All 12 GET routes returned HTTP 401
-with curl. The probe returned `{"message":"Authentication required. Please
+On 2026-12-14 `node scripts/probe.mjs buildkite --key-env BOGUS` with a
+made-up token returned HTTP 401 `{"message":"Authentication required. Please
 supply a valid API Access Token: https://buildkite.com/docs/apis/rest-api#authentication"}`
-without echoing the token. The default 401 handling needs no `errors` rule.
-
-**Not run with a real token.** No Buildkite token was available, so the
-assertions follow the documented response and there is no live fixture.
-`node scripts/check-connectors.mjs buildkite` and the ajv schema check passed.
+without echoing the token, and was classified `invalid_api_key`. All 12
+allowed routes also answered 401 to curl with a made-up token, while an
+undocumented path answered 404, confirming the paths exist. The probe has not
+been run with a real token; the assertions follow the documented response.
+`node scripts/check-connectors.mjs buildkite` and the ajv schema check pass.
 
 ## Icons
 
-Both icons use the paths from [Buildkite's documentation favicon](https://buildkite.com/docs/assets/favicon-D9ra2PHd.svg).
-`icon.svg` uses its fallback colors `#14CC80` and `#30F2A2` without the
-stylesheet. `mark.svg` uses `currentColor`. Buildkite trademark, used to
-identify the service; no licence claimed.
+Both icons use the paths from Buildkite's documentation favicon
+(https://buildkite.com/docs/assets/favicon-D9ra2PHd.svg). `icon.svg` uses
+its fallback colours `#14CC80` and `#30F2A2` without the stylesheet;
+`mark.svg` is the same paths in `currentColor`. The logo is Buildkite's
+trademark, used here to identify the service; no licence is claimed.
