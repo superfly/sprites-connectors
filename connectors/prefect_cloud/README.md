@@ -16,6 +16,16 @@ Community submission (`owner: community`), not submitted by Prefect.
   and both `exception_message` and `detail` are absent. The Sprite can also
   call this route and see the user's email. The workspace list returns an
   array, which cannot serve as the probe.
+- [Pricing](https://www.prefect.io/pricing) lists no per-call fee for the
+  probe or reads. [Rate limits](https://docs.prefect.io/v3/concepts/rate-limits)
+  vary by plan (625 a minute on Hobby). Each orchestration read counts once
+  against the account's API Requests bucket, which also counts the account's
+  workers and run state transitions, so the Billing notice warns that heavy
+  polling can slow them. Prefect returns 429 with `Retry-After`, which is
+  forwarded.
+- HTTP errors use `detail`. The OpenAPI 422 responses also allow
+  `exception_message`, sometimes with `exception_detail` and `request_body`.
+  A bad key returns 401, so the default classification needs no extra rule.
 
 ### Routes
 
@@ -40,21 +50,10 @@ The POSTs only filter records. Flow run responses include `parameters`,
 [can set environment variables](https://docs.prefect.io/v3/how-to-guides/deployments/customize-job-variables))
 and `state.message` and `state.data`; the Scope notice says so. No run
 creation, retries, cancellation, state changes or deletion: these can start
-work or disrupt workflows. Logs, blocks, variables and
-deployments are outside this scope and can expose application data or
-configuration. No API keys, sessions, users, memberships, billing, account or
-workspace administration.
-
-- [Pricing](https://www.prefect.io/pricing) lists no per-call fee for the
-  probe or reads. [Rate limits](https://docs.prefect.io/v3/concepts/rate-limits)
-  vary by plan (625 a minute on Hobby). Each orchestration read counts once
-  against the account's API Requests bucket, which also counts the account's
-  workers and run state transitions, so the Billing notice warns that heavy
-  polling can slow them. Prefect returns 429 with `Retry-After`, which is
-  forwarded.
-- HTTP errors use `detail`. The OpenAPI 422 responses also allow
-  `exception_message`, sometimes with `exception_detail` and `request_body`.
-  A bad key returns 401, so the default classification needs no extra rule.
+work or disrupt workflows. Logs, blocks, variables and deployments are
+outside this scope and can expose application data or configuration. No API
+keys, sessions, users, memberships, billing, account or workspace
+administration.
 
 ## Verification
 
