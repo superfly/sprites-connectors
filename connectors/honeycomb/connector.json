@@ -69,7 +69,7 @@
   "icon_bg_class": "bg-amber-500/20",
   "presentation": {
     "tagline": "Investigate Honeycomb telemetry without putting the token on your Sprite.",
-    "setup": "As a Team Owner in the US region, open Environments > Manage Environments, select your environment, then choose API Keys > Configuration > Create Configuration API Key. Grant only the permissions you need and copy the Token, not the Key ID. Ingest and Management Keys are unsupported.",
+    "setup": "As a Team Owner in the US region, open Environments > Manage Environments, select your environment, then choose API Keys > Configuration > Create Configuration API Key. Grant only what the Sprite needs: Create Datasets lists datasets, Manage Queries and Columns defines queries, Run Queries runs them, and Manage Markers, Manage Public Boards, Manage Triggers and Manage SLOs read those resources. Copy the Token, not the Key ID. Ingest and Management Keys are unsupported.",
     "key_label": "Configuration Key token",
     "notices": [
       {"title": "Billing", "body": "Honeycomb lists no per-call charge for the key check, resource reads, query definitions or query runs. None ingest billable events. Running queries and reading results through the Query Data API require Enterprise and count toward API rate limits."},

@@ -10,6 +10,12 @@ in `X-Honeycomb-Team` to `https://api.honeycomb.io` (US only). EU teams use
 under Environments > Manage Environments > select the environment > API Keys >
 Configuration. Copy the Token, not the Key ID.
 
+Each group of routes needs one key permission, per the API reference:
+datasets need Create Datasets, queries need Manage Queries and Columns, query
+results also need Run Queries, and markers, boards, triggers and SLOs need
+Manage Markers, Manage Public Boards, Manage Triggers and Manage SLOs.
+`GET /1/auth` needs none.
+
 | Route | Docs |
 | --- | --- |
 | `GET /1/auth` | [List authorizations](https://docs.honeycomb.io/api/auth) |
