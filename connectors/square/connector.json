@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "square",
+  "display_name": "Square",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://connect.squareup.com",
+  "description": "Look up Square sales, customers and catalog items",
+  "long_description": "Connect your own Square seller account with a production personal access token. Sprites keeps the token off your Sprite and reads your merchant profile when you save or test it. Your Sprite can look up locations, customers, catalog objects, orders, invoices and payments. It cannot change records, charge customers, issue refunds or manage your account.",
+  "website_url": "https://developer.squareup.com/apps",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v2/merchants/me"},
+    {"methods": ["GET"], "pattern": "/v2/locations"},
+    {"methods": ["GET"], "pattern": "/v2/locations/:location_id"},
+    {"methods": ["GET"], "pattern": "/v2/customers"},
+    {"methods": ["GET"], "pattern": "/v2/customers/:customer_id"},
+    {"methods": ["GET"], "pattern": "/v2/catalog/list"},
+    {"methods": ["GET"], "pattern": "/v2/catalog/object/:object_id"},
+    {"methods": ["POST"], "pattern": "/v2/orders/search"},
+    {"methods": ["GET"], "pattern": "/v2/orders/:order_id"},
+    {"methods": ["GET"], "pattern": "/v2/invoices"},
+    {"methods": ["GET"], "pattern": "/v2/invoices/:invoice_id"},
+    {"methods": ["GET"], "pattern": "/v2/payments"},
+    {"methods": ["GET"], "pattern": "/v2/payments/:payment_id"}
+  ],
+  "path_param": "\\A[A-Za-z0-9:_-]+\\z",
+  "forward_request_headers": ["square-version"],
+  "forward_response_headers": ["square-version"],
+  "probe": {
+    "method": "GET",
+    "path": "/v2/merchants/me",
+    "label": "merchant profile",
+    "expect": [["merchant", "map"], ["merchant.id", "text"], ["errors", "absent"]]
+  },
+  "examples": [
+    {"title": "List locations and their IDs", "path": "/v2/locations"},
+    {"title": "List catalog items", "path": "/v2/catalog/list?types=ITEM"},
+    {"title": "Find orders at one location; replace LOCATION_ID", "method": "POST", "path": "/v2/orders/search", "json": {"location_ids": ["LOCATION_ID"], "limit": 10}},
+    {"title": "List invoices for a location; replace LOCATION_ID", "path": "/v2/invoices?location_id=LOCATION_ID"},
+    {"title": "List recent payments", "path": "/v2/payments?limit=10"}
+  ],
+  "messages": {
+    "429": "Square rate limit reached; wait longer between retries"
+  },
+  "discovery": {"categories": ["finance"], "keywords": ["square", "point of sale", "payments", "orders", "invoices", "customers", "catalog"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#3E4348]/20",
+  "presentation": {
+    "tagline": "Read Square sales data from a Sprite without putting your token on it.",
+    "setup": "Open or create an application in the Square Developer Console (developer.squareup.com/apps). Choose Credentials, select Production, then choose Show under Production Access token. Copy the token for your own seller account. Sandbox tokens won't work.",
+    "key_label": "Personal access token",
+    "notices": [
+      {"title": "Billing", "body": "Square charges no fee for the merchant lookup when you save or test a token or for any of the forwarded reads and searches. None of these requests processes a transaction."},
+      {"title": "Scope", "body": "Read your merchant profile (`GET /v2/merchants/me`), list and retrieve locations, customers, catalog objects, invoices and payments, search orders (`POST /v2/orders/search`) and retrieve individual orders. The gateway blocks all writes."},
+      {"title": "Production data", "body": "Square personal access tokens grant full account access. The gateway limits your Sprite to reads, which can include customer contact details and payment history."}
+    ],
+    "usage_notes": ["Send `Square-Version` to select an API version. Otherwise Square uses your application's default. The response header reports the version used."],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
