@@ -61,7 +61,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "incident.io lists no per-request charge for the identity check or these read-only calls. Both count toward API rate limits. The default is 1,200 requests per minute per key. Listing incidents has a lower limit of 60 per minute."
+        "body": "Saving or testing the key calls `GET /v1/identity`. incident.io lists no per-request charge for it or for these read-only calls, but API access is only included on the Team, Pro and Enterprise plans, not Basic. Every call counts toward API rate limits. The default is 1,200 requests per minute per key. Listing incidents has a lower limit of 60 per minute."
       },
       {
         "title": "Scope",

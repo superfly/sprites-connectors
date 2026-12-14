@@ -23,7 +23,8 @@ Community submission (`owner: community`), not submitted by incident.io.
   incidents. The gateway forwards `X-RateLimit-Limit`, `X-RateLimit-Remaining`,
   `X-RateLimit-Used`, `X-RateLimit-Reset` and `Retry-After` (seconds on 429).
   The [pricing page](https://incident.io/pricing) lists no per-call fee for
-  the check or these reads.
+  the check or these reads, and includes API & Webhooks on the Team, Pro and
+  Enterprise plans but not Basic.
 
 | Route | Docs |
 | --- | --- |
