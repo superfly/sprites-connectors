@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "discord",
+  "display_name": "Discord",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://discord.com",
+  "description": "Read Discord channels and threads and post messages as your bot",
+  "long_description": "Connect a Discord bot to read server and channel details, find threads, read message history and send messages. Saving or testing the token reads the bot's own profile without accessing a server. Sprites keeps the token off your Sprite. The connector cannot edit or delete messages, manage members or change server settings.",
+  "website_url": "https://discord.com/developers/applications/select/bot",
+  "auth": {"header": "authorization", "prefix": "Bot"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v10/users/@me"},
+    {"methods": ["GET"], "pattern": "/api/v10/guilds/:guild_id"},
+    {"methods": ["GET"], "pattern": "/api/v10/guilds/:guild_id/channels"},
+    {"methods": ["GET"], "pattern": "/api/v10/guilds/:guild_id/threads/active"},
+    {"methods": ["GET"], "pattern": "/api/v10/channels/:channel_id"},
+    {"methods": ["GET"], "pattern": "/api/v10/channels/:channel_id/threads/archived/public"},
+    {"methods": ["GET", "POST"], "pattern": "/api/v10/channels/:channel_id/messages"},
+    {"methods": ["GET"], "pattern": "/api/v10/channels/:channel_id/messages/:message_id"}
+  ],
+  "path_param": "\\A[0-9]+\\z",
+  "forward_request_headers": ["user-agent"],
+  "forward_response_headers": [
+    "retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset",
+    "x-ratelimit-reset-after", "x-ratelimit-bucket", "x-ratelimit-global", "x-ratelimit-scope"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v10/users/@me",
+    "label": "bot profile",
+    "expect": [["id", "text"], ["username", "text"], ["message", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "Read the bot's profile",
+      "path": "/api/v10/users/@me",
+      "notes": ["Add -A 'DiscordBot (https://github.com/superfly/sprites-connectors, 1.0)' to curl for Discord's required User-Agent."]
+    }
+  ],
+  "messages": {
+    "403": "Discord denied access. Check the bot's server and channel permissions.",
+    "404": "Check the Discord server, channel or message ID and the bot's access.",
+    "429": "Discord rate limit reached. Wait for Retry-After before trying again."
+  },
+  "discovery": {"categories": ["communication"], "keywords": ["discord", "bot", "chat", "messages", "channels", "threads", "guilds"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#5865F2]/20",
+  "presentation": {
+    "tagline": "Read conversations and send messages as your Discord bot without putting its token on the Sprite.",
+    "setup": "Select your application in the Discord Developer Portal and open Bot. Paste the bot token without the Bot prefix. Reset Token generates a new token and invalidates the old one. Install the bot with only the permissions it needs.",
+    "key_label": "Bot token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Discord charges no per-request fee for the bot profile check or the forwarded reads and sends. All count toward Discord's rate limits."
+      },
+      {
+        "title": "Scope",
+        "body": "Under `/api/v10`, the Sprite can GET `/users/@me`, `/guilds/:guild_id`, `/guilds/:guild_id/channels`, `/guilds/:guild_id/threads/active`, `/channels/:channel_id`, `/channels/:channel_id/threads/archived/public`, `/channels/:channel_id/messages` and `/channels/:channel_id/messages/:message_id`. It can POST to `/channels/:channel_id/messages` as the bot, including in accessible threads and existing DMs."
+      },
+      {
+        "title": "Message access",
+        "body": "Grant View Channel and Read Message History for server history. Discord may hide message content without the Message Content privileged intent. Withhold Send Messages and Send Messages in Threads for read-only server access."
+      }
+    ],
+    "usage_notes": [
+      "Send `User-Agent: DiscordBot (https://github.com/superfly/sprites-connectors, 1.0)` on each request.",
+      "Replace CHANNEL_ID with a numeric channel or thread ID. Read recent messages with `GET /api/v10/channels/CHANNEL_ID/messages?limit=10`.",
+      "To send a visible message without pinging anyone, use `POST /api/v10/channels/CHANNEL_ID/messages` with `Content-Type: application/json` and `{\"content\":\"Hello from Sprites\",\"allowed_mentions\":{\"parse\":[]}}`."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
