@@ -56,7 +56,7 @@
   "icon_bg_class": "bg-[#14CC80]/20",
   "presentation": {
     "tagline": "Investigate Buildkite failures from a Sprite without putting your token on it.",
-    "setup": "In Buildkite, open Personal Settings > API Access Tokens. Create a REST API token for the organization you need and copy it now. Buildkite only shows it once. Grant read_builds for builds and jobs, read_pipelines for pipelines, read_organizations for organizations and read_build_logs only if you need logs.",
+    "setup": "In Buildkite, open Personal Settings > API Access Tokens and create a token. Keep the credential type Token (a Public Key credential has no token to paste), select the organization you need and copy the token now. Buildkite only shows it once. Under REST API Scopes, grant read_builds for builds and jobs, read_pipelines for pipelines, read_organizations for organizations and read_build_logs only if you need logs.",
     "key_label": "API access token",
     "notices": [
       {
