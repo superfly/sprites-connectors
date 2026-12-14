@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "prefect_cloud",
+  "display_name": "Prefect Cloud",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.prefect.cloud",
+  "description": "Inspect Prefect Cloud flows, flow runs and task runs",
+  "long_description": "Use a Prefect Cloud user API key to list workspaces and investigate workflow runs. Sprites checks the key by reading your profile and sends it as a bearer token without putting it on your Sprite. A Sprite can filter and read flows, flow runs and task runs, but cannot start runs, change their state or manage your account.",
+  "website_url": "https://app.prefect.cloud/",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/me/"},
+    {"methods": ["GET"], "pattern": "/api/me/workspaces"},
+    {"methods": ["POST"], "pattern": "/api/accounts/:account_id/workspaces/:workspace_id/flows/filter"},
+    {"methods": ["GET"], "pattern": "/api/accounts/:account_id/workspaces/:workspace_id/flows/:id"},
+    {"methods": ["POST"], "pattern": "/api/accounts/:account_id/workspaces/:workspace_id/flow_runs/filter"},
+    {"methods": ["GET"], "pattern": "/api/accounts/:account_id/workspaces/:workspace_id/flow_runs/:id"},
+    {"methods": ["POST"], "pattern": "/api/accounts/:account_id/workspaces/:workspace_id/task_runs/filter"},
+    {"methods": ["GET"], "pattern": "/api/accounts/:account_id/workspaces/:workspace_id/task_runs/:id"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/api/me/",
+    "label": "user profile",
+    "expect": [["handle", "text"], ["email", "text"], ["exception_message", "absent"], ["detail", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "List workspaces and their account and workspace IDs",
+      "path": "/api/me/workspaces"
+    },
+    {
+      "title": "List ten flow runs by descending start time; replace ACCOUNT_ID and WORKSPACE_ID",
+      "method": "POST",
+      "path": "/api/accounts/ACCOUNT_ID/workspaces/WORKSPACE_ID/flow_runs/filter",
+      "json": {"limit": 10, "sort": "START_TIME_DESC"}
+    },
+    {
+      "title": "Read one flow run; replace ACCOUNT_ID, WORKSPACE_ID and RUN_ID",
+      "path": "/api/accounts/ACCOUNT_ID/workspaces/WORKSPACE_ID/flow_runs/RUN_ID"
+    }
+  ],
+  "messages": {
+    "403": "Check your Prefect Cloud permissions for this workspace",
+    "429": "Prefect Cloud rate limit reached; wait for Retry-After before retrying"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["prefect", "workflow orchestration", "data pipelines", "flow runs", "task runs"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#06000E]/20",
+  "presentation": {
+    "tagline": "Investigate Prefect Cloud runs from a Sprite without putting your key on it.",
+    "setup": "In Prefect Cloud, open the account and workspace menu in the left sidebar. Under your name, select API Keys, then Create API Key. Use a user key because the check reads your user profile.",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing a key makes one profile request. Prefect lists no per-request fee for the check or forwarded reads. Each workspace query uses one request against your account's API rate limit. No call starts compute."},
+      {"title": "Scope", "body": "A Sprite can read your profile, including email (`GET /api/me/`), and list workspaces (`GET /api/me/workspaces`). Within any workspace you can access, it can call `POST /filter` and `GET /:id` under `flows`, `flow_runs` and `task_runs`. Filters only read data. Run details can include parameters and state messages."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
