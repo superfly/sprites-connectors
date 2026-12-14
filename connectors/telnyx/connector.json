@@ -1,0 +1,72 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "telnyx",
+  "display_name": "Telnyx",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.telnyx.com",
+  "description": "Send SMS and MMS, place calls and check delivery, call and verification status",
+  "long_description": "The gateway sends your Telnyx API key as a bearer token and keeps it off your Sprite. Saving, replacing or testing the key lists at most one phone number. A Sprite can list phone numbers, send real messages, dial calls and look up messages, calls and verifications. Messaging profiles (which carry a v1 API secret), number purchases, configuration changes, billing, usage and account management are excluded.",
+  "website_url": "https://portal.telnyx.com/#/app/api-keys",
+  "auth": "bearer",
+  "path_param": "\\A[A-Za-z0-9_:-]+\\z",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v2/phone_numbers"},
+    {"methods": ["POST"], "pattern": "/v2/messages"},
+    {"methods": ["GET"], "pattern": "/v2/messages/:id"},
+    {"methods": ["POST"], "pattern": "/v2/calls"},
+    {"methods": ["GET"], "pattern": "/v2/calls/:call_control_id"},
+    {"methods": ["GET"], "pattern": "/v2/verifications/:verification_id"}
+  ],
+  "forward_response_headers": ["retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/v2/phone_numbers?page%5Bsize%5D=1",
+    "label": "phone numbers",
+    "expect": [["data", "list"], ["meta", "map"], ["errors", "absent"]]
+  },
+  "examples": [
+    {"title": "List phone numbers", "path": "/v2/phone_numbers"},
+    {
+      "title": "Send an SMS (charges apply); replace FROM_NUMBER and TO_NUMBER",
+      "method": "POST",
+      "path": "/v2/messages",
+      "json": {"from": "FROM_NUMBER", "to": "TO_NUMBER", "text": "Hello from a Sprite"},
+      "notes": ["Use a messaging-enabled Telnyx sender and an opted-in recipient. Enter both numbers in E.164 format, including the leading +."]
+    },
+    {"title": "Check delivery; replace MESSAGE_ID", "path": "/v2/messages/MESSAGE_ID"},
+    {
+      "title": "Place a call (charges apply); replace CONNECTION_ID, FROM_NUMBER and TO_NUMBER",
+      "method": "POST",
+      "path": "/v2/calls",
+      "json": {"connection_id": "CONNECTION_ID", "from": "FROM_NUMBER", "to": "TO_NUMBER", "timeout_secs": 30, "time_limit_secs": 60},
+      "notes": ["Use your Call Control application ID and E.164 numbers. This example allows 30 seconds to answer and limits the call leg to 60 seconds."]
+    },
+    {"title": "Check call status; replace CALL_CONTROL_ID including its prefix", "path": "/v2/calls/CALL_CONTROL_ID"},
+    {"title": "Read a verification; replace VERIFICATION_ID", "path": "/v2/verifications/VERIFICATION_ID"}
+  ],
+  "messages": {
+    "422": "Telnyx rejected the request; check errors for field details",
+    "429": "Telnyx rate limit reached; wait for Retry-After when present"
+  },
+  "discovery": {"categories": ["communication"], "keywords": ["telnyx", "sms", "mms", "voice", "calls", "phone numbers", "messaging", "verify"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-green-900",
+  "presentation": {
+    "tagline": "Send messages and place calls from a Sprite without putting your Telnyx key on it.",
+    "setup": "Create a dedicated API v2 key under API Keys in the Telnyx Mission Control Portal. This connector uses production, not the sandbox.",
+    "key_label": "API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "The key check and other GET requests incur no messaging or calling charges. Sending SMS or MMS costs money; rates depend on destination, message type, SMS segments and carrier fees. Calls incur per-minute Voice API and SIP trunking charges. This connector cannot hang up a call, so an answered call runs until the other side or your Call Control application ends it, or for up to 4 hours unless `time_limit_secs` is set. Optional features can cost extra."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v2/phone_numbers`, `POST /v2/messages`, `GET /v2/messages/:id`, `POST /v2/calls`, `GET /v2/calls/:call_control_id` and `GET /v2/verifications/:verification_id` are forwarded. The Sprite can contact real recipients and read message content. It cannot read messaging profiles, which hold a v1 API secret, or manage keys, billing or account settings."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
