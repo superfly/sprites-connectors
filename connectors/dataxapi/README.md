@@ -7,17 +7,19 @@ Community submission (`owner: community`), not submitted by DataXAPI.
 - [Authentication](https://dataxapi.com/docs/authentication/): create a key in
   [Console → Keys](https://dataxapi.com/console/keys/) and copy it when shown.
   Sprites sends `Authorization: Bearer <key>` to `https://api.dataxapi.com`.
-  An empty scope list allows all endpoints. For a restricted key, include
-  `x.posts.get` and the endpoints you need. Leave room in the balance and
-  the key's daily, monthly and total limits for the probe.
-- Probe: [GET /v1/x/posts/get?id=2108198226532708497](https://dataxapi.com/apis/x/posts/get/)
-  reads the public example post from the endpoint docs. At $0.0003 it has
-  the lowest maximum price of any data call in the [OpenAPI spec](https://dataxapi.com/openapi.json).
-  Bilibili hot searches cost $0.002. The free catalog accepts anonymous calls;
-  free account and usage reads expose billing information. If the post is
-  removed or made private, a good key can get a billable 404. Check the
-  example ID if that happens. A 200 must have `code: "ok"`, a nonempty
-  `request_id`, an object at `data.item` and no top-level `message`.
+  An empty scope list allows all endpoints; the probe works with any scope.
+- Probe: `GET /v1/account`, documented under "What a key may do" on the
+  [Authentication](https://dataxapi.com/docs/authentication/) page and as
+  `account.get` in the [OpenAPI spec](https://dataxapi.com/openapi.json). It
+  "answers for the key that asks" and is free, so it needs no scope, balance
+  or budget, and it does not depend on any third-party post existing. It
+  returns the balance, the key's budget and scopes and the rate limit
+  (`Account` schema). The free catalog accepts anonymous calls and does not
+  check the key; the cheapest data call (`GET /v1/x/posts/get`, $0.0003) is
+  billed, needs `x.posts.get` in the key's scope and gives a billable 404 if
+  the post is gone. A 200 must have `code: "ok"`, a nonempty `request_id`, a
+  string `data.balance`, `data.currency` equal to `USD`, an object at
+  `data.rate` and no top-level `message`.
 - [Errors](https://dataxapi.com/docs/errors/) include `code`, `message`,
   `charged`, `retry` and `retry_after_seconds`. A bad key gives 401
   `unauthorized` (built-in `invalid_api_key`). A 403 `key_scope_denied` or
@@ -35,12 +37,14 @@ Community submission (`owner: community`), not submitted by DataXAPI.
   and OpenAPI, listed below. User and member lists read public platform data;
   they cannot administer DataXAPI users or memberships. Preview contracts can
   change. Batch POSTs and `/v1/collect` can multiply spending, and `/v1/collections`
-  reads stored results. These are omitted, as are key management, `/v1/account`,
-  `/v1/usage`, `/v1/calls` and `/v1/runs` (account data, history and budgets)
-  and the keyless `/v1/catalog` routes.
+  reads stored results. These are omitted, as are key management, `/v1/usage`,
+  `/v1/calls` and `/v1/runs` (usage, call history and runs) and the keyless
+  `/v1/catalog` routes. `GET /v1/account` is forwarded because it is the
+  probe; it is a free read and changes nothing.
 
 | Route | Docs |
 | --- | --- |
+| `GET /v1/account` | [Authentication: What a key may do](https://dataxapi.com/docs/authentication/) |
 | `GET /v1/bilibili/backup/users/videos/list` | [Bilibili user videos (backup)](https://dataxapi.com/apis/bilibili/backup/users/videos/list/) |
 | `GET /v1/bilibili/comments/replies/list` | [Bilibili comment replies](https://dataxapi.com/apis/bilibili/comments/replies/list/) |
 | `GET /v1/bilibili/trends/list` | [Bilibili hot searches](https://dataxapi.com/apis/bilibili/trends/list/) |
@@ -272,11 +276,12 @@ Community submission (`owner: community`), not submitted by DataXAPI.
 ## Verification
 
 On 2026-12-15 `node scripts/probe.mjs dataxapi --key-env BOGUS` with a
-made-up key returned HTTP 401, classified `invalid_api_key`. Curl returned
-401 `unauthorized` for all 227 GET paths with that same key. The probe error
-had `charged: false` and did not echo the key. No real key was available, so
-the probe has not run with a real key and there is no fixture. Assertions
-follow the documented `Envelope`, `post.item.x` and `Error` schemas.
+made-up key sent `GET /v1/account`, got HTTP 401 `unauthorized` and was
+classified `invalid_api_key`. Curl returned 401 for all 228 allowed paths
+with a made-up key. The error had `charged: false` and did not echo the key.
+No real key was available, so the probe has not run with a real key and
+there is no fixture. Assertions follow the documented `account.get` response
+and `Account` schema.
 `node scripts/check-connectors.mjs dataxapi` and ajv draft 2020 validation pass.
 
 ## Icons
