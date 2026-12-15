@@ -1,0 +1,164 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "savvycal",
+  "display_name": "SavvyCal",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.savvycal.com",
+  "description": "Check SavvyCal availability, create scheduling links, and book or cancel meetings",
+  "long_description": "Bring a SavvyCal personal access token; the gateway keeps it off your Sprite and sends it as a bearer token. Saving or testing the token reads the token's own user through GET /v1/me. A Sprite can list scheduling links and events, read a link's booking fields, find available time slots, create personal or team scheduling links, book events, cancel events, list time zones, and read workflows and their rules. Creating or cancelling an event changes real calendars and can send notifications. All other routes, including link updates and deletion, webhook management, and account administration, are not forwarded.",
+  "website_url": "https://savvycal.com/developers",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/me"},
+    {"methods": ["GET"], "pattern": "/v1/events"},
+    {"methods": ["GET"], "pattern": "/v1/events/:event_id"},
+    {"methods": ["POST"], "pattern": "/v1/events/:event_id/cancel"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/links"},
+    {"methods": ["GET"], "pattern": "/v1/links/:link_id"},
+    {"methods": ["GET"], "pattern": "/v1/links/:link_id/slots"},
+    {"methods": ["POST"], "pattern": "/v1/links/:link_id/events"},
+    {"methods": ["POST"], "pattern": "/v1/scopes/:scope_slug/links"},
+    {"methods": ["GET"], "pattern": "/v1/time_zones"},
+    {"methods": ["GET"], "pattern": "/v1/workflows"},
+    {"methods": ["GET"], "pattern": "/v1/workflows/:workflow_id/rules"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/me",
+    "label": "current user",
+    "expect": [
+      ["id", "text"],
+      ["email", "text"],
+      ["errors", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Show the token's SavvyCal user",
+      "path": "/v1/me"
+    },
+    {
+      "title": "List active scheduling links",
+      "path": "/v1/links?state=active&limit=20"
+    },
+    {
+      "title": "Read a scheduling link and its booking fields; replace LINK_ID",
+      "path": "/v1/links/LINK_ID"
+    },
+    {
+      "title": "Find available slots for the next 7 days; replace LINK_ID",
+      "path": "/v1/links/LINK_ID/slots",
+      "notes": [
+        "Add ISO 8601 from and until query parameters for a custom window. The window can be at most 31 days."
+      ]
+    },
+    {
+      "title": "List confirmed upcoming events",
+      "path": "/v1/events?period=upcoming&state=confirmed&limit=20"
+    },
+    {
+      "title": "Read one event; replace EVENT_ID",
+      "path": "/v1/events/EVENT_ID"
+    },
+    {
+      "title": "Create a single-use personal scheduling link",
+      "method": "POST",
+      "path": "/v1/links",
+      "json": {"name": "Sprite meeting", "type": "single"},
+      "notes": [
+        "Creates a real scheduling link in your personal scope. Use type recurring for a multi-use link."
+      ]
+    },
+    {
+      "title": "Create a team scheduling link; replace SCOPE_SLUG",
+      "method": "POST",
+      "path": "/v1/scopes/SCOPE_SLUG/links",
+      "json": {"name": "Team intro", "type": "recurring"},
+      "notes": [
+        "Find scope.slug in the response from GET /v1/links."
+      ]
+    },
+    {
+      "title": "Book an event; replace LINK_ID and all attendee and time values",
+      "method": "POST",
+      "path": "/v1/links/LINK_ID/events",
+      "json": {
+        "display_name": "Jane Example",
+        "email": "jane@example.com",
+        "start_at": "2027-01-20T14:00:00Z",
+        "end_at": "2027-01-20T14:30:00Z",
+        "time_zone": "America/New_York"
+      },
+      "notes": [
+        "Books a real meeting. Match an available slot and answer the link's required fields. Some links require first_name and last_name instead of display_name, or a phone_number."
+      ]
+    },
+    {
+      "title": "Cancel an event; replace EVENT_ID",
+      "method": "POST",
+      "path": "/v1/events/EVENT_ID/cancel",
+      "json": {"cancel_reason": "Schedule conflict"},
+      "notes": [
+        "Cancels a real event and can notify attendees."
+      ]
+    },
+    {
+      "title": "List supported time zones",
+      "path": "/v1/time_zones"
+    },
+    {
+      "title": "List workflows in scopes you manage",
+      "path": "/v1/workflows"
+    },
+    {
+      "title": "List a workflow's rules and actions; replace WORKFLOW_ID",
+      "path": "/v1/workflows/WORKFLOW_ID/rules"
+    }
+  ],
+  "messages": {
+    "400": "SavvyCal rejected the request; check cursor, scope, filter, and time-slot parameters",
+    "404": "SavvyCal could not find that event, link, scope, or workflow, or this token cannot access it",
+    "422": "SavvyCal rejected the request; see the errors object for field validation messages",
+    "429": "SavvyCal rate limit reached. Event creation is limited to 10 requests per minute per link, including failed attempts",
+    "provider_unreachable": "Could not reach SavvyCal; retry later"
+  },
+  "discovery": {
+    "categories": ["productivity"],
+    "keywords": ["savvycal", "scheduling", "scheduling links", "meetings", "booking", "availability", "calendar", "events"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#F4EBDA]",
+  "presentation": {
+    "tagline": "Check availability, book meetings, and create SavvyCal scheduling links without putting your token on the Sprite.",
+    "setup": "In SavvyCal, open Settings > Developers (savvycal.com/developers), create a personal access token, and copy its private key. Personal access tokens control your own account, so create a dedicated token for Sprites.",
+    "key_label": "Personal access token",
+    "key_placeholder": "pt_secret_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the token only reads your profile. SavvyCal includes API access in Basic and Premium with no listed per-request charge. Hosts need a paid seat to take bookings. Bookings can trigger notifications, conferencing, workflows and, on Premium, Stripe checkout. SavvyCal limits event creation to 10 requests per minute per link, including failed attempts."
+      },
+      {
+        "title": "Scope",
+        "body": "Forwarded routes are `GET /v1/me`, `GET /v1/events`, `GET /v1/events/:event_id`, `POST /v1/events/:event_id/cancel`, `GET` and `POST /v1/links`, `GET /v1/links/:link_id`, `GET /v1/links/:link_id/slots`, `POST /v1/links/:link_id/events`, `POST /v1/scopes/:scope_slug/links`, `GET /v1/time_zones`, `GET /v1/workflows`, and `GET /v1/workflows/:workflow_id/rules`. Everything else, including link updates and deletion, webhook management, and account administration, is refused."
+      },
+      {
+        "title": "Writes are real",
+        "body": "Creating a link saves a real scheduling page. Check its `state` before sharing it: a `pending` link cannot take bookings yet. Booking or cancelling a meeting can notify attendees. Review the request before sending it."
+      },
+      {
+        "title": "Private data",
+        "body": "Event responses can include attendee names, email addresses, phone numbers, custom answers, conferencing join links, and payment links. Treat them as private. Workflow rules can reveal automation settings and destinations."
+      }
+    ],
+    "usage_notes": [
+      "List responses use cursor pagination: pass metadata.after as after or metadata.before as before, with limit from 1 to 100. Events, links, and workflows return entries plus metadata; workflow rules and time zones return arrays.",
+      "To book, read the link's fields, request its slots, then create an event whose start_at and end_at exactly match an available slot. Send the scheduler's IANA time zone, such as America/New_York.",
+      "Use the time-zone list rather than the time-zone detail endpoint: IANA IDs contain slashes, which do not fit a single gateway path parameter. Filter the list for the id you need."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
