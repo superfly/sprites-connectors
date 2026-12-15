@@ -56,8 +56,8 @@
       ]
     },
     {
-      "title": "List upcoming events",
-      "path": "/v1/events?period=upcoming&limit=20"
+      "title": "List confirmed upcoming events",
+      "path": "/v1/events?period=upcoming&state=confirmed&limit=20"
     },
     {
       "title": "Read one event; replace EVENT_ID",
@@ -93,7 +93,7 @@
         "time_zone": "America/New_York"
       },
       "notes": [
-        "Books a real meeting. The start and end must match an available slot; required custom answers come from the link's fields."
+        "Books a real meeting. Match an available slot and answer the link's required fields. Some links require first_name and last_name instead of display_name, or a phone_number."
       ]
     },
     {
@@ -139,7 +139,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "The API reference lists no per-request charge for these routes. Saving or testing the token only reads your profile. Booking an event can trigger SavvyCal's normal notifications, conferencing, workflows, and payment handling where configured. Event creation is limited to 10 requests per minute per link, including failed attempts."
+        "body": "Saving or testing the token only reads your profile. SavvyCal includes API access in Basic and Premium with no listed per-request charge. Hosts need a paid seat to take bookings. Bookings can trigger notifications, conferencing, workflows and, on Premium, Stripe checkout. SavvyCal limits event creation to 10 requests per minute per link, including failed attempts."
       },
       {
         "title": "Scope",
@@ -147,7 +147,7 @@
       },
       {
         "title": "Writes are real",
-        "body": "Creating a link makes a live booking page. Creating an event books a real meeting, and cancelling an event cancels it; both can notify the people involved. Review the request before sending it."
+        "body": "Creating a link saves a real scheduling page. Check its `state` before sharing it: a `pending` link cannot take bookings yet. Booking or cancelling a meeting can notify attendees. Review the request before sending it."
       },
       {
         "title": "Private data",

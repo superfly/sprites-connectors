@@ -50,8 +50,8 @@ The [time-zone detail route](https://docs.savvycal.com/developers/v1/api/get-tim
 is also omitted. Its `time_zone` parameter is an IANA ID such as
 `America/Chicago`, sent with the slash as two path segments, while a gateway
 `:param` matches exactly one segment. A resource-root wildcard would be too
-broad. The list route returns the same time-zone objects and can be filtered by
-`id`.
+broad. The list route returns the same time-zone objects. Match `id` locally;
+the API accepts only `instant` and `include_legacy` on the list route.
 
 Event creation is limited by SavvyCal to 10 requests per minute per link,
 including failed attempts. A 429 is passed back with `Retry-After` when
@@ -72,8 +72,7 @@ On 2026-12-15:
   `invalid_api_key`.
 
 No real SavvyCal token was available, so the probe has not yet been run against
-a live 200 response. The success assertions follow the documented User schema;
-a maintainer or token holder should run the probe before release.
+a live 200 response. The success assertions follow the documented User schema.
 
 ## Icons
 
