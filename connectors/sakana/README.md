@@ -22,7 +22,8 @@ Community submission (`owner: community`), not submitted by Sakana AI.
   Sakana's timeout example sets an SDK option, not a JSON field. The short
   Responses example streams and caps output. Sprites waits 120 seconds for headers.
 - [Pricing](https://console.sakana.ai/pricing): generation uses subscription
-  allowance or pay-as-you-go tokens. Namazu requires pay-as-you-go. Tool fees
+  allowance or pay-as-you-go tokens. Namazu requires pay-as-you-go, and so
+  does Fugu Cyber per the [Models](https://console.sakana.ai/models) page. Tool fees
   and orchestration tokens can add to the cost. The linked docs give no fixed
   requests-per-minute limit. Back off on HTTP 429.
 - Errors: a bad key returns HTTP 401 with `error.type` set to

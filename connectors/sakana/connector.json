@@ -47,7 +47,7 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Listing models, including when you save or test a key, costs no tokens. All three POST routes use your subscription allowance or incur per-token charges. Sakana Namazu is pay-as-you-go only. Orchestration tokens count toward the bill, and built-in tools such as web search and code execution can cost extra."
+        "body": "Listing models, including when you save or test a key, costs no tokens. All three POST routes use your subscription allowance or incur per-token charges. Sakana Namazu and Fugu Cyber are pay-as-you-go only. Orchestration tokens count toward the bill, and built-in tools such as web search and code execution can cost extra."
       },
       {
         "title": "Scope",
