@@ -26,7 +26,7 @@
   "examples": [
     {"title": "List available models (no token charge)", "path": "/v1/models"},
     {
-      "title": "Ask Fugu a question (uses credits or subscription allowance)",
+      "title": "Ask Fugu a question (per-token charges or subscription allowance)",
       "method": "POST",
       "path": "/v1/responses",
       "json": {"model": "fugu", "input": "Explain a solar eclipse in one sentence.", "max_output_tokens": 256, "stream": true},
