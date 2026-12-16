@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "sakana",
+  "display_name": "Sakana API",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.sakana.ai",
+  "description": "Generate responses with Fugu and Sakana Namazu",
+  "long_description": "Call Fugu and Sakana Namazu through OpenAI-compatible Responses and Chat Completions or Anthropic-compatible Messages. Sprites keeps your key off the Sprite and checks it by listing available models when you save or test it. The connector excludes usage, billing, key and account management.",
+  "website_url": "https://console.sakana.ai/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/models"},
+    {"methods": ["POST"], "pattern": "/v1/responses"},
+    {"methods": ["POST"], "pattern": "/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/v1/messages"}
+  ],
+  "forward_request_headers": ["anthropic-version"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/models",
+    "label": "available models",
+    "expect": [["data", "list"], ["data[].id", "text"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "List available models (no token charge)", "path": "/v1/models"},
+    {
+      "title": "Ask Fugu a question (per-token charges or subscription allowance)",
+      "method": "POST",
+      "path": "/v1/responses",
+      "json": {"model": "fugu", "input": "Explain a solar eclipse in one sentence.", "max_output_tokens": 256, "stream": true},
+      "notes": ["This example streams server-sent events. Sprites waits up to 120 seconds for response headers."]
+    }
+  ],
+  "messages": {"429": "Sakana rate limit reached; try again later"},
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["sakana ai", "fugu", "sakana namazu", "llm", "chat completions", "responses", "messages"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-red-500/20",
+  "presentation": {
+    "tagline": "Use Fugu and Sakana Namazu without putting your Sakana API key on a Sprite.",
+    "setup": "Create a key at console.sakana.ai/api-keys, choose its billing mode and copy the key before closing the dialog. Sakana shows it only once.",
+    "key_label": "key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Listing models, including when you save or test a key, costs no tokens. All three POST routes use your subscription allowance or incur per-token charges. Sakana Namazu and Fugu Cyber are pay-as-you-go only. Orchestration tokens count toward the bill, and built-in tools such as web search and code execution can cost extra."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/models`, `POST /v1/responses`, `POST /v1/chat/completions` and `POST /v1/messages` are forwarded. Usage, billing, key and account management are excluded."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
