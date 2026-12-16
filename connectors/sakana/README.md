@@ -29,7 +29,10 @@ Community submission (`owner: community`), not submitted by Sakana AI.
 - Errors: a bad key returns HTTP 401 with `error.type` set to
   `authentication_error` and `error.message` set to `Invalid API key`.
   The default 401 classification covers it.
-- Excluded: `GET /v1/usage` reports quota and balance. The Sprite needs no
+- Excluded: `GET /v1/usage` reports quota and pay-as-you-go balance. Sakana's
+  console docs do not list it; Sakana Code calls it in
+  [`quota_by_sakana_api`](https://github.com/SakanaAI/SakanaCode/blob/main/core/src/providers.rs),
+  and a made-up key gets 401 there too. The Sprite needs no
   billing, key, member, user or account management access to run models.
 
 ## Verification
