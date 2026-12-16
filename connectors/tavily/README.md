@@ -1,6 +1,4 @@
-# Tavily
-
-API key validation and web search verified against the live Tavily API.
+# Verified Tavily connector
 
 ## Docs
 
@@ -21,6 +19,8 @@ Map and Crawl default to 150 seconds. Both examples use 90 seconds to
 stay within the gateway's 120-second deadline.
 
 ## Verification
+
+Tested directly against `api.tavily.com`.
 
 - `GET /usage` passed all five checks with a valid key and returned HTTP 401
   (`invalid_api_key`) with an invalid key.
