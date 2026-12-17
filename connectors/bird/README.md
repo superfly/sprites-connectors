@@ -8,9 +8,8 @@ This connector covers Bird's customer-communications data plane for a
 workspace in the **us1** region:
 
 - `GET /v1/workspace` is the key probe.
-- Email: list, send and read messages.
-- SMS: list, send and read messages.
-- WhatsApp: list, send and read messages.
+- Email, SMS and WhatsApp: list, send and read messages and view their event timelines.
+- Email only: check delivery status and engagement for each recipient, including Bcc recipients.
 
 A connector has exactly one fixed `base_url`. Bird documents
 [regional base URLs](https://bird.com/docs/api/regions): `us1` uses
@@ -45,8 +44,8 @@ and sender identities, content, metadata and delivery state.
   mutations, with three-hour replay protection for an identical request.
   The manifest forwards `idempotency-key` on requests and
   `idempotency-replay` on responses.
-- [Pagination](https://bird.com/docs/api/pagination): cursor fields used by
-  the three list routes.
+- [Pagination](https://bird.com/docs/api/pagination): message lists, email events
+  and email recipients use cursors. SMS and WhatsApp event timelines do not.
 - [Rate limits](https://bird.com/docs/guides/rate-limits): the gateway returns
   `RateLimit` and `RateLimit-Policy` for pacing and `Retry-After` for 429s.
 
@@ -58,12 +57,16 @@ Route references:
 | `GET /v1/email/messages` | [List email messages](https://bird.com/docs/api/reference/list-email-messages) |
 | `POST /v1/email/messages` | [Create an email message](https://bird.com/docs/api/reference/create-email-message) |
 | `GET /v1/email/messages/{message_id}` | [Get an email message](https://bird.com/docs/api/reference/get-email-message) |
+| `GET /v1/email/messages/{message_id}/events` | [List email events](https://bird.com/docs/api/reference/list-email-message-events) |
+| `GET /v1/email/messages/{message_id}/recipients` | [List email recipients](https://bird.com/docs/api/reference/list-email-message-recipients) |
 | `GET /v1/sms/messages` | [List SMS messages](https://bird.com/docs/api/reference/list-sms-messages) |
 | `POST /v1/sms/messages` | [Create an SMS message](https://bird.com/docs/api/reference/create-sms-message) |
 | `GET /v1/sms/messages/{message_id}` | [Get an SMS message](https://bird.com/docs/api/reference/get-sms-message) |
+| `GET /v1/sms/messages/{message_id}/events` | [List SMS events](https://bird.com/docs/api/reference/list-sms-message-events) |
 | `GET /v1/whatsapp/messages` | [List WhatsApp messages](https://bird.com/docs/api/reference/list-whatsapp-messages) |
 | `POST /v1/whatsapp/messages` | [Send a WhatsApp message](https://bird.com/docs/api/reference/create-whatsapp-message) |
 | `GET /v1/whatsapp/messages/{message_id}` | [Get a WhatsApp message](https://bird.com/docs/api/reference/get-whatsapp-message) |
+| `GET /v1/whatsapp/messages/{message_id}/events` | [List WhatsApp events](https://bird.com/docs/api/reference/list-whatsapp-message-events) |
 
 The [OpenAPI specification](https://bird.com/openapi.json) was also checked
 for methods, parameters and request/response schemas. Message IDs use
@@ -90,7 +93,7 @@ live key.
 - `node scripts/probe.mjs bird --key-env BIRD_BOGUS_KEY` with a made-up
   `bk_us1_` key reached `https://us1.platform.bird.com/v1/workspace` and
   returned HTTP 401, classified as `invalid_api_key` as documented.
-- Every allowed route was also exercised with that invalid key. Each
+- The original ten operations were exercised with that invalid key. Each
   returned 401 `E02072 InvalidAPIKey`. This checks rejection of invalid
   credentials only. The route list was checked against Bird's OpenAPI spec.
 
