@@ -1,0 +1,172 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "bird",
+  "display_name": "Bird",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://us1.platform.bird.com",
+  "description": "Send and track email, SMS and WhatsApp messages with a US-region Bird workspace",
+  "long_description": "Bring a Bird workspace API key for an organization in the us1 region. The gateway keeps the key off your Sprite and sends it as a bearer token. Saving or testing it reads the current workspace with GET /v1/workspace. A Sprite can list, read and send email, SMS and WhatsApp messages, follow each message's event history and check delivery for each email recipient. Message sends are real writes with delivery and billing side effects. The connector does not forward API-key, billing, workspace administration, domain, template, contact, webhook or other management routes. Bird's eu1 region uses a different host and is not covered by this connector.",
+  "website_url": "https://bird.com/dashboard/w/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/workspace"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/email/messages"},
+    {"methods": ["GET"], "pattern": "/v1/email/messages/:message_id"},
+    {"methods": ["GET"], "pattern": "/v1/email/messages/:message_id/events"},
+    {"methods": ["GET"], "pattern": "/v1/email/messages/:message_id/recipients"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/sms/messages"},
+    {"methods": ["GET"], "pattern": "/v1/sms/messages/:message_id"},
+    {"methods": ["GET"], "pattern": "/v1/sms/messages/:message_id/events"},
+    {"methods": ["GET", "POST"], "pattern": "/v1/whatsapp/messages"},
+    {"methods": ["GET"], "pattern": "/v1/whatsapp/messages/:message_id"},
+    {"methods": ["GET"], "pattern": "/v1/whatsapp/messages/:message_id/events"}
+  ],
+  "forward_request_headers": ["idempotency-key"],
+  "forward_response_headers": ["idempotency-replay", "ratelimit", "ratelimit-policy", "retry-after", "x-bird-region", "x-request-id"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/workspace",
+    "label": "workspace",
+    "expect": [
+      ["id", "text"],
+      ["organization_id", "text"],
+      ["name", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Read the workspace this key belongs to",
+      "path": "/v1/workspace"
+    },
+    {
+      "title": "List recent email messages",
+      "path": "/v1/email/messages?limit=25"
+    },
+    {
+      "title": "Send an email (real delivery; replace the addresses)",
+      "method": "POST",
+      "path": "/v1/email/messages",
+      "json": {
+        "from": "alerts@your-verified-domain.example",
+        "to": ["recipient@example.com"],
+        "subject": "Hello from Bird",
+        "text": "It works.",
+        "category": "transactional"
+      },
+      "notes": ["The sender must belong to a verified domain in this workspace. This sends a real email and may incur charges."]
+    },
+    {
+      "title": "Read an email message; replace MESSAGE_ID",
+      "path": "/v1/email/messages/MESSAGE_ID"
+    },
+    {
+      "title": "List email events; replace MESSAGE_ID",
+      "path": "/v1/email/messages/MESSAGE_ID/events?limit=25"
+    },
+    {
+      "title": "Check delivery for each email recipient; replace MESSAGE_ID",
+      "path": "/v1/email/messages/MESSAGE_ID/recipients?limit=25"
+    },
+    {
+      "title": "List recent SMS messages",
+      "path": "/v1/sms/messages?limit=25"
+    },
+    {
+      "title": "Send an SMS (real delivery; replace the numbers)",
+      "method": "POST",
+      "path": "/v1/sms/messages",
+      "json": {
+        "from": "+15557654321",
+        "to": "+15551234567",
+        "text": "Your order is ready.",
+        "category": "transactional"
+      },
+      "notes": ["Use a sender available to this workspace and a recipient in E.164 format. This sends a real SMS and may incur charges."]
+    },
+    {
+      "title": "Read an SMS message; replace MESSAGE_ID",
+      "path": "/v1/sms/messages/MESSAGE_ID"
+    },
+    {
+      "title": "List SMS events; replace MESSAGE_ID",
+      "path": "/v1/sms/messages/MESSAGE_ID/events"
+    },
+    {
+      "title": "List recent WhatsApp messages",
+      "path": "/v1/whatsapp/messages?limit=25"
+    },
+    {
+      "title": "Send a workspace WhatsApp template (real delivery; replace both numbers and the template)",
+      "method": "POST",
+      "path": "/v1/whatsapp/messages",
+      "json": {
+        "from": "+15557654321",
+        "to": "+15551234567",
+        "template": {
+          "slug": "your_template",
+          "language": "en"
+        }
+      },
+      "notes": ["Use an approved workspace template with no placeholders and a connected sender from the same WhatsApp Business Account. For a Bird-managed template, omit `from`. This sends a real WhatsApp message and may incur charges."]
+    },
+    {
+      "title": "Read a WhatsApp message; replace MESSAGE_ID",
+      "path": "/v1/whatsapp/messages/MESSAGE_ID"
+    },
+    {
+      "title": "List WhatsApp events; replace MESSAGE_ID",
+      "path": "/v1/whatsapp/messages/MESSAGE_ID/events"
+    }
+  ],
+  "messages": {
+    "402": "Bird billing or plan does not allow this request; check the workspace's payment method, balance or plan",
+    "403": "This Bird key lacks the scope for this route; check its workspace API-key permissions",
+    "421": "This key belongs to another Bird region; this connector only supports us1 keys (bk_us1_...)",
+    "429": "Bird rate limit reached; wait for Retry-After before retrying",
+    "provider_unreachable": "Could not reach Bird; retry later"
+  },
+  "discovery": {
+    "categories": ["communication"],
+    "keywords": ["bird", "messagebird", "email", "sms", "mms", "whatsapp", "messaging", "notifications"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#FF6700]/20",
+  "presentation": {
+    "tagline": "Send and track Bird email, SMS and WhatsApp messages without putting your workspace key on a Sprite.",
+    "setup": "In a Bird organization in the us1 region, open Platform tools > Developer tools > API keys and create a workspace API key. Grant workspace:read for the key check plus only the channel scopes the Sprite needs: emails:read or emails:write, sms:read or sms:write, and whatsapp:read or whatsapp:write. Write includes read and is required to send. Keys beginning bk_eu1_ belong to Bird's EU region and will not work with this connector.",
+    "key_label": "Workspace API key",
+    "key_placeholder": "bk_us1_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key reads `GET /v1/workspace` and sends no message. Email, SMS and WhatsApp sends are real deliveries billed under your Bird plan and may debit your wallet. Message reads and lists expose data already stored in the workspace."
+      },
+      {
+        "title": "Scope",
+        "body": "Forwards `GET /v1/workspace`, `GET` and `POST /v1/email/messages`, `GET /v1/email/messages/:message_id`, `GET /v1/email/messages/:message_id/events` and the equivalent SMS and WhatsApp message routes. Only email also supports `GET /v1/email/messages/:message_id/recipients`. The three POST routes send real messages. API keys, billing, workspace administration, domains, templates, contacts, webhooks and all other routes are blocked. Bird enforces the key's own scopes as well."
+      },
+      {
+        "title": "US region only",
+        "body": "This connector uses `https://us1.platform.bird.com` and only accepts keys beginning `bk_us1_`. Bird has no global data-plane host: organizations in `eu1` must use `https://eu1.platform.bird.com`, which needs a separate connector. A key sent to the wrong region returns 421."
+      },
+      {
+        "title": "Private message data",
+        "body": "Message reads and lists can return recipient and sender identities, message content, metadata and delivery status. Email events and recipient lists can reveal Bcc addresses, bounces, opens and clicks. Grant only the channel scopes the Sprite needs and treat the returned data as private."
+      },
+      {
+        "title": "Safe retries",
+        "body": "The gateway forwards an `Idempotency-Key` request header on sends. Reuse the same key with the identical request when retrying so Bird can deduplicate the send for its three-hour retention window; the `Idempotency-Replay` response header is passed back."
+      }
+    ],
+    "usage_notes": [
+      "Use `RateLimit` and `RateLimit-Policy` to pace requests against your organization's limits. On 429, wait the number of seconds in `Retry-After` before retrying.",
+      "Message lists, email events and email recipients use cursor pagination with `limit`, `starting_after` and `ending_before`. Use `next_cursor` as `starting_after` on the next request. SMS and WhatsApp event lists do not use pagination.",
+      "Send examples use placeholder addresses and numbers. Replace them before running; a POST can deliver a real message and incur charges.",
+      "Bird's error envelope includes a stable `error.code` and `error.request_id`. The `X-Request-Id` response header is forwarded for support and debugging."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
