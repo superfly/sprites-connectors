@@ -20,7 +20,7 @@
     {"methods": ["GET"], "pattern": "/v1/whatsapp/messages/:message_id"}
   ],
   "forward_request_headers": ["idempotency-key"],
-  "forward_response_headers": ["idempotency-replay", "retry-after", "x-bird-region", "x-request-id"],
+  "forward_response_headers": ["idempotency-replay", "ratelimit", "ratelimit-policy", "retry-after", "x-bird-region", "x-request-id"],
   "probe": {
     "method": "GET",
     "path": "/v1/workspace",
@@ -83,17 +83,18 @@
       "path": "/v1/whatsapp/messages?limit=25"
     },
     {
-      "title": "Send a WhatsApp template (real delivery; replace the recipient and template)",
+      "title": "Send a workspace WhatsApp template (real delivery; replace both numbers and the template)",
       "method": "POST",
       "path": "/v1/whatsapp/messages",
       "json": {
+        "from": "+15557654321",
         "to": "+15551234567",
         "template": {
           "slug": "your_template",
           "language": "en"
         }
       },
-      "notes": ["The template must exist and be sendable in this workspace. This sends a real WhatsApp message and may incur charges."]
+      "notes": ["Use an approved workspace template with no placeholders and a connected sender from the same WhatsApp Business Account. For a Bird-managed template, omit `from`. This sends a real WhatsApp message and may incur charges."]
     },
     {
       "title": "Read a WhatsApp message; replace MESSAGE_ID",
@@ -141,6 +142,7 @@
       }
     ],
     "usage_notes": [
+      "Use `RateLimit` and `RateLimit-Policy` to pace requests against your organization's limits. On 429, wait the number of seconds in `Retry-After` before retrying.",
       "List endpoints use cursor pagination with `limit`, `starting_after` and `ending_before`. Use `next_cursor` from one response as `starting_after` on the next request.",
       "Send examples use placeholder addresses and numbers. Replace them before running; a POST can deliver a real message and incur charges.",
       "Bird's error envelope includes a stable `error.code` and `error.request_id`. The `X-Request-Id` response header is forwarded for support and debugging."

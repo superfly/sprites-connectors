@@ -47,6 +47,8 @@ and sender identities, content, metadata and delivery state.
   `idempotency-replay` on responses.
 - [Pagination](https://bird.com/docs/api/pagination): cursor fields used by
   the three list routes.
+- [Rate limits](https://bird.com/docs/guides/rate-limits): the gateway returns
+  `RateLimit` and `RateLimit-Policy` for pacing and `Retry-After` for 429s.
 
 Route references:
 
@@ -78,8 +80,8 @@ wrong-region key returns 421 rather than a valid workspace.
 
 ## Verification
 
-No live Bird API key was available, so a live 200 remains unverified and the
-PR should stay draft until a reviewer runs one.
+The workspace probe was checked against Bird's documented response, not a
+live key.
 
 - `node scripts/check-connectors.mjs bird` passes.
 - The manifest passes the repository's ajv schema check.
@@ -89,9 +91,8 @@ PR should stay draft until a reviewer runs one.
   `bk_us1_` key reached `https://us1.platform.bird.com/v1/workspace` and
   returned HTTP 401, classified as `invalid_api_key` as documented.
 - Every allowed route was also exercised with that invalid key. Each
-  returned 401 `E02072 InvalidAPIKey` rather than 404, confirming that the
-  documented method and path exist on the us1 host. No POST was accepted,
-  so these checks had no message-sending side effects.
+  returned 401 `E02072 InvalidAPIKey`. This checks rejection of invalid
+  credentials only. The route list was checked against Bird's OpenAPI spec.
 
 ## Icons
 
