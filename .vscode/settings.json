@@ -3,6 +3,10 @@
     {
       "fileMatch": ["connectors/*/connector.json", "examples/*/connector.json", "template/connector/connector.json"],
       "url": "./v1/schema.json"
+    },
+    {
+      "fileMatch": ["mcp-servers/*/connector.json", "template/mcp/connector.json"],
+      "url": "./mcp/v1/schema.json"
     }
   ]
 }
