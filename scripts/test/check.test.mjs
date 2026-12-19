@@ -5,6 +5,9 @@ import { mkdtempSync, cpSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkRepository, findConnector } from "../lib/check.mjs";
+import vectors from "../../mcp/v1/vectors.json" with { type: "json" };
+import schema from "../../mcp/v1/schema.json" with { type: "json" };
+import preset from "../../template/mcp/connector.json" with { type: "json" };
 
 const repo = new URL("../../", import.meta.url).pathname;
 
@@ -21,6 +24,23 @@ test("the real repository passes", () => {
   const { names, failures } = checkRepository(repo);
   assert.deepEqual(failures, []);
   assert.ok(names.includes("exa"));
+});
+
+test("MCP uses the same URL rules in schema and offline checks, never the key probe", (t) => {
+  const root = sandbox();
+  t.after(() => rmSync(root, { recursive: true }));
+  const dir = join(root, "mcp-servers", preset.name);
+  cpSync(join(repo, "template/mcp"), dir, { recursive: true });
+  assert.equal(findConnector(root, preset.name), null);
+  for (const [endpoint, valid] of vectors) {
+    writeFileSync(join(dir, "connector.json"), JSON.stringify({ ...preset, endpoint }));
+    assert.equal(new RegExp(schema.$defs.url.pattern).test(endpoint), valid, endpoint);
+    assert.equal(messages(root, [preset.name]).length === 0, valid, endpoint);
+  }
+  writeFileSync(join(dir, "mark.svg"), "<script/>");
+  assert.ok(messages(root).some((m) => m.includes("mark.svg")));
+  cpSync(dir, join(root, "connectors", preset.name), { recursive: true });
+  assert.ok(messages(root).some((m) => m.includes("duplicate connector name")));
 });
 
 test("a connector directory may hold only its four files", () => {

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/mcp/v1/schema.json",
+  "format_version": 1,
+  "name": "linear_mcp",
+  "display_name": "Linear MCP",
+  "owner": "community",
+  "description": "Work with Linear issues and projects through Linear’s MCP server",
+  "long_description": "Linear receives the queries and issue details you send. Its MCP server can search your workspace and create or update issues.",
+  "website_url": "https://linear.app/docs/mcp",
+  "endpoint": "https://mcp.linear.app/mcp",
+  "auth": "oauth",
+  "presentation": {
+    "tagline": "Search and update issues in Linear.",
+    "setup": "Sign in to Linear, select your workspace and review the permissions before authorizing.",
+    "notices": [
+      {"title": "Billing", "body": "Your Linear plan and rate limits apply."},
+      {"title": "Scope", "body": "Linear may grant both read and write access. Requests can change issues in your workspace."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#5E6AD2]/20",
+  "discovery": {"categories": ["productivity"], "keywords": ["issues", "projects", "MCP"]}
+}

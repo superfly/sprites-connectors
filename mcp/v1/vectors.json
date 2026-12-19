@@ -1,0 +1,15 @@
+[
+  ["https://mcp.linear.app/mcp", true],
+  ["https://learn.microsoft.com/api/mcp", true],
+  ["http://mcp.linear.app/mcp", false],
+  ["https://mcp.linear.app@other.com/mcp", false],
+  ["https://mcp.linear.app/mcp?token=x", false],
+  ["https://mcp.linear.app/mcp#x", false],
+  ["https://*.linear.app/mcp", false],
+  ["https://mcp.linear.app/{tenant}", false],
+  ["https://mcp.linear.app/../mcp", false],
+  ["https://127.0.0.1/mcp", false],
+  ["https://[::1]/mcp", false],
+  ["https://api.internal/mcp", false],
+  ["https://metadata.google.internal/mcp", false]
+]
