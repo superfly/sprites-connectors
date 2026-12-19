@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/mcp/v1/schema.json",
+  "format_version": 1,
+  "name": "microsoft_learn_mcp",
+  "display_name": "Microsoft Learn MCP",
+  "owner": "community",
+  "description": "Search public Microsoft documentation and code samples",
+  "long_description": "Microsoft receives your queries and tool arguments. Keep private code, customer data and credentials out of searches.",
+  "website_url": "https://learn.microsoft.com/en-us/training/support/mcp",
+  "endpoint": "https://learn.microsoft.com/api/mcp",
+  "auth": "anonymous",
+  "presentation": {
+    "tagline": "Find Microsoft documentation from a Sprite.",
+    "setup": "No Microsoft account or API key is required.",
+    "notices": [
+      {"title": "Billing", "body": "Microsoft offers this public server for free."},
+      {"title": "Scope", "body": "Search public documentation and fetch examples without signing in. No Microsoft account permissions are granted."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-sky-500/20",
+  "discovery": {"categories": ["search"], "keywords": ["documentation", "Azure", "MCP"]}
+}
