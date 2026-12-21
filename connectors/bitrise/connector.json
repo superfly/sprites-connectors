@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "bitrise",
+  "display_name": "Bitrise",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.bitrise.io",
+  "description": "Check Bitrise builds and investigate test failures",
+  "long_description": "Use a Bitrise workspace API token or personal access token to find apps, list builds across projects and inspect individual builds and test results. Saving or testing the token requests at most one app. The gateway keeps the token off your Sprite and blocks build triggers, cancellations, logs, artifacts and settings.",
+  "website_url": "https://app.bitrise.io/me/account",
+  "auth": {"header": "authorization"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v0.1/apps"},
+    {"methods": ["GET"], "pattern": "/v0.1/builds"},
+    {"methods": ["GET"], "pattern": "/v0.1/apps/:app/builds/:build"},
+    {"methods": ["GET"], "pattern": "/v0.1/apps/:app/builds/:build/test-results"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v0.1/apps?limit=1",
+    "label": "accessible apps",
+    "expect": [["data", "list"], ["paging", "map"], ["message", "absent"]]
+  },
+  "examples": [
+    {"title": "Find app slugs", "path": "/v0.1/apps"},
+    {"title": "List five builds across projects", "path": "/v0.1/builds?limit=5"},
+    {"title": "Check a build; replace APP_SLUG and BUILD_SLUG", "path": "/v0.1/apps/APP_SLUG/builds/BUILD_SLUG"},
+    {"title": "Read a finished build's test results; replace APP_SLUG and BUILD_SLUG", "path": "/v0.1/apps/APP_SLUG/builds/BUILD_SLUG/test-results"}
+  ],
+  "messages": {
+    "404": "Check the Bitrise app and build slugs and the token's project access",
+    "429": "Bitrise rate limit reached; try again later"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["bitrise", "mobile CI", "builds", "workflows", "test results"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#683D87]/20",
+  "presentation": {
+    "tagline": "Check builds and test failures from a Sprite without putting your Bitrise token on it.",
+    "setup": "For shared automation, open Workspace Settings → Security → API tokens → Create token. Grant Bitrise CI access only to the projects you need. For personal use, open Account settings → Security → Personal access tokens → New token. Paste just the token, without a Bearer prefix.",
+    "key_label": "Access token",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing a token lists at most one app. Neither this check nor any forwarded read starts a build or spends build credits. Test results require a plan that includes test reports."},
+      {"title": "Scope", "body": "Only `GET /v0.1/apps`, `GET /v0.1/builds`, `GET /v0.1/apps/:app/builds/:build` and `GET /v0.1/apps/:app/builds/:build/test-results` are forwarded. Build details can include original build parameters and test reports can include failure messages."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
