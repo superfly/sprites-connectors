@@ -1,4 +1,4 @@
-# CockroachDB Cloud community connector
+# CockroachDB Cloud connector
 
 ## Docs
 
@@ -13,9 +13,9 @@ Sprites sends the entire Secret key as [a bearer token](https://www.cockroachlab
 
 The [OpenAPI spec](https://docs.cockroachlabs.com/openapi/cloud/latest.json) defines
 `ListAvailableRegionsResponse` with a required `regions` array. The probe checks
-each region's name and rejects the `Status` error fields `code` and `message`.
-HTTP 401 means authentication failed. HTTP 403 means insufficient permission,
-so the probe does not reclassify it as a bad key.
+each region's name and requires the `Status` error fields `code`, `details` and
+`message` to be absent. HTTP 401 means authentication failed. HTTP 403 means
+insufficient permission, so the probe does not reclassify it as a bad key.
 
 The [Cloud API](https://www.cockroachlabs.com/docs/cockroachcloud/cloud-api)
 limits each user to 10 requests per second. Sprites forwards `Retry-After`.

@@ -21,7 +21,7 @@
     "method": "GET",
     "path": "/api/v1/clusters/available-regions?pagination.limit=1",
     "label": "available regions",
-    "expect": [["regions", "list"], ["regions[].name", "text"], ["code", "absent"], ["message", "absent"]]
+    "expect": [["regions", "list"], ["regions[].name", "text"], ["code", "absent"], ["details", "absent"], ["message", "absent"]]
   },
   "examples": [
     {"title": "List visible clusters and their IDs", "path": "/api/v1/clusters"},
