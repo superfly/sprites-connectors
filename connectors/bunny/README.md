@@ -41,4 +41,5 @@ to selected DNS zones. No fixture was recorded.
 
 Both files use the rabbit from [Bunny.net's site logo](https://bunny.net/static/bunnynet-dark-d6a41260b1e4b665cb2dc413e3eb84ca.svg).
 `icon.svg` keeps the original gradients; `mark.svg` uses `currentColor`.
-Bunny.net trademark, used to identify the service; no licence claimed.
+The mark identifies Bunny.net. No public licence for this artwork was found;
+Bunny.net's trademark rights still apply.
