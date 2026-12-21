@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "cockroachdb_cloud",
+  "display_name": "CockroachDB Cloud",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://cockroachlabs.cloud",
+  "description": "Inspect CockroachDB Cloud clusters, nodes and available regions",
+  "long_description": "List clusters, inspect their configuration and status, list nodes in Advanced clusters and find available regions. Saving or testing the service account key requests one available region without reading your clusters. CockroachDB Cloud checks cluster permissions separately. The connector cannot run SQL, change clusters or manage your organization.",
+  "website_url": "https://cockroachlabs.cloud/access",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v1/clusters"},
+    {"methods": ["GET"], "pattern": "/api/v1/clusters/available-regions"},
+    {"methods": ["GET"], "pattern": "/api/v1/clusters/:cluster_id"},
+    {"methods": ["GET"], "pattern": "/api/v1/clusters/:cluster_id/nodes"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v1/clusters/available-regions?pagination.limit=1",
+    "label": "available regions",
+    "expect": [["regions", "list"], ["regions[].name", "text"], ["code", "absent"], ["details", "absent"], ["message", "absent"]]
+  },
+  "examples": [
+    {"title": "List visible clusters and their IDs", "path": "/api/v1/clusters"},
+    {"title": "Inspect a cluster; replace CLUSTER_ID", "path": "/api/v1/clusters/CLUSTER_ID"},
+    {"title": "List nodes in an Advanced cluster; replace CLUSTER_ID", "path": "/api/v1/clusters/CLUSTER_ID/nodes"},
+    {"title": "List available AWS regions", "path": "/api/v1/clusters/available-regions?provider=AWS"}
+  ],
+  "messages": {
+    "403": "Check the service account's organization membership and permissions for this request",
+    "429": "CockroachDB Cloud rate limit reached; wait for Retry-After before retrying"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["cockroachdb", "cockroach labs", "database", "clusters", "nodes", "regions"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#6933FF]/20",
+  "presentation": {
+    "tagline": "Inspect CockroachDB Cloud infrastructure without putting the secret key on your Sprite.",
+    "setup": "At cockroachlabs.cloud/access, open Service Accounts and select a service account. Grant only the access you need, such as Cluster Monitor on specific clusters for cluster details. Click Create API Key and copy the full Secret key before closing the dialog.",
+    "key_label": "Secret key",
+    "notices": [
+      {"title": "Billing", "body": "Cockroach Labs lists no per-request charge for saving or testing a key or for these metadata reads. They do not run SQL or provision resources. Existing cluster charges still apply. These calls count toward the Cloud API limit of 10 requests per second per user."},
+      {"title": "Scope", "body": "Only `GET /api/v1/clusters`, `GET /api/v1/clusters/available-regions`, `GET /api/v1/clusters/:cluster_id` and `GET /api/v1/clusters/:cluster_id/nodes` are forwarded. A successful region check does not guarantee cluster access. Cluster Monitor allows cluster details but not node lists."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
