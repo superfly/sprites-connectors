@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "val_town",
+  "display_name": "Val Town",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.val.town",
+  "description": "List your vals before Val Town shuts down on January 10, 2027",
+  "long_description": "Inventory your vals by name, ID and privacy setting to plan your migration. Saving or testing a token requests the first page of your vals with a limit of one. A Sprite can list metadata, including private vals the token can read, but cannot download source files, change vals or manage your account.",
+  "website_url": "https://www.val.town/settings/api",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v2/me/vals"}
+  ],
+  "forward_response_headers": ["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/v2/me/vals?offset=0&limit=1",
+    "label": "your vals",
+    "expect": [["data", "list"], ["links", "map"], ["links.self", "text"], ["error", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "List your first 100 vals",
+      "path": "/v2/me/vals?offset=0&limit=100",
+      "notes": ["For each next page, copy only the query string from `links.next` onto the gateway URL. Stop when there is no next link."]
+    }
+  ],
+  "messages": {
+    "429": "Val Town rate limit reached; try again later"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["val town", "valtown", "vals", "migration"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "List your vals for migration without putting your Val Town token on a Sprite.",
+    "setup": "In your existing Val Town account, open API Tokens at www.val.town/settings/api and create a token with read access to vals. Leave write permissions off.",
+    "key_label": "API token",
+    "notices": [
+      {"title": "Shutdown", "body": "Val Town has closed signups and will shut down on January 10, 2027. Finish your inventory before then."},
+      {"title": "Billing", "body": "Val Town has paused billing. Token checks and list requests are free. Each check or page uses one API request against your rate limit."},
+      {"title": "Scope", "body": "Only `GET /v2/me/vals` is forwarded. The Sprite can list metadata for your vals, including private ones. It cannot read files or environment variables through this connector."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
