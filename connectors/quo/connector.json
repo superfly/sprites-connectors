@@ -49,7 +49,6 @@
     }
   ],
   "messages": {
-    "400": "Check the request parameters and include Quo-Api-Version: 2026-03-30",
     "429": "Quo allows 10 requests per second per key. Back off before retrying."
   },
   "discovery": {"categories": ["communication"], "keywords": ["quo", "openphone", "sms", "messages", "calls", "phone numbers"]},
