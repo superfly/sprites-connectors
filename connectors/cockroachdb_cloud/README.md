@@ -41,5 +41,8 @@ AJV's Draft 2020 validation passed. Against `cockroachlabs.cloud`:
 ## Icons
 
 Both files use the [Cockroach Labs mark from Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/cockroachlabs.svg).
-`icon.svg` uses `#6933FF` and `mark.svg` uses `currentColor`. The logo is a
-Cockroach Labs trademark, used to identify the service; no licence claimed.
+`icon.svg` uses `#6933FF` and `mark.svg` uses `currentColor`.
+The [icon metadata](https://github.com/simple-icons/simple-icons/blob/develop/data/simple-icons.json)
+does not specify an artwork licence. The [Simple Icons disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md)
+says the collection's CC0 licence does not necessarily cover individual marks.
+Confirm permission to redistribute the Cockroach Labs mark before release.
