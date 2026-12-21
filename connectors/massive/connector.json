@@ -6,8 +6,8 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://api.massive.com",
-  "description": "Find tickers, look up companies and read historical stock prices and volume",
-  "long_description": "Search Massive (formerly Polygon.io) for ticker symbols, look up ticker types and company details, and read price and volume bars for the previous trading day or a custom interval. Sprites sends your API key as a bearer token and requests one ticker when you save or test it. The connector allows only market data reads, with no account, billing or key management.",
+  "description": "Find tickers, look up companies and read historical market bars",
+  "long_description": "Search Massive (formerly Polygon.io) for ticker symbols, look up ticker types and details, and read bars for the previous trading day or a custom interval. Sprites sends your API key as a bearer token and requests one ticker when you save or test it. The connector allows only market data reads, with no account, billing or key management.",
   "website_url": "https://massive.com/dashboard/keys",
   "auth": "bearer",
   "allowed_paths": [
@@ -47,8 +47,8 @@
     "tagline": "Look up tickers and historical prices without putting your Massive API key on the Sprite.",
     "setup": "Sign in to Massive and copy your API key from the dashboard at massive.com/dashboard/keys.",
     "notices": [
-      {"title": "Billing", "body": "Saving or testing a key uses one API request, as does each lookup or page of results. All five routes are included in Stocks Basic at no extra charge. Basic allows 5 requests per minute per asset class. Paid plans lift the limit for the subscribed asset class. Reference data has a separate limit. Your plan determines how far back you can query."},
-      {"title": "Scope", "body": "Only `GET /v3/reference/tickers`, `GET /v3/reference/tickers/types`, `GET /v3/reference/tickers/:ticker`, `GET /v2/aggs/ticker/:ticker/prev` and `GET /v2/aggs/ticker/:ticker/range/:multiplier/:timespan/:from/:to` are forwarded. Ticker searches span asset classes unless you filter by market."}
+      {"title": "Billing", "body": "Saving or testing a key, each lookup and each results page count as one API request. Massive includes stock data on these routes in its free Stocks Basic plan, which provides end-of-day bars and up to two years of historical bars. For other assets, coverage, freshness and history depend on that asset class's plan. Basic allows 5 requests per minute per asset class. Paid plans lift the limit only for the subscribed asset class. Reference and cross-asset requests count separately."},
+      {"title": "Scope", "body": "Only `GET /v3/reference/tickers`, `GET /v3/reference/tickers/types`, `GET /v3/reference/tickers/:ticker`, `GET /v2/aggs/ticker/:ticker/prev` and `GET /v2/aggs/ticker/:ticker/range/:multiplier/:timespan/:from/:to` are forwarded. Ticker lookups and bars can cover multiple asset classes. No writes or account management are forwarded."}
     ],
     "usage_notes": ["For another page, replace the query string on the gateway URL with the query string from `next_url`. Keep the gateway host and path so Sprites can attach your key."],
     "mark_svg": {"file": "mark.svg"}

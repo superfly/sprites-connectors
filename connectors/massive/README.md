@@ -11,14 +11,18 @@
 
 `path_param` admits dots and colons in symbols such as `BRK.B` and `X:BTCUSD`.
 JSON pagination uses `next_url`, so no extra headers are needed.
-All five routes are included in Stocks Basic. [Rate limits](https://massive.com/knowledge-base/article/what-is-the-request-limit-for-massives-restful-apis)
+Stocks Basic includes stock data on all five routes, with end-of-day bars and
+up to two years of historical bars. The same bar paths serve other assets,
+such as [crypto](https://massive.com/docs/rest/crypto/aggregates/custom-bars)
+and [indices](https://massive.com/docs/rest/indices/aggregates/custom-bars),
+subject to the relevant plans. For example, [some index symbols](https://massive.com/knowledge-base/article/are-all-indices-available-through-the-basic-subscription-tier)
+require a paid Indices tier. [Rate limits](https://massive.com/knowledge-base/article/what-is-the-request-limit-for-massives-restful-apis)
 apply per asset class (5 requests per minute on Basic, unlimited on paid tiers),
-with separate accounting for reference data. HTTP 429 carries `status: ERROR`
-and an `error` message about the request limit.
+with a separate bucket for reference and cross-asset requests.
 
 The connector excludes writes and key, billing, member, user and account
-management. Trades, quotes and premium feeds are outside this lookup and
-historical bar workflow. WebSockets and flat files use separate services.
+management. It does not forward separate trades, quotes or premium feed routes.
+WebSockets and flat files use separate services.
 
 ## Verification
 
