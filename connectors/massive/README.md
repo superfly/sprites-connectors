@@ -41,4 +41,6 @@ On 2026-12-21:
 
 Both icons use the M from [Massive's docs wordmark](https://massive.com/docs/brands/logo_massive_dark.svg).
 `icon.svg` retains the original black and `mark.svg` uses `currentColor`.
-Massive trademark, used to identify the service; no licence claimed.
+Massive's [Website Terms, §2](https://massive.com/legal/website-terms-of-service)
+reserve rights in the logo. No redistribution licence or written permission
+has been verified. Confirm written permission before shipping these icons.
