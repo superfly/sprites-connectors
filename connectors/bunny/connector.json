@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "bunny",
+  "display_name": "Bunny.net",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.bunny.net",
+  "description": "List Bunny DNS zones and inspect their records",
+  "long_description": "A Sprite can find a domain, inspect its Bunny DNS zone and list its records. Sprites keeps your API key off the Sprite and sends it in the AccessKey header. Saving or testing the key requests up to five zones in the Lite view. The connector blocks DNS changes, account management and other Bunny.net products.",
+  "website_url": "https://dash.bunny.net/account/scoped-api-keys",
+  "auth": {"header": "accesskey"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/dnszone"},
+    {"methods": ["GET"], "pattern": "/dnszone/:zone_id"},
+    {"methods": ["GET"], "pattern": "/dnszone/:zone_id/records"}
+  ],
+  "path_param": "\\A[0-9]+\\z",
+  "probe": {
+    "method": "GET",
+    "path": "/dnszone?perPage=5&view=1",
+    "label": "DNS zones",
+    "expect": [
+      ["CurrentPage", "integer"],
+      ["TotalItems", "integer"],
+      ["HasMoreItems", "boolean"],
+      ["ErrorKey", "absent"],
+      ["Message", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "List DNS zones and their IDs",
+      "path": "/dnszone?perPage=5&view=1",
+      "notes": ["Use a numeric `Id` from `Items` in `GET /dnszone/ZONE_ID` or `GET /dnszone/ZONE_ID/records`. If `HasMoreItems` is true, add `&page=2` for the next page."]
+    },
+    {"title": "Find zones by domain; replace DOMAIN", "path": "/dnszone?search=DOMAIN"}
+  ],
+  "messages": {
+    "403": "Check the key's DnsZone.Read permission, allowed zones and IP restrictions",
+    "404": "Check the numeric Bunny DNS zone ID"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["bunny.net", "Bunny DNS", "domains", "DNS records", "nameservers"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-orange-500/20",
+  "presentation": {
+    "tagline": "Inspect Bunny DNS zones and records without putting your API key on the Sprite.",
+    "setup": "In the Bunny.net dashboard, open Account > Scoped API keys and click Create API Key. Grant only DnsZone.Read and restrict the key to the zones the Sprite needs.",
+    "notices": [
+      {"title": "Billing", "body": "Bunny.net lists no per-request charge for checking the key or reading zones and records. The $1 minimum account fee still applies."},
+      {"title": "Scope", "body": "Only `GET /dnszone`, `GET /dnszone/:zone_id` and `GET /dnszone/:zone_id/records` are forwarded. The Sprite can read record values but cannot change DNS settings."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
