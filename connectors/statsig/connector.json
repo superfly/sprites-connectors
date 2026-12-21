@@ -10,6 +10,7 @@
   "long_description": "List feature gates, dynamic configs and experiments in your Statsig project and read individual gates and configs by ID. Sprites keeps your Console API key off the Sprite and checks it by requesting at most one gate when you save or test it. The connector cannot change rollouts, evaluate flags for users or manage your project.",
   "website_url": "https://console.statsig.com/api_keys",
   "auth": {"header": "statsig-api-key"},
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
   "allowed_paths": [
     {"methods": ["GET"], "pattern": "/console/v1/gates"},
     {"methods": ["GET"], "pattern": "/console/v1/gates/:id"},

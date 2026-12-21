@@ -9,6 +9,9 @@
 - [`GET /console/v1/dynamic_configs/:id`](https://docs.statsig.com/api-reference/dynamic-configs/get-dynamic-config)
 - [`GET /console/v1/experiments`](https://docs.statsig.com/api-reference/experiments/list-experiments)
 
+The [OpenAPI spec](https://api.statsig.com/openapi/20240601.json) allows letters,
+digits, underscores, hyphens and dots in gate and dynamic config IDs.
+
 List Gates returns a `message` on both success and failure. The documented
 403 has `status: 403` and `message: "Forbidden resource"`, so the probe checks
 that top-level `status` is absent. A 403 need not mean the key is invalid.
