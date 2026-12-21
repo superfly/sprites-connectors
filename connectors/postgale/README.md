@@ -2,7 +2,7 @@
 
 ## Docs
 
-- [Authentication](https://postgale.com/docs/api/authentication): create a bearer key in Dashboard → API keys. Read access suffices for the probe and all routes. Restrict the key to the accounts or profiles the Sprite needs.
+- [Authentication](https://postgale.com/docs/api/authentication): a workspace owner or admin creates a bearer key in Dashboard → API keys; only they can set or change its scope. Read access suffices for the probe and all routes. Restrict the key to the accounts or profiles the Sprite needs.
 - [`GET /accounts`](https://postgale.com/docs/api-reference/accounts/get-accounts) lists connected social destinations. Postgale uses this call in its authentication example. It needs no post ID and checks the key without reading post content.
 - [`GET /posts`](https://postgale.com/docs/api-reference/posts/get-posts) lists posts newest first. Pass `nextBefore` as `before` for the next page.
 - [`GET /posts/:id`](https://postgale.com/docs/api-reference/posts/get-posts-id) reads a post with its targets and media.

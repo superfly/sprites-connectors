@@ -35,7 +35,7 @@
   "icon_bg_class": "bg-[#1B4404]/20",
   "presentation": {
     "tagline": "Review your Postgale publishing schedule from a Sprite without putting your key on it.",
-    "setup": "In the Postgale dashboard, open API keys and create a key with read access instead of the default write access. Limit it to the accounts or profiles the Sprite needs.",
+    "setup": "A workspace owner or admin creates the key in the Postgale dashboard under API keys. Give it read access instead of the default write access, and limit it to the accounts or profiles the Sprite needs.",
     "notices": [
       {"title": "Billing", "body": "Postgale bills monthly per connected social account after the trial. Saving or testing a key and reading accounts or posts have no separate charge. Each request counts toward the key's rate limit (60 per minute by default)."},
       {"title": "Scope", "body": "Only `GET /accounts`, `GET /posts` and `GET /posts/:id` are forwarded. The Sprite can read unpublished content but cannot publish or change it."}
