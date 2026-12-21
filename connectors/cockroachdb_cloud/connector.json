@@ -30,7 +30,7 @@
     {"title": "List available AWS regions", "path": "/api/v1/clusters/available-regions?provider=AWS"}
   ],
   "messages": {
-    "403": "Check the service account's role and its access to the requested cluster",
+    "403": "Check the service account's organization membership and permissions for this request",
     "429": "CockroachDB Cloud rate limit reached; wait for Retry-After before retrying"
   },
   "discovery": {"categories": ["developer-tools"], "keywords": ["cockroachdb", "cockroach labs", "database", "clusters", "nodes", "regions"]},
@@ -41,7 +41,7 @@
     "setup": "At cockroachlabs.cloud/access, open Service Accounts and select a service account. Grant only the access you need, such as Cluster Monitor on specific clusters for cluster details. Click Create API Key and copy the full Secret key before closing the dialog.",
     "key_label": "Secret key",
     "notices": [
-      {"title": "Billing", "body": "Cockroach Labs lists no per-request charge for the region check or these Cloud API reads. Neither runs SQL or provisions resources. Both count toward the limit of 10 requests per second per user."},
+      {"title": "Billing", "body": "Cockroach Labs lists no per-request charge for saving or testing a key or for these metadata reads. They do not run SQL or provision resources. Existing cluster charges still apply. These calls count toward the Cloud API limit of 10 requests per second per user."},
       {"title": "Scope", "body": "Only `GET /api/v1/clusters`, `GET /api/v1/clusters/available-regions`, `GET /api/v1/clusters/:cluster_id` and `GET /api/v1/clusters/:cluster_id/nodes` are forwarded. A successful region check does not guarantee cluster access. Cluster Monitor allows cluster details but not node lists."}
     ],
     "mark_svg": {"file": "mark.svg"}
