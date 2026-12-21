@@ -17,8 +17,8 @@ can mean a missing permission, a zone restriction or an IP restriction.
 The endpoint pages use the [current Core API schema](https://core-api-public-docs.b-cdn.net/docs/v3/public.json),
 which documents Lite view and `GET` on the records route. The route docs
 specify no retry or rate limit headers.
-[Bunny DNS pricing](https://bunny.net/pricing/dns/) lists a $1 minimum account
-fee and no per-request charge for these reads.
+[Bunny DNS pricing](https://bunny.net/pricing/dns/) lists a $1 monthly account
+minimum and no per-request charge for these reads.
 
 Numeric IDs keep `/dnszone/resolve` outside the zone detail route. The three
 reads cover DNS inspection without exports, scans, DNS changes, certificates
