@@ -24,6 +24,11 @@ The connector excludes writes and key, billing, member, user and account
 management. It does not forward separate trades, quotes or premium feed routes.
 WebSockets and flat files use separate services.
 
+For each next page, append both the path and query string from `next_url` to
+the Sprites gateway base URL. The Custom Bars example shows why: the next page
+can replace the start date in the path with a millisecond timestamp. Keep the
+gateway base URL so Sprites attaches your key. Stop when `next_url` is absent.
+
 ## Verification
 
 On 2026-12-21:
