@@ -1,41 +1,39 @@
-# Val Town
-
-Val Town [has paused billing and closes on January 10, 2027](https://blog.val.town/winding-down).
-Existing users can inventory their vals before [migrating](https://docs.val.town/migration).
+# Val Town connector
 
 ## Docs
 
-- [Authentication](https://docs.val.town/reference/api/authentication): create a
-  read-only token at [API Tokens](https://www.val.town/settings/api). Sprites sends
-  `Authorization: Bearer <token>` to `https://api.val.town`.
+- [Authentication](https://docs.val.town/reference/api/authentication): create an
+  expiring token at [API Tokens](https://www.val.town/settings/api). Sprites sends
+  `Authorization: Bearer <token>` to `https://api.val.town`. Val Town's [scope notes](https://docs.val.town/reference/api/oauth#scope-naming-caveats)
+  distinguish current vals from legacy `val` scopes and describe a bundled
+  read/write permission for current vals. The gateway forwards only the GET below.
 - [`GET /v2/me/vals`](https://docs.val.town/openapi/#tag/me) (beta, `meVals2`)
-  lists the caller's vals. The [OpenAPI schema](https://api.val.town/openapi.json)
-  requires `offset` and `limit` (1–100). The probe requests `offset=0&limit=1`,
-  the smallest page. A 200 must include a `data` array (possibly empty) and a
-  `links` object with a nonempty `self` URL. `error` must be absent.
-- Rate limits: the API returned `X-RateLimit-Limit: 5000`, `X-RateLimit-Remaining`
-  and `X-RateLimit-Reset` on 401. The connector forwards all three. The spec
-  does not promise a particular limit or window for authenticated calls.
+  lists the caller's vals, including private metadata. The probe requests the
+  smallest page (`offset=0&limit=1`) allowed by the [OpenAPI schema](https://api.val.town/openapi.json).
+- [Rate limits](https://www.val.town/limits) for authenticated requests vary by
+  plan. The connector forwards the three `X-RateLimit-*` headers seen on 401.
+- [Shutdown and billing](https://blog.val.town/winding-down): Val Town paused
+  billing and will shut down on January 10, 2027. Existing users can list their
+  vals before [migrating](https://docs.val.town/migration).
 
-The inventory needs no writes, source files, storage, logs, email or environment
-variables. Account, user, membership, billing and token management are out of
-scope. `GET /v1/me` reads account information. Public val, branch and file
-reads can succeed without a valid token, so they cannot verify the key.
+The inventory needs no source files, storage, logs, email or environment
+variables. The connector does not forward account, user, membership, billing
+or token management routes. The probe reads one val at most and avoids the
+account profile (`GET /v1/me`). The general vals list (`GET /v2/vals`) can
+succeed with a bad token, so it cannot check the key.
 
 ## Verification
 
-On 2026-12-21, `node scripts/check-connectors.mjs val_town` and AJV draft 2020
-validation passed. With a made-up token, `scripts/probe.mjs` reported HTTP 401
-(`invalid_api_key`). Direct curl requests for both the probe and the 100-item
-example returned 401 `{"error":"Unauthorized"}`. Missing and empty tokens also
-returned 401 on the probe. No custom error rule is needed.
+Tested directly against `api.val.town` on 2026-12-21.
 
-**Not run with a real token.** The success assertions follow the documented
-response. A reviewer with an existing account should confirm the minimum read
-scopes and the 200 response.
+- `GET /v2/me/vals` returned HTTP 401 for both the probe and the 100-item
+  example with a made-up token. The probe classified it as `invalid_api_key`.
+- **Not run with a real token.** The expected `data` array and `links.self`
+  follow the schema. Confirm the minimum token permissions and HTTP 200 with an
+  existing account.
 
 ## Icons
 
-`icon.svg` is [Val Town's favicon](https://www.val.town/favicon.svg).
-`mark.svg` uses its black path in `currentColor` without the white outline.
-Val Town trademark, used to identify the service; no licence claimed.
+`icon.svg` uses the black-on-white mark from [Val Town's brand page](https://www.val.town/brand).
+`mark.svg` uses the same mark in `currentColor` without the white background.
+Val Town permits use of these brand assets to refer to the service.
