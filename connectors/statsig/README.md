@@ -2,7 +2,8 @@
 
 ## Docs
 
-- [Console API authentication and rate limits](https://docs.statsig.com/console-api/introduction). Create a Console API key in [Project Settings](https://console.statsig.com/api_keys). Sprites sends it in `STATSIG-API-KEY` to `https://statsigapi.net`. The version header is optional.
+- [Console API authentication and rate limits](https://docs.statsig.com/console-api/introduction). Sprites sends the key in `STATSIG-API-KEY` to `https://statsigapi.net`. The version header is optional.
+- [Console API keys](https://docs.statsig.com/access-management/api-keys#console-api-keys) come from [Project Settings](https://console.statsig.com/api_keys). Where available, use a Personal Console API key from a [Read-Only project role](https://docs.statsig.com/access-management/projects#roles); personal keys inherit the role's permissions.
 - [`GET /console/v1/gates`](https://docs.statsig.com/api-reference/gates/list-gates) doubles as the probe. `?limit=1` requests the smallest positive page without needing an existing gate ID.
 - [`GET /console/v1/gates/:id`](https://docs.statsig.com/api-reference/gates/read-gate)
 - [`GET /console/v1/dynamic_configs`](https://docs.statsig.com/api-reference/dynamic-configs/list-dynamic-configs)

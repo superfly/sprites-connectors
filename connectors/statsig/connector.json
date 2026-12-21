@@ -48,7 +48,7 @@
   "icon_bg_class": "bg-slate-400/20",
   "presentation": {
     "tagline": "Inspect Statsig rollouts from a Sprite without putting your Console API key on it.",
-    "setup": "In Statsig Project Settings, open API Keys and create a Console API key with read access to feature gates and any other resources you need. SDK keys do not work here.",
+    "setup": "In Statsig Project Settings, open Environments & Keys. Where available, use a Personal Console API key from a Read-Only project role. Personal keys inherit the role's permissions. SDK keys do not work here.",
     "key_label": "Console API key",
     "notices": [
       {
@@ -57,7 +57,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only GET requests to `/console/v1/gates`, `/console/v1/gates/:id`, `/console/v1/dynamic_configs`, `/console/v1/dynamic_configs/:id` and `/console/v1/experiments` are forwarded. Responses can include targeting rules and config values."
+        "body": "Only GET requests to `/console/v1/gates`, `/console/v1/gates/:id`, `/console/v1/dynamic_configs`, `/console/v1/dynamic_configs/:id` and `/console/v1/experiments` are forwarded. Responses can include targeting rules, config values and creator or editor names and email addresses."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
