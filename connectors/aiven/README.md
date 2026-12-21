@@ -27,4 +27,4 @@ Tested directly against `api.aiven.io` on 2026-12-21.
 
 ## Icons
 
-Both files use the [Aiven docs crab logo](https://aiven.io/docs/images/crabby_RGB_blk.svg). `icon.svg` retains `#05080f` and `mark.svg` uses `currentColor`. Aiven trademark, used to identify the service; no licence claimed.
+Both files use the [Crabby SVG from Aiven's docs repository](https://github.com/aiven/aiven-docs/blob/4254cca67c7c8435ab16869783cab83e714a4a28/static/images/crabby_RGB_blk.svg), which publishes its files under [Apache 2.0](https://github.com/aiven/aiven-docs/blob/4254cca67c7c8435ab16869783cab83e714a4a28/LICENSE). `icon.svg` retains `#05080f` and `mark.svg` uses `currentColor`. The logo is Aiven's trademark; the repository license does not grant trademark permission. See [Aiven's logo guidelines](https://aquarium.aiven.io/43ae72f19/p/52e0fd-logo/b/10cdf0).
