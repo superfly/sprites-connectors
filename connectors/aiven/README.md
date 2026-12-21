@@ -11,11 +11,17 @@
 
 [Aiven errors](https://api.aiven.io/doc/#section/Errors) can include an `errors` array with `status`, `message` and an optional `error_code` per entry. HTTP 401 already maps to `invalid_api_key`. The [API reference](https://api.aiven.io/doc/) gives no numeric rate limit for these reads. Back off on 429. [Service pricing](https://aiven.io/docs/platform/concepts/service-pricing) lists no per-call charge for these reads, including the probe.
 
+A passing probe checks the token, not its access to a particular project or service. Aiven enforces resource permissions and [organization authentication policies](https://aiven.io/docs/platform/howto/set-authentication-policies#personal-tokens) on reads.
+
 The [service list](https://api.aiven.io/doc/#tag/Service/operation/ServiceList) and [service details](https://api.aiven.io/doc/#tag/Service/operation/ServiceGet) can expose credentials, so supply the service name yourself. The organization projects route replaces the [deprecated project list](https://api.aiven.io/doc/#tag/Project/operation/ProjectList). Monitoring needs no keys, billing, members, users, account settings or writes, including provisioning and restores.
 
 ## Verification
 
-On 2026-12-21, `node scripts/check-connectors.mjs aiven` and AJV 5 draft 2020 validation passed. With a made-up token, `scripts/probe.mjs` reported HTTP 401 (`invalid_api_key`). Direct curl requests to all five routes returned 401 with `Invalid token`. Missing and empty tokens also returned 401 on the probe.
+Tested directly against `api.aiven.io` on 2026-12-21.
+
+- With a made-up token, `scripts/probe.mjs` reported HTTP 401 (`invalid_api_key`).
+- Direct requests to all five routes returned 401 with `Invalid token`. Missing and empty tokens also returned 401 on the probe.
+- `node scripts/check-connectors.mjs aiven` and AJV 5 draft 2020 validation passed.
 
 **Not run with a real token.** No fixture was recorded. The assertions follow `UserOrganizationsListResponse` in the [OpenAPI specification](https://api.aiven.io/doc/openapi.json): require an `organizations` array and reject a non-null `errors` field.
 

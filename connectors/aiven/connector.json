@@ -39,16 +39,16 @@
   "icon_bg_class": "bg-[#5FFA74]/20",
   "presentation": {
     "tagline": "Check Aiven alerts and backups without putting your personal token on the Sprite.",
-    "setup": "In the Aiven Console, open User information > Tokens and select Generate token. Copy the token before closing the window. Paste just the token, without the aivenv1 prefix.",
+    "setup": "In the Aiven Console, open User information > Tokens and select Generate token. Enter a description and choose a session duration, then generate and copy the token before closing the window. Paste just the token, without the aivenv1 prefix.",
     "key_label": "Personal token",
     "notices": [
       {
         "title": "Billing",
-        "body": "Aiven lists no per-request charge for saving or testing a token (listing organizations) or for the other reads. These calls do not start services or create backups. Running services continue to accrue their usual charges."
+        "body": "Aiven lists no per-request charge for saving or testing a token (listing organizations) or for the other reads. These calls do not start services or create backups. Paid services continue to accrue their usual charges."
       },
       {
         "title": "Scope",
-        "body": "Only `GET /v1/organizations`, `GET /v1/organization/:organization_id/projects`, `GET /v1/project/:project/alerts`, `GET /v1/project/:project/service/:service_name/alerts` and `GET /v1/project/:project/service/:service_name/backups` are forwarded. Project listings can include technical contact emails and billing group IDs."
+        "body": "Only `GET /v1/organizations`, `GET /v1/organization/:organization_id/projects`, `GET /v1/project/:project/alerts`, `GET /v1/project/:project/service/:service_name/alerts` and `GET /v1/project/:project/service/:service_name/backups` are forwarded. Project listings can include technical contact emails and billing group IDs. Aiven still enforces resource permissions and organization authentication policies, even if the token check passes."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
