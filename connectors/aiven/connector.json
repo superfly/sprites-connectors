@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "aiven",
+  "display_name": "Aiven",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.aiven.io",
+  "description": "Check Aiven project and service alerts and inspect backup history",
+  "long_description": "List Aiven organizations and projects, check active alerts and see when a service was last backed up. Saving or testing a personal token lists your organizations. The gateway keeps the token off the Sprite and blocks service configuration, restores, account management and all writes.",
+  "website_url": "https://console.aiven.io/profile/auth",
+  "auth": {"header": "authorization", "prefix": "aivenv1"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/organizations"},
+    {"methods": ["GET"], "pattern": "/v1/organization/:organization_id/projects"},
+    {"methods": ["GET"], "pattern": "/v1/project/:project/alerts"},
+    {"methods": ["GET"], "pattern": "/v1/project/:project/service/:service_name/alerts"},
+    {"methods": ["GET"], "pattern": "/v1/project/:project/service/:service_name/backups"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/organizations",
+    "label": "organizations",
+    "expect": [["organizations", "list"], ["errors", "absent"]]
+  },
+  "examples": [
+    {"title": "List your organizations", "path": "/v1/organizations"},
+    {"title": "List projects; replace ORGANIZATION_ID", "path": "/v1/organization/ORGANIZATION_ID/projects"},
+    {"title": "List active project alerts; replace PROJECT", "path": "/v1/project/PROJECT/alerts"},
+    {"title": "List active service alerts; replace PROJECT and SERVICE_NAME", "path": "/v1/project/PROJECT/service/SERVICE_NAME/alerts"},
+    {"title": "Check backup times and sizes; replace PROJECT and SERVICE_NAME", "path": "/v1/project/PROJECT/service/SERVICE_NAME/backups"}
+  ],
+  "messages": {
+    "403": "Check that your Aiven token has permission to read this resource",
+    "429": "Aiven rate limit reached; try again later"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["aiven", "databases", "alerts", "backups", "monitoring"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#5FFA74]/20",
+  "presentation": {
+    "tagline": "Check Aiven alerts and backups without putting your personal token on the Sprite.",
+    "setup": "In the Aiven Console, open User information > Tokens and select Generate token. Copy the token before closing the window. Paste just the token, without the aivenv1 prefix.",
+    "key_label": "Personal token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Aiven lists no per-request charge for saving or testing a token (listing organizations) or for the other reads. These calls do not start services or create backups. Running services continue to accrue their usual charges."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/organizations`, `GET /v1/organization/:organization_id/projects`, `GET /v1/project/:project/alerts`, `GET /v1/project/:project/service/:service_name/alerts` and `GET /v1/project/:project/service/:service_name/backups` are forwarded. Project listings can include technical contact emails and billing group IDs."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
