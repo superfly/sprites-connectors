@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "statsig",
+  "display_name": "Statsig",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://statsigapi.net",
+  "description": "Inspect Statsig feature gates, dynamic configs and experiments",
+  "long_description": "List feature gates, dynamic configs and experiments in your Statsig project and read individual gates and configs by ID. Sprites keeps your Console API key off the Sprite and checks it by requesting at most one gate when you save or test it. The connector cannot change rollouts, evaluate flags for users or manage your project.",
+  "website_url": "https://console.statsig.com/api_keys",
+  "auth": {"header": "statsig-api-key"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/console/v1/gates"},
+    {"methods": ["GET"], "pattern": "/console/v1/gates/:id"},
+    {"methods": ["GET"], "pattern": "/console/v1/dynamic_configs"},
+    {"methods": ["GET"], "pattern": "/console/v1/dynamic_configs/:id"},
+    {"methods": ["GET"], "pattern": "/console/v1/experiments"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/console/v1/gates?limit=1",
+    "label": "feature gates",
+    "expect": [
+      ["message", "text"],
+      ["data", "list"],
+      ["pagination", "map"],
+      ["status", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "List the first ten feature gates", "path": "/console/v1/gates?limit=10&page=1"},
+    {"title": "Read a feature gate's rules; replace GATE_ID", "path": "/console/v1/gates/GATE_ID"},
+    {"title": "List dynamic configs", "path": "/console/v1/dynamic_configs"},
+    {"title": "Read a dynamic config; replace CONFIG_ID", "path": "/console/v1/dynamic_configs/CONFIG_ID"},
+    {"title": "List experiments", "path": "/console/v1/experiments"}
+  ],
+  "messages": {
+    "403": "The Console API key lacks access to this Statsig resource",
+    "429": "Statsig rate limit reached; reduce concurrency and retry with backoff"
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": ["statsig", "feature flags", "feature gates", "dynamic configs", "experiments", "A/B testing"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-slate-400/20",
+  "presentation": {
+    "tagline": "Inspect Statsig rollouts from a Sprite without putting your Console API key on it.",
+    "setup": "In Statsig Project Settings, open API Keys and create a Console API key with read access to feature gates and any other resources you need. SDK keys do not work here.",
+    "key_label": "Console API key",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a key lists up to one gate. Neither this check nor the other Console API reads generate metered events. Statsig lists no per-request charge for these reads."
+      },
+      {
+        "title": "Scope",
+        "body": "Only GET requests to `/console/v1/gates`, `/console/v1/gates/:id`, `/console/v1/dynamic_configs`, `/console/v1/dynamic_configs/:id` and `/console/v1/experiments` are forwarded. Responses can include targeting rules and config values."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
