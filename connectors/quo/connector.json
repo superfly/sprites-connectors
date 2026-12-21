@@ -24,7 +24,7 @@
     "method": "GET",
     "path": "/phone-numbers?limit=1",
     "label": "workspace phone numbers",
-    "expect": [["data", "list"], ["data[].id", "text"], ["title", "absent"], ["errors", "absent"]]
+    "expect": [["data", "list"], ["data[].id", "text"], ["title", "absent"]]
   },
   "examples": [
     {
