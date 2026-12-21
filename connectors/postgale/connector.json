@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "postgale",
+  "display_name": "Postgale",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://postgale.com/api/v1",
+  "description": "Review scheduled and published social posts in Postgale",
+  "long_description": "A Sprite can list connected social accounts, browse recent posts and inspect a post's destinations and media. Sprites keeps your API key off the Sprite and checks it by listing connected accounts when you save or test it. The connector cannot publish, schedule, edit or delete posts, send messages or manage accounts.",
+  "website_url": "https://postgale.com/dashboard",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/accounts"},
+    {"methods": ["GET"], "pattern": "/posts"},
+    {"methods": ["GET"], "pattern": "/posts/:id"}
+  ],
+  "forward_response_headers": ["retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/accounts",
+    "label": "connected social accounts",
+    "expect": [["accounts", "list"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "List connected social accounts", "path": "/accounts"},
+    {"title": "List the ten newest scheduled posts", "path": "/posts?status=scheduled&limit=10"},
+    {"title": "Read a post with its destinations and media; replace POST_ID", "path": "/posts/POST_ID"}
+  ],
+  "messages": {
+    "429": "Postgale rate limit reached; wait for Retry-After before trying again"
+  },
+  "discovery": {"categories": ["social"], "keywords": ["social media", "publishing", "scheduled posts"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#1B4404]/20",
+  "presentation": {
+    "tagline": "Review your Postgale publishing schedule from a Sprite without putting your key on it.",
+    "setup": "A workspace owner or admin creates the key in the Postgale dashboard under API keys. Give it read access instead of the default write access, and limit it to the accounts or profiles the Sprite needs.",
+    "notices": [
+      {"title": "Billing", "body": "Postgale bills monthly per connected social account after the trial. Saving or testing a key and reading accounts or posts have no separate charge. Each request counts toward the key's rate limit (60 per minute by default)."},
+      {"title": "Scope", "body": "Only `GET /accounts`, `GET /posts` and `GET /posts/:id` are forwarded. The Sprite can read unpublished content but cannot publish or change it."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

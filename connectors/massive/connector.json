@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "massive",
+  "display_name": "Massive",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.massive.com",
+  "description": "Find tickers, look up companies and read historical market bars",
+  "long_description": "Search Massive (formerly Polygon.io) for ticker symbols, look up ticker types and details, and read bars for the previous trading day or a custom interval. Sprites sends your API key as a bearer token and requests one ticker when you save or test it. The connector allows only market data reads, with no account, billing or key management.",
+  "website_url": "https://massive.com/dashboard/keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v3/reference/tickers"},
+    {"methods": ["GET"], "pattern": "/v3/reference/tickers/types"},
+    {"methods": ["GET"], "pattern": "/v3/reference/tickers/:ticker"},
+    {"methods": ["GET"], "pattern": "/v2/aggs/ticker/:ticker/prev"},
+    {"methods": ["GET"], "pattern": "/v2/aggs/ticker/:ticker/range/:multiplier/:timespan/:from/:to"}
+  ],
+  "path_param": "\\A[A-Za-z0-9_][A-Za-z0-9_.:-]*\\z",
+  "probe": {
+    "method": "GET",
+    "path": "/v3/reference/tickers?limit=1",
+    "label": "ticker list",
+    "expect": [
+      ["status", "eq", "OK"],
+      ["results", "nonempty_list"],
+      ["results[].ticker", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Search for active Apple stocks (1 request)", "path": "/v3/reference/tickers?market=stocks&active=true&search=Apple&limit=5"},
+    {"title": "List ticker types (1 request)", "path": "/v3/reference/tickers/types"},
+    {"title": "Look up a company (1 request); replace TICKER", "path": "/v3/reference/tickers/TICKER"},
+    {"title": "Read Apple's previous trading day prices and volume (1 request)", "path": "/v2/aggs/ticker/AAPL/prev"},
+    {"title": "Read daily Apple bars (1 request); replace FROM and TO with YYYY-MM-DD dates", "path": "/v2/aggs/ticker/AAPL/range/1/day/FROM/TO"}
+  ],
+  "messages": {
+    "403": "Check whether your Massive plan covers this dataset and date range",
+    "429": "Massive rate limit reached; wait a minute before retrying"
+  },
+  "discovery": {"categories": ["finance"], "keywords": ["massive", "polygon.io", "market data", "stocks", "tickers", "OHLC", "volume"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-300/20",
+  "presentation": {
+    "tagline": "Look up tickers and historical prices without putting your Massive API key on the Sprite.",
+    "setup": "Sign in to Massive and copy your API key from the dashboard at massive.com/dashboard/keys.",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing a key, each lookup and each results page count as one API request. Massive includes stock data on these routes in its free Stocks Basic plan, which provides end-of-day bars and up to two years of historical bars. For other assets, coverage, freshness and history depend on that asset class's plan. Basic allows 5 requests per minute per asset class. Paid plans lift the limit only for the subscribed asset class. Reference and cross-asset requests count separately."},
+      {"title": "Scope", "body": "Only `GET /v3/reference/tickers`, `GET /v3/reference/tickers/types`, `GET /v3/reference/tickers/:ticker`, `GET /v2/aggs/ticker/:ticker/prev` and `GET /v2/aggs/ticker/:ticker/range/:multiplier/:timespan/:from/:to` are forwarded. Ticker lookups and bars can cover multiple asset classes. No writes or account management are forwarded."}
+    ],
+    "usage_notes": ["To get the next page, keep your Sprites gateway base URL and append both the path and query string from `next_url`. Custom Bars can change the path between pages. Sprites adds your key in the header; stop when `next_url` is absent."],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
