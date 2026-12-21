@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "quo",
+  "display_name": "Quo",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.quo.com",
+  "description": "Read Quo phone numbers, conversations, messages and call history",
+  "long_description": "Review conversations, read message content and look up calls across your Quo workspace. Sprites keeps your API key off the Sprite and checks it by requesting at most one workspace phone number when you save or test it. The connector cannot send messages, place calls, change inbox state or manage the workspace.",
+  "website_url": "https://my.quo.com",
+  "auth": {"header": "authorization"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/phone-numbers"},
+    {"methods": ["GET"], "pattern": "/conversations"},
+    {"methods": ["GET"], "pattern": "/messages"},
+    {"methods": ["GET"], "pattern": "/messages/:message_id"},
+    {"methods": ["GET"], "pattern": "/calls"},
+    {"methods": ["GET"], "pattern": "/calls/:call_id"}
+  ],
+  "forward_request_headers": ["quo-api-version"],
+  "test_request_headers": [{"name": "quo-api-version", "value": "2026-03-30"}],
+  "probe": {
+    "method": "GET",
+    "path": "/phone-numbers?limit=1",
+    "label": "workspace phone numbers",
+    "expect": [["data", "list"], ["data[].id", "text"], ["title", "absent"], ["errors", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "List workspace phone numbers",
+      "path": "/phone-numbers",
+      "headers": [{"name": "Quo-Api-Version", "value": "2026-03-30"}]
+    },
+    {
+      "title": "List conversations for a number; replace PHONE_NUMBER_ID",
+      "path": "/conversations?phoneNumberId=PHONE_NUMBER_ID",
+      "headers": [{"name": "Quo-Api-Version", "value": "2026-03-30"}]
+    },
+    {
+      "title": "List five messages",
+      "path": "/messages?limit=5",
+      "headers": [{"name": "Quo-Api-Version", "value": "2026-03-30"}]
+    },
+    {
+      "title": "List the five most recent calls",
+      "path": "/calls?limit=5",
+      "headers": [{"name": "Quo-Api-Version", "value": "2026-03-30"}]
+    }
+  ],
+  "messages": {
+    "400": "Check the request parameters and include Quo-Api-Version: 2026-03-30",
+    "429": "Quo allows 10 requests per second per key. Back off before retrying."
+  },
+  "discovery": {"categories": ["communication"], "keywords": ["quo", "openphone", "sms", "messages", "calls", "phone numbers"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-slate-500/20",
+  "presentation": {
+    "tagline": "Review Quo messages and calls without putting your API key on the Sprite.",
+    "setup": "As a Quo workspace owner or admin, open Workspace Settings → API at my.quo.com and select Generate API key. Create a separate key for Sprites because each key grants full workspace API access.",
+    "notices": [
+      {"title": "Billing", "body": "The phone number check and all forwarded reads use no messaging credits. They count toward Quo's limit of 10 requests per second per key."},
+      {"title": "Scope", "body": "Only `GET /phone-numbers`, `GET /conversations`, `GET /messages`, `GET /messages/:message_id`, `GET /calls` and `GET /calls/:call_id` are forwarded. These reads can expose private messages and call details across the workspace."},
+      {"title": "API version", "body": "Include `Quo-Api-Version: 2026-03-30` on every request. The key check and examples already include it."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
