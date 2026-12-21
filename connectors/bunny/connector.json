@@ -45,7 +45,7 @@
   "icon_bg_class": "bg-orange-500/20",
   "presentation": {
     "tagline": "Inspect Bunny DNS zones and records without putting your API key on the Sprite.",
-    "setup": "In the Bunny.net dashboard, open Account > Scoped API keys and click Create API Key. Grant only DnsZone.Read and restrict the key to the zones the Sprite needs.",
+    "setup": "In the Bunny.net dashboard, open Account > Scoped API keys and click Create API Key. Grant only DnsZone.Read. Try Selected for the zones the Sprite needs. If Bunny.net refuses the list-zones key check for a zone-restricted key, choose All under DNS only if the Sprite may read every DNS zone.",
     "notices": [
       {"title": "Billing", "body": "Bunny.net lists no per-request charge for checking the key or reading zones and records. The $1 minimum account fee still applies."},
       {"title": "Scope", "body": "Only `GET /dnszone`, `GET /dnszone/:zone_id` and `GET /dnszone/:zone_id/records` are forwarded. The Sprite can read record values but cannot change DNS settings."}
