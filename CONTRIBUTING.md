@@ -364,6 +364,29 @@ docs, checks the notices cover billing and scope, and runs the probe once
 with a test account of ours (or asks you for a short recording if we cannot
 get one). After merge, the connector ships with the next Sprites release.
 
+## Retiring a connector
+
+Explain why the connector should go and link to any shutdown notice in the
+pull request. Ask a maintainer to check for saved connections and recent
+traffic, including setup requests. Record the evidence without sharing keys
+or customer details. A quiet endpoint alone doesn't rule out saved keys.
+
+- If maintainers confirm the connector is unused, remove it directly.
+- If people use it or usage is uncertain, hide it from discovery and block
+  new connections in Sprites first. Notify affected users, give them a date
+  to migrate or disconnect, and keep existing connections working until then
+  if it's safe. If continued access puts users at risk, block it immediately.
+
+Delete `connectors/<name>/` and any matching fixtures, then search for the
+provider name and hostname to catch references in docs and tests. Run the
+checks in step 4 and the script tests below.
+
+After CI passes on `main`, maintainers tag the release and run
+`mix sprites.connectors.sync <tag>` in `sprites-api`. Verify that the sync
+removes the intended provider and that it disappears from the catalog after
+deployment. Sync doesn't delete saved keys or revoke them at the provider.
+Handle any credential cleanup separately with explicit approval.
+
 ## What a connector cannot do
 
 These are limits of the format, so a reviewer cannot waive them:
