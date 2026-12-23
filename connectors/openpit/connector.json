@@ -1,0 +1,191 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "openpit",
+  "display_name": "OpenPIT",
+  "tier": "community",
+  "owner": "vendor",
+  "source_url": "https://github.com/ridireresearch/openpit-client",
+  "base_url": "https://api.ridireresearch.com",
+  "description": "Point-in-time SEC & global fundamentals, survivorship-free indices, macro vintages and quant MCP tools",
+  "long_description": "Query OpenPIT by Ridire Research for bitemporal point-in-time US SEC and global equity fundamentals, survivorship-free historical index constituents, prices, returns, ALFRED macro vintages, smart-money flows, ML-ready Parquet panels, and 14 consolidated read-only MCP tools over Streamable HTTP. Sprites keeps your API key (`op_...`) off your Sprite and sends it as a bearer token to `https://api.ridireresearch.com`. Saving, replacing, or testing a key sends one read-only `GET /v1/research/datasets` request. Only read-only research REST routes (`/v1/research/*` listed below) and MCP Streamable HTTP (`POST /mcp`, `DELETE /mcp`) are forwarded; account, billing, trial signup, and alert management routes are excluded.",
+  "website_url": "https://openpit.ridireresearch.com/",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["POST", "DELETE"], "pattern": "/mcp"},
+    {"methods": ["GET"], "pattern": "/v1/research/coverage"},
+    {"methods": ["GET"], "pattern": "/v1/research/datasets"},
+    {"methods": ["GET"], "pattern": "/v1/research/metrics"},
+    {"methods": ["GET"], "pattern": "/v1/research/securities"},
+    {"methods": ["GET"], "pattern": "/v1/research/universes/:index_code/members"},
+    {"methods": ["GET"], "pattern": "/v1/research/macro/series"},
+    {"methods": ["GET"], "pattern": "/v1/research/macro-regime"},
+    {"methods": ["GET"], "pattern": "/v1/research/financial-statements/:cik"},
+    {"methods": ["GET"], "pattern": "/v1/research/filings/document"},
+    {"methods": ["POST"], "pattern": "/v1/research/fundamentals"},
+    {"methods": ["POST"], "pattern": "/v1/research/fundamentals/cost-input-exposure"},
+    {"methods": ["POST"], "pattern": "/v1/research/prices"},
+    {"methods": ["POST"], "pattern": "/v1/research/prices/volatility"},
+    {"methods": ["POST"], "pattern": "/v1/research/returns"},
+    {"methods": ["POST"], "pattern": "/v1/research/panels"},
+    {"methods": ["POST"], "pattern": "/v1/research/factor-panel"},
+    {"methods": ["POST"], "pattern": "/v1/research/screen"},
+    {"methods": ["POST"], "pattern": "/v1/research/backtest"},
+    {"methods": ["POST"], "pattern": "/v1/research/multifactor-backtest"},
+    {"methods": ["POST"], "pattern": "/v1/research/macro/vintages"},
+    {"methods": ["POST"], "pattern": "/v1/research/macro/rates-curve"},
+    {"methods": ["POST"], "pattern": "/v1/research/analyst-consensus"},
+    {"methods": ["POST"], "pattern": "/v1/research/earnings-surprises"},
+    {"methods": ["POST"], "pattern": "/v1/research/earnings/analytics"},
+    {"methods": ["POST"], "pattern": "/v1/research/industry-kpis"},
+    {"methods": ["POST"], "pattern": "/v1/research/segments/analytics"},
+    {"methods": ["POST"], "pattern": "/v1/research/portfolio-exposure"},
+    {"methods": ["POST"], "pattern": "/v1/research/portfolio-risk"},
+    {"methods": ["POST"], "pattern": "/v1/research/company-graph"},
+    {"methods": ["POST"], "pattern": "/v1/research/adjustment-factors"},
+    {"methods": ["POST"], "pattern": "/v1/research/alt/pharma-products"},
+    {"methods": ["POST"], "pattern": "/v1/research/alt/patents"},
+    {"methods": ["POST"], "pattern": "/v1/research/alt/theme-triangulation"},
+    {"methods": ["POST"], "pattern": "/v1/research/forensics/merton-credit"},
+    {"methods": ["POST"], "pattern": "/v1/research/forensics/dilution-radar"},
+    {"methods": ["POST"], "pattern": "/v1/research/catalysts/calendar"},
+    {"methods": ["POST"], "pattern": "/v1/research/catalog/dataset-health"}
+  ],
+  "forward_request_headers": [
+    "accept",
+    "mcp-session-id",
+    "mcp-protocol-version"
+  ],
+  "forward_response_headers": [
+    "mcp-session-id",
+    "mcp-protocol-version",
+    "retry-after",
+    "x-openpit-tier",
+    "x-openpit-cache",
+    "x-openpit-row-count",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-daily-limit",
+    "x-ratelimit-daily-remaining"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/research/datasets",
+    "label": "dataset catalog",
+    "expect": [
+      ["api_version", "text"],
+      ["datasets", "nonempty_list"],
+      ["datasets[].dataset_id", "text"],
+      ["detail", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "List available point-in-time datasets (1 request)",
+      "path": "/v1/research/datasets"
+    },
+    {
+      "title": "Fetch survivorship-free S&P 500 constituents on 2008-06-30 (1 request)",
+      "path": "/v1/research/universes/SPX/members?as_of=2008-06-30&limit=25"
+    },
+    {
+      "title": "Query point-in-time SEC fundamentals with filing provenance (1 request)",
+      "method": "POST",
+      "path": "/v1/research/fundamentals",
+      "json": {
+        "tickers": ["AAPL", "NVDA"],
+        "metrics": ["std.income.revenue", "std.income.operating_income"],
+        "public_as_of": "2020-03-23T23:59:59Z",
+        "limit": 20
+      }
+    },
+    {
+      "title": "Start an MCP Streamable HTTP session (1 request)",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": [
+        {"name": "accept", "value": "application/json,text/event-stream"}
+      ],
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2024-11-05",
+          "capabilities": {},
+          "clientInfo": {"name": "sprites-agent", "version": "1"}
+        }
+      },
+      "notes": [
+        "Keep the returned `Mcp-Session-Id` response header and send it on subsequent `/mcp` calls in place of SESSION_ID. Most MCP clients handle this automatically when pointed at the gateway URL with path `/mcp`."
+      ]
+    },
+    {
+      "title": "List OpenPIT's 14 consolidated MCP tools (1 request); replace SESSION_ID",
+      "method": "POST",
+      "path": "/mcp",
+      "headers": [
+        {"name": "accept", "value": "application/json,text/event-stream"},
+        {"name": "mcp-session-id", "value": "SESSION_ID"},
+        {"name": "mcp-protocol-version", "value": "2024-11-05"}
+      ],
+      "json": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list"
+      },
+      "notes": [
+        "All 14 MCP tools are read-only and cover 97 institutional quant operations. Send `DELETE /mcp` with the `Mcp-Session-Id` header to close a session."
+      ]
+    }
+  ],
+  "messages": {
+    "401": "OpenPIT rejected the API key because it is invalid or expired. Issue or renew a key at openpit.ridireresearch.com and update this connection",
+    "403": "Your OpenPIT tier does not permit this request size or feature (for example, a 7-day trial key cap). Upgrade to Pro at openpit.ridireresearch.com or reduce the query size",
+    "429": "OpenPIT rate or daily request limit reached; wait for Retry-After before retrying",
+    "provider_unreachable": "Could not reach OpenPIT; retry later"
+  },
+  "discovery": {
+    "categories": ["finance", "data-enrichment"],
+    "keywords": [
+      "openpit",
+      "point-in-time",
+      "financial data",
+      "sec filings",
+      "edgar",
+      "fundamentals",
+      "quant",
+      "backtesting",
+      "survivorship-free",
+      "macro",
+      "alfred",
+      "mcp",
+      "parquet"
+    ]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-emerald-500/20",
+  "presentation": {
+    "tagline": "Query point-in-time SEC filings, survivorship-free indices, macro vintages, and quant MCP tools without putting your OpenPIT key on the Sprite.",
+    "setup": "Get a free 7-day trial key (`op_demo_...`, no credit card required) or a Pro key (`op_live_...`) at openpit.ridireresearch.com and paste it here. On the Sprite, point either the `openpit-client` Python SDK (`OPENPIT_BASE_URL`) or any Streamable HTTP MCP client (`/mcp`) at this connector's gateway URL.",
+    "key_label": "API key",
+    "key_placeholder": "op_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a key sends one read-only `GET /v1/research/datasets` request. There are no per-call fees; every request counts toward your plan's rate and daily limits. OpenPIT offers a self-serve 7-day free trial (no credit card; 60 requests/min, 2,000 requests/day, 75 MB/day egress, up to 25 sample Parquet downloads/day capped at 2,000 rows each) and flat-rate Pro plans at $99/month per seat or $990/year (300 requests/min, 50,000 requests/day, 1 GB/day egress). Heavy backtest and panel operations count as 5 rate units."
+      },
+      {
+        "title": "Scope",
+        "body": "Only read-only research REST routes (`GET /v1/research/coverage`, `GET /v1/research/datasets`, `GET /v1/research/metrics`, `GET /v1/research/securities`, `GET /v1/research/universes/:index_code/members`, `GET /v1/research/macro/series`, `GET /v1/research/macro-regime`, `GET /v1/research/financial-statements/:cik`, `GET /v1/research/filings/document`, and the listed `POST /v1/research/*` query endpoints) plus Streamable HTTP MCP (`POST /mcp` and `DELETE /mcp`) are forwarded. All 14 OpenPIT MCP tools are strictly read-only. Account portal (`/v1/account/*`), Stripe billing (`/v1/billing/*`), trial signup (`/v1/trial/*`), and alert/webhook management (`/v1/alerts/*`) routes are not forwarded."
+      }
+    ],
+    "usage_notes": [
+      "OpenPIT speaks both REST JSON/Parquet (`/v1/research/*`) and MCP Streamable HTTP (`POST /mcp`, `DELETE /mcp`). `GET /mcp` is not supported (HTTP 405).",
+      "The `openpit-client` Python SDK (`pip install openpit-client`) works through the Sprites gateway by setting `base_url` (or `OPENPIT_BASE_URL`) to the connector's gateway URL.",
+      "Rate-limit and tier headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Daily-Remaining`, `X-OpenPIT-Tier`, `X-OpenPIT-Cache`, and `Retry-After`) are forwarded on responses."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
