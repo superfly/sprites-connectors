@@ -57,7 +57,7 @@ npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false -s v1/schema.json -
 node scripts/probe.mjs lunchmoney --key-env LUNCHMONEY_TOKEN
 ```
 
-The last command requires a personal token in the environment. The probe passed against the [mock API](https://developers.lunchmoney.app/introduction) with a dummy token. The live API rejected an invalid token with 401. No personal token was used.
+The last command reads a personal token from the environment. With a test-budget token, the live `GET /v2/me` probe returned 200 and passed all four assertions. An invalid token returned 401 (`invalid_api_key`). No live response was saved. The probe also passed against the [mock API](https://developers.lunchmoney.app/introduction) with a dummy token.
 
 All 62 allowed operations returned successful responses across direct mock API tests using example payloads and mock record IDs. The repository’s route matcher rejected all three settings writes.
 
