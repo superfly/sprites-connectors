@@ -7,14 +7,14 @@
   "owner": "community",
   "base_url": "https://api.lunchmoney.dev",
   "description": "Manage Lunch Money transactions, receipts, budgets, accounts and balance history",
-  "long_description": "Connect a Lunch Money budget with a personal access token. Sprites keeps the token off the Sprite and checks it with GET /v2/me. The Sprite can read financial data, import and categorize transactions, attach receipts, refresh synced accounts, change preferences and permanently delete records. The gateway forwards the listed v2 operations only. It does not forward v1 or handle OAuth.",
+  "long_description": "Connect a Lunch Money budget with a personal access token. Sprites keeps the token off the Sprite and checks it with GET /v2/me. The Sprite can read financial data, import and categorize transactions, attach receipts, refresh synced accounts and permanently delete records. User and budget settings are read-only. The gateway excludes v1 and OAuth routes.",
   "website_url": "https://my.lunchmoney.app/developers",
   "auth": "bearer",
   "allowed_paths": [
     {"methods": ["GET"], "pattern": "/v2/me"},
-    {"methods": ["GET", "PUT"], "pattern": "/v2/me/account/settings"},
-    {"methods": ["GET", "PUT"], "pattern": "/v2/me/user/settings"},
-    {"methods": ["GET", "PUT"], "pattern": "/v2/me/user/account/settings"},
+    {"methods": ["GET"], "pattern": "/v2/me/account/settings"},
+    {"methods": ["GET"], "pattern": "/v2/me/user/settings"},
+    {"methods": ["GET"], "pattern": "/v2/me/user/account/settings"},
     {"methods": ["GET"], "pattern": "/v2/summary"},
     {"methods": ["GET", "POST"], "pattern": "/v2/categories"},
     {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/categories/:id"},
@@ -61,7 +61,7 @@
     "method": "GET",
     "path": "/v2/me",
     "label": "user and budget",
-    "expect": [["id", "integer"], ["account_id", "integer"], ["error", "absent"]]
+    "expect": [["id", "integer"], ["account_id", "integer"], ["error", "absent"], ["errors", "absent"]]
   },
   "examples": [
     {"title": "Check the connected user and budget", "path": "/v2/me"},
@@ -83,13 +83,14 @@
   "icon_bg_class": "bg-amber-400/20",
   "presentation": {
     "tagline": "Manage a Lunch Money budget from your Sprite without storing the token on it.",
-    "setup": "Select the intended budget in Lunch Money, open my.lunchmoney.app/developers and create a personal access token. Paste just the token here. Start with a test budget.",
+    "setup": "Select the intended budget in Lunch Money, open my.lunchmoney.app/developers and create a personal access token. Paste just the token here. Start with a test budget and grant access only to Sprites acting on your behalf.",
     "key_label": "Personal access token",
     "notices": [
-      {"title": "Billing", "body": "Saving or testing a token reads `GET /v2/me` once. Lunch Money subscription terms and API rate limits apply."},
-      {"title": "Scope", "body": "This grants read, write and delete access. A Sprite can see personal and financial information, download receipts, refresh accounts, change budget and user preferences, and delete transactions in bulk. Changes can be permanent. User preferences can affect other budgets."}
+      {"title": "Billing", "body": "Saving or testing a token reads `GET /v2/me` once. Lunch Money includes API access in its subscription and lists no per-request fee for the probe or other calls. The limit is 100 requests per minute per source."},
+      {"title": "Scope", "body": "A Sprite can read your profile, settings, recurring items and spending summaries. It can manage transactions, receipts, categories, tags, budgets, manual accounts, crypto balances and balance history, including bulk transaction deletion. Changes can be permanent. All routes under `/v2/me` are read-only."}
     ],
     "usage_notes": [
+      "A personal token has no granular scopes. Keep it private and use it only for your own data. Refreshing Plaid accounts may import new transactions.",
       "Check `GET /v2/me` before writing. The token selects the budget. Transaction amounts are positive for debits and negative for credits.",
       "Use `limit` and `offset` on `GET /v2/transactions` until `has_more` is false. Request `include_files=true` to list attachments.",
       "Upload a receipt with `curl -F file=@receipt.png -F 'notes=Lunch'` and the connector URL for `POST /v2/transactions/:transaction_id/attachments`. Let curl set the multipart boundary. Keep the complete request body within 8,000,000 bytes.",
