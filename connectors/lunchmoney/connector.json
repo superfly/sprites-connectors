@@ -1,0 +1,100 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "lunchmoney",
+  "display_name": "Lunch Money",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.lunchmoney.dev",
+  "description": "Manage Lunch Money transactions, receipts, budgets, accounts and balance history",
+  "long_description": "Connect a Lunch Money budget with a personal access token. Sprites keeps the token off the Sprite and checks it with GET /v2/me. The Sprite can read financial data, import and categorize transactions, attach receipts, refresh synced accounts, change preferences and permanently delete records. The gateway forwards the listed v2 operations only. It does not forward v1 or handle OAuth.",
+  "website_url": "https://my.lunchmoney.app/developers",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v2/me"},
+    {"methods": ["GET", "PUT"], "pattern": "/v2/me/account/settings"},
+    {"methods": ["GET", "PUT"], "pattern": "/v2/me/user/settings"},
+    {"methods": ["GET", "PUT"], "pattern": "/v2/me/user/account/settings"},
+    {"methods": ["GET"], "pattern": "/v2/summary"},
+    {"methods": ["GET", "POST"], "pattern": "/v2/categories"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/categories/:id"},
+    {"methods": ["GET", "POST"], "pattern": "/v2/cryptocurrencies"},
+    {"methods": ["GET", "POST"], "pattern": "/v2/crypto/manual"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/crypto/manual/:id"},
+    {"methods": ["GET"], "pattern": "/v2/crypto/synced"},
+    {"methods": ["GET"], "pattern": "/v2/crypto/synced/:id"},
+    {"methods": ["GET"], "pattern": "/v2/crypto/synced/:id/:symbol"},
+    {"methods": ["POST"], "pattern": "/v2/crypto/synced/:id/refresh"},
+    {"methods": ["GET"], "pattern": "/v2/balance_history"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/balance_history/manual/:account_id"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/balance_history/plaid/:account_id"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/balance_history/crypto_manual/:account_id"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/balance_history/deleted/:account_id"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/balance_history/crypto_synced/:account_id/:symbol"},
+    {"methods": ["DELETE"], "pattern": "/v2/balance_history/entries/:id"},
+    {"methods": ["PUT"], "pattern": "/v2/balance_history/deleted/:account_id/details"},
+    {"methods": ["GET", "POST"], "pattern": "/v2/manual_accounts"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/manual_accounts/:id"},
+    {"methods": ["GET"], "pattern": "/v2/plaid_accounts"},
+    {"methods": ["GET"], "pattern": "/v2/plaid_accounts/:id"},
+    {"methods": ["POST"], "pattern": "/v2/plaid_accounts/fetch"},
+    {"methods": ["GET", "POST", "PUT", "DELETE"], "pattern": "/v2/transactions"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/transactions/:id"},
+    {"methods": ["POST"], "pattern": "/v2/transactions/group"},
+    {"methods": ["DELETE"], "pattern": "/v2/transactions/group/:id"},
+    {"methods": ["POST", "DELETE"], "pattern": "/v2/transactions/split/:id"},
+    {"methods": ["POST"], "pattern": "/v2/transactions/:transaction_id/attachments"},
+    {"methods": ["GET", "DELETE"], "pattern": "/v2/transactions/attachments/:file_id"},
+    {"methods": ["GET", "POST"], "pattern": "/v2/tags"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/v2/tags/:id"},
+    {"methods": ["GET"], "pattern": "/v2/recurring_items"},
+    {"methods": ["GET"], "pattern": "/v2/recurring_items/:id"},
+    {"methods": ["GET"], "pattern": "/v2/budgets/settings"},
+    {"methods": ["PUT", "DELETE"], "pattern": "/v2/budgets"}
+  ],
+  "path_param": "\\A[A-Za-z0-9_.$+-]{1,25}\\z",
+  "forward_response_headers": [
+    "retry-after", "ratelimit-limit", "ratelimit-remaining", "ratelimit-reset",
+    "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v2/me",
+    "label": "user and budget",
+    "expect": [["id", "integer"], ["account_id", "integer"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "Check the connected user and budget", "path": "/v2/me"},
+    {"title": "List ten transactions with attachment metadata", "path": "/v2/transactions?limit=10&include_files=true"},
+    {"title": "List categories", "path": "/v2/categories"},
+    {"title": "Read a monthly summary", "path": "/v2/summary?start_date=2026-01-01&end_date=2026-01-31"},
+    {"title": "Get a signed receipt link (replace FILE_ID)", "path": "/v2/transactions/attachments/FILE_ID",
+      "notes": ["Use a file ID from a transaction's files array. Keep the signed URL private."]},
+    {"title": "Create a tag (changes the connected budget)", "method": "POST", "path": "/v2/tags", "json": {"name": "Needs receipt"}}
+  ],
+  "messages": {
+    "401": "Check the Lunch Money personal access token for the selected budget.",
+    "403": "Lunch Money denied access to this operation.",
+    "413": "Keep the entire request, including multipart fields and boundaries, within 8,000,000 bytes.",
+    "429": "Lunch Money rate limit reached. Wait for the Retry-After interval before trying again."
+  },
+  "discovery": {"categories": ["finance"], "keywords": ["lunchmoney", "personal finance", "budgeting", "transactions", "receipts", "net worth"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-amber-400/20",
+  "presentation": {
+    "tagline": "Manage a Lunch Money budget from your Sprite without storing the token on it.",
+    "setup": "Select the intended budget in Lunch Money, open my.lunchmoney.app/developers and create a personal access token. Paste just the token here. Start with a test budget.",
+    "key_label": "Personal access token",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing a token reads `GET /v2/me` once. Lunch Money subscription terms and API rate limits apply."},
+      {"title": "Scope", "body": "This grants read, write and delete access. A Sprite can see personal and financial information, download receipts, refresh accounts, change budget and user preferences, and delete transactions in bulk. Changes can be permanent. User preferences can affect other budgets."}
+    ],
+    "usage_notes": [
+      "Check `GET /v2/me` before writing. The token selects the budget. Transaction amounts are positive for debits and negative for credits.",
+      "Use `limit` and `offset` on `GET /v2/transactions` until `has_more` is false. Request `include_files=true` to list attachments.",
+      "Upload a receipt with `curl -F file=@receipt.png -F 'notes=Lunch'` and the connector URL for `POST /v2/transactions/:transaction_id/attachments`. Let curl set the multipart boundary. Keep the complete request body within 8,000,000 bytes.",
+      "To download a receipt, call `GET /v2/transactions/attachments/:file_id` and fetch the returned signed URL separately without any authorization header."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
