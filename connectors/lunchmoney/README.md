@@ -57,7 +57,11 @@ node scripts/probe.mjs lunchmoney --key-env LUNCHMONEY_TOKEN
 
 The last command requires a personal token in the environment. The probe passed against the [mock API](https://developers.lunchmoney.app/introduction) with a dummy token. The live API rejected an invalid token with 401. No personal token was used.
 
-All 65 operations returned success on the mock API across test runs using example payloads and mock record IDs. A multipart PNG upload returned the filename, size and notes. Omitting the file or submitting plain text returned 400. The signed URL and delete routes returned 200 and 204 respectively. The mock does not establish file persistence or test the deployed Sprites gateway.
+All 65 operations returned successful responses across direct mock API tests using example payloads and mock record IDs.
+
+A separate smoke test ran on a temporary Sprite through the hosted gateway using a Custom API connector pointed at the mock server. The user and transaction reads both returned 200. An upload without a file returned 400 as expected. A multipart PNG upload returned 201 with matching filename, content type, size and notes. The signed URL lookup returned 200 with an HTTPS URL and expiry, and attachment deletion returned 204.
+
+This verifies multipart forwarding through the gateway. The test did not load this community manifest into the hosted gateway, follow the signed URL or verify file persistence.
 
 ## Artwork
 
