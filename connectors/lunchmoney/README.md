@@ -1,18 +1,31 @@
 # Lunch Money
 
-Community connector for [Lunch Money](https://lunchmoney.app/). It allows 62 of the 65 operations in the [v2.11.4 OpenAPI specification](https://developers.lunchmoney.app/v2/openapi) using an explicit method and path allowlist.
+Community connector (`owner: community`) for [Lunch Money](https://lunchmoney.app/).
 
-## Connect a budget
+## Docs
 
-Select a [test budget](https://developers.lunchmoney.app/getting-started) before creating a personal access token on the [Developers page](https://my.lunchmoney.app/developers). Sprites sends the token as a bearer credential to `https://api.lunchmoney.dev`. Saving or testing it calls [GET /v2/me](https://developers.lunchmoney.app/v2/docs#tag/me/GET/me) and checks for integer user and budget IDs and the absence of both `error` and `errors`. An invalid token returns 401. The response also includes the user's name, email and budget name. Keep it private.
+Select a [test budget](https://developers.lunchmoney.app/getting-started) and
+create a personal access token on the [Developers page](https://my.lunchmoney.app/developers).
+Sprites sends `Authorization: Bearer <token>` to `https://api.lunchmoney.dev`.
+Personal tokens have no granular scopes. Under the [API terms](https://lunchmoney.app/terms-api),
+grant access only to Sprites acting on your behalf.
 
-Personal tokens have no granular scopes. Grant access only to Sprites acting on your behalf, as required by the [API terms](https://lunchmoney.app/terms-api). The [subscription](https://lunchmoney.app/pricing) includes API access. Lunch Money lists no separate per-request fee.
+The [`GET /v2/me` probe](https://developers.lunchmoney.app/v2/docs#tag/me/GET/me)
+checks for integer `id` and `account_id` values and no `error` or `errors` fields.
+Check `budget_name` before writing. Bulk deletes and changes to balance history
+can be permanent.
 
-**Writes and deletes.** Verify `account_id` and `budget_name` before making changes. A Sprite can delete transactions in bulk, erase balance history and change budget amounts. Some changes are irreversible. A Plaid refresh may import transactions. If a manual crypto balance has history, its deletion requires an explicit `keep_history` choice.
+The [subscription](https://lunchmoney.app/pricing) includes API access.
+The gateway forwards [rate limit headers](https://developers.lunchmoney.app/rate-limits),
+including `Retry-After` on 429.
 
-## Coverage
+### Coverage
 
-All paths below are relative to `/v2`. Links point to the corresponding sections of the [API reference](https://developers.lunchmoney.app/v2/docs).
+The connector allows 62 of 65 operations in the
+[v2.11.4 specification](https://developers.lunchmoney.app/v2/openapi).
+The three settings routes under `/me` are read-only to exclude
+[user and account management](../../CONTRIBUTING.md#which-requests-are-allowed).
+Paths below are relative to `/v2`.
 
 | Resource | Operations |
 | --- | --- |
@@ -28,15 +41,19 @@ All paths below are relative to `/v2`. Links point to the corresponding sections
 | [Attachments](https://developers.lunchmoney.app/v2/docs#tag/transactions-files) | POST a file to a transaction. GET a signed URL or DELETE by file ID. |
 | [Budgets](https://developers.lunchmoney.app/v2/docs#tag/budgets), [summary](https://developers.lunchmoney.app/v2/docs#tag/summary) | GET `/budgets/settings` and `/summary`. PUT and DELETE on `/budgets`. |
 
-The [contribution guide](../../CONTRIBUTING.md#which-requests-are-allowed) excludes user and account management. The connector therefore omits all three `PUT` operations under `/me`. Those operations can change the budget currency, display preferences across budgets and automatic transaction review defaults. Updating budget amounts through `PUT /budgets` remains available.
+- The manifest lists all four account types explicitly for
+  `/balance_history/:account_type/:account_id`. Otherwise the gateway reserves
+  `deleted` for the separate details route and blocks deleted-account history.
+- For [transaction pagination](https://developers.lunchmoney.app/pagination),
+  advance `offset` by the number of results while `has_more` is true.
+- A Plaid refresh may import transactions. Deleting a manual crypto balance
+  with history requires an explicit `keep_history` choice.
 
-The manifest expands `/balance_history/:account_type/:account_id` into the four documented account types. The gateway reserves literal segments such as `deleted` because of the separate `/balance_history/deleted/:account_id/details` route. Listing the types explicitly keeps deleted-account history reachable and rejects unknown types. The shared path parameter rule accommodates IDs and crypto symbols of up to 25 characters, including periods, dollar signs, plus signs and hyphens.
+### Receipt uploads
 
-For [pagination](https://developers.lunchmoney.app/pagination), increase `offset` by the number of transactions received while `has_more` is true. The gateway forwards [rate limit headers](https://developers.lunchmoney.app/rate-limits), including `Retry-After` for 429 responses.
-
-## Receipt uploads
-
-Set `LUNCHMONEY_BASE` to the connector URL shown by Sprites, without a trailing slash or `/v2`. Use a transaction ID in a test budget. This example adds a real attachment when connected.
+Set `LUNCHMONEY_BASE` to the gateway URL without a trailing slash or `/v2`.
+Set `TRANSACTION_ID` to a transaction in your test budget. This command
+attaches a receipt to it.
 
 ```sh
 curl --fail-with-body \
@@ -45,26 +62,28 @@ curl --fail-with-body \
   "${LUNCHMONEY_BASE}/v2/transactions/${TRANSACTION_ID}/attachments"
 ```
 
-Let curl set the multipart boundary. The `file` part is required and `notes` is optional. Lunch Money accepts JPEG, PNG, PDF, HEIC and HEIF files under 10 MB. The [Sprites gateway body limit](../revai/README.md) is 8,000,000 bytes including multipart overhead.
+Let curl set the multipart boundary. The `notes` field is optional.
+Lunch Money accepts JPEG, PNG, PDF, HEIC and HEIF files under 10 MB.
+The [gateway limit](../revai/README.md) is 8,000,000 bytes including multipart overhead.
 
-A successful upload returns 201 and a file ID. Request `include_files=true` when listing transactions to see file metadata. Use the file ID with `GET /v2/transactions/attachments/:file_id` and fetch the resulting signed URL directly without credentials. Treat the URL as private. To remove the attachment, send DELETE to that same connector path.
+Use the returned file ID with `GET /v2/transactions/attachments/:file_id`.
+Fetch the signed URL without credentials and keep it private.
 
 ## Verification
 
-```sh
-node scripts/check-connectors.mjs lunchmoney
-npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false -s v1/schema.json -d connectors/lunchmoney/connector.json
-node scripts/probe.mjs lunchmoney --key-env LUNCHMONEY_TOKEN
-```
+On 2026-12-24, `node scripts/check-connectors.mjs lunchmoney` and the AJV
+Draft 2020-12 schema check passed.
 
-The last command reads a personal token from the environment. With a test-budget token, the live `GET /v2/me` probe returned 200 and passed all four assertions. An invalid token returned 401 (`invalid_api_key`). No live response was saved. The probe also passed against the [mock API](https://developers.lunchmoney.app/introduction) with a dummy token.
+- The live probe passed all four assertions with a test-budget token (200).
+  An invalid token returned 401 (`invalid_api_key`). No fixture was recorded.
+- All 62 allowed operations succeeded against the [mock API](https://developers.lunchmoney.app/introduction).
+  The route matcher rejected all three settings writes.
+- Multipart upload, signed URL lookup and attachment deletion passed on a
+  temporary Sprite using a Custom API connector to the mock API.
 
-All 62 allowed operations returned successful responses across direct mock API tests using example payloads and mock record IDs. The repository’s route matcher rejected all three settings writes.
+## Icons
 
-A separate smoke test ran on a temporary Sprite through the hosted gateway using a Custom API connector pointed at the mock server. The user and transaction reads both returned 200. An upload without a file returned 400 as expected. A multipart PNG upload returned 201 with matching filename, content type, size and notes. The signed URL lookup returned 200 with an HTTPS URL and expiry, and attachment deletion returned 204.
-
-This verifies multipart forwarding through the gateway. The test did not load this community manifest into the hosted gateway, follow the signed URL or verify file persistence.
-
-## Artwork
-
-Both SVGs embed the original [emblem PNG](https://lunchmoney.app/assets/images/media-kit/LunchMoney_Emblem_RGB.png) from the [Lunch Money media kit](https://lunchmoney.app/media-kit/). The mark uses its luminance to mask a single `currentColor` fill. The emblem is a trademark of Lunchbag Labs, Inc. All rights reserved.
+Both SVGs embed the [official emblem](https://lunchmoney.app/assets/images/media-kit/LunchMoney_Emblem_RGB.png)
+from the [Lunch Money media kit](https://lunchmoney.app/media-kit/).
+`mark.svg` uses the emblem as a luminance mask over `currentColor`.
+Lunchbag Labs, Inc. retains all trademark rights.
