@@ -61,4 +61,4 @@ All 65 operations returned success on the mock API across test runs using exampl
 
 ## Artwork
 
-Both SVGs embed the original [emblem PNG](https://lunchmoney.app/assets/images/media-kit/LunchMoney_Emblem_RGB.png) from the [Lunch Money media kit](https://lunchmoney.app/media-kit/). The mark uses its luminance to mask a single `currentColor` fill. The emblem is a trademark of Lunchbag Labs, Inc. All rights reserved. The [brand guidelines](https://developers.lunchmoney.app/branding-your-app) call for unaltered logos. The monochrome treatment has no separate vendor approval.
+Both SVGs embed the original [emblem PNG](https://lunchmoney.app/assets/images/media-kit/LunchMoney_Emblem_RGB.png) from the [Lunch Money media kit](https://lunchmoney.app/media-kit/). The mark uses its luminance to mask a single `currentColor` fill. The emblem is a trademark of Lunchbag Labs, Inc. All rights reserved.
