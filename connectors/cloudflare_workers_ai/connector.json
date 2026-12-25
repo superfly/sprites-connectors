@@ -1,0 +1,327 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "cloudflare_workers_ai",
+  "display_name": "Cloudflare Workers AI",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.cloudflare.com/client/v4",
+  "description": "Discover and run models, stream chat, embed and rerank text, convert files and manage LoRA adapters",
+  "long_description": "Use a Cloudflare user API token for Workers AI and compatible AI Gateway inference. Sprites verifies the token without running a model and keeps it off the Sprite. Run native models, batch jobs, chat, embeddings, Responses and Messages, convert files to Markdown and manage fine-tunes. Shared inference routes can reach third-party models. Gateway administration and the dedicated Web Search API are excluded.",
+  "website_url": "https://dash.cloudflare.com/?to=/:account/settings/profile/api-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/user/tokens/verify"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/authors/search"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/tasks/search"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/search"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/schema"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/@cf/:author/:name"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/@cf/:author/:name/schema"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/:author/:name"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/:author/:name/schema"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models/@cf/:author/:name"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models/@cf/:author/:name/schema"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models/:author/:name"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models/:author/:name/schema"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/run"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/run/@cf/:author/:model"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/run/@hf/:author/:model"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/v1/embeddings"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/v1/responses"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/v1/messages"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/tomarkdown/supported"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/tomarkdown"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/ai/finetunes"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/finetunes/public"},
+    {"methods": ["DELETE"], "pattern": "/accounts/:account_id/ai/finetunes/:finetune_id"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/finetunes/:finetune_id/finetune-assets"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/finetunes/:finetune_id/finetune-assets/:file_name"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/finetunes/:finetune_id/finetune-assets/"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_request_headers": [
+    "cf-aig-gateway-id",
+    "cf-aig-skip-cache",
+    "cf-aig-cache-ttl",
+    "cf-aig-request-timeout",
+    "cf-aig-max-attempts",
+    "cf-aig-retry-delay",
+    "cf-aig-backoff",
+    "cf-aig-metadata"
+  ],
+  "forward_response_headers": [
+    "cf-ray",
+    "ratelimit",
+    "ratelimit-policy",
+    "retry-after",
+    "cf-aig-request-id",
+    "cf-aig-log-id",
+    "cf-aig-event-id",
+    "cf-aig-cache-status",
+    "content-disposition"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/user/tokens/verify",
+    "label": "user token status",
+    "expect": [
+      ["success", "eq", true],
+      ["result.id", "text"],
+      ["result.status", "eq", "active"],
+      ["errors", "eq", []],
+      ["error", "absent"]
+    ],
+    "errors": [
+      {
+        "status": 400,
+        "expect": [["success", "eq", false], ["errors", "nonempty_list"], ["errors[].code", "eq", 6003]],
+        "reason": "invalid_api_key"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Verify the user token without spending product credits",
+      "path": "/user/tokens/verify",
+      "notes": [
+        "Look for `success: true` and `result.status: active`. This checks the token itself. Try a product request to check permissions."
+      ]
+    },
+    {
+      "title": "Browse the public catalog without an account ID",
+      "path": "/ai/catalog/models?per_page=10&search=clef",
+      "notes": [
+        "Read `result[].model_id`. The public catalog and Workers AI model search have different coverage."
+      ]
+    },
+    {
+      "title": "Inspect a published input and output schema",
+      "path": "/ai/catalog/models/@cf/cloudflare/clef/schema"
+    },
+    {
+      "title": "Find text generation models — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/ai/models/search?task=Text%20Generation&per_page=10&page=1",
+      "notes": ["Use `/tasks/search` or `/authors/search` to discover other filter values."]
+    },
+    {
+      "title": "Look up a native model schema — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/ai/models/schema?model=%40cf%2Fgoogle%2Fgemma-4-26b-a4b-it",
+      "notes": ["Encode slashes only inside the query value. Keep them literal in a model path."]
+    },
+    {
+      "title": "Stream a chat completion (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/v1/chat/completions",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "model": "@cf/google/gemma-4-26b-a4b-it",
+        "messages": [{"role": "user", "content": "Explain cache revalidation in a single sentence."}],
+        "stream": true,
+        "max_tokens": 128
+      },
+      "notes": ["Use `curl -N` for server-sent events. Set `stream` to false for a JSON response."]
+    },
+    {
+      "title": "Generate embeddings (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/v1/embeddings",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {"model": "@cf/baai/bge-large-en-v1.5", "input": ["stale response", "fresh response"]},
+      "notes": ["Vectors are in `data[].embedding`."]
+    },
+    {
+      "title": "Use the Responses API with GPT-OSS (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/v1/responses",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {"model": "@cf/openai/gpt-oss-20b", "input": "What is an ETag?"},
+      "notes": ["Choose a model that supports Responses."]
+    },
+    {
+      "title": "Use Messages with a third-party model (spends gateway credits) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/v1/messages",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "model": "anthropic/claude-sonnet-5",
+        "max_tokens": 128,
+        "messages": [{"role": "user", "content": "Explain cache revalidation in a single sentence."}]
+      },
+      "notes": ["This compatibility route requires a supported third-party model. Input goes to that provider."]
+    },
+    {
+      "title": "Run a model with request options (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "model": "@cf/google/gemma-4-26b-a4b-it",
+        "input": {"prompt": "Define a cache hit in one sentence.", "max_tokens": 64},
+        "options": {"gateway": {"id": "default"}}
+      },
+      "notes": [
+        "Send the model name and an input object in the same body. Keep the gateway ID consistent with the header."
+      ]
+    },
+    {
+      "title": "Request a function call (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/google/gemma-4-26b-a4b-it",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "messages": [{"role": "user", "content": "Look up the documentation for HTTP 304."}],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_status",
+              "description": "Look up an HTTP status code.",
+              "parameters": {"type": "object", "properties": {"code": {"type": "integer"}}, "required": ["code"]}
+            }
+          }
+        ],
+        "max_tokens": 128
+      },
+      "notes": [
+        "The application decides whether to run a suggested function. Validate the name and arguments before using them."
+      ]
+    },
+    {
+      "title": "Rerank documents (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-reranker-base",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "query": "Which planet has rings?",
+        "contexts": [{"text": "Saturn has a ring system."}, {"text": "Mars has two moons."}]
+      },
+      "notes": ["Map each returned index back to its context."]
+    },
+    {
+      "title": "Generate an image (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/black-forest-labs/flux-1-schnell",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {"prompt": "Paper cutout of a lighthouse at dawn", "steps": 4},
+      "notes": ["Check the model schema before decoding the output."]
+    },
+    {
+      "title": "Queue a batch of embeddings (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-large-en-v1.5?queueRequest=true",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "requests": [
+          {"text": ["first document"], "external_reference": "doc-1"},
+          {"text": ["second document"], "external_reference": "doc-2"}
+        ]
+      },
+      "notes": ["Save `result.request_id` for polling. Keep batches under 10 MB."]
+    },
+    {
+      "title": "Poll the same batch — replace ACCOUNT_ID and REQUEST_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-large-en-v1.5?queueRequest=true",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {"request_id": "REQUEST_ID"},
+      "notes": ["Use the same account, model and gateway. Wait between polls while the request is queued."]
+    },
+    {
+      "title": "List file formats for Markdown conversion — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/ai/tomarkdown/supported",
+      "notes": ["Send multipart files to `POST /tomarkdown`. Converting images can consume Workers AI usage."]
+    },
+    {
+      "title": "Find public LoRA adapters — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/ai/finetunes/public?limit=10"
+    },
+    {
+      "title": "Create a private adapter record (writes data) — replace ACCOUNT_ID and ADAPTER_NAME",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/finetunes",
+      "json": {"model": "@cf/mistral/mistral-7b-instruct-v0.2-lora", "name": "ADAPTER_NAME", "public": false},
+      "notes": ["Use a compatible base model. Upload both adapter files separately before inference."]
+    },
+    {
+      "title": "Run a LoRA adapter (billable) — replace ACCOUNT_ID and ADAPTER_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/mistral/mistral-7b-instruct-v0.2-lora",
+      "headers": [{"name": "cf-aig-gateway-id", "value": "default"}],
+      "json": {
+        "prompt": "Explain cache revalidation in one sentence.",
+        "lora": "ADAPTER_ID",
+        "max_tokens": 128
+      },
+      "notes": ["Use the uploaded adapter’s ID and matching base model."]
+    }
+  ],
+  "messages": {
+    "invalid_api_key": "Enter an active Cloudflare user API token without the Bearer prefix. Account tokens and Global API Keys use different authentication or verification.",
+    "401": "Check the token and its scope. Gateway-only inference needs a permitted cf-aig-gateway-id.",
+    "403": "Check the token permissions, allowed resources and client IP restrictions in Cloudflare.",
+    "429": "Check the model rate limit and daily allocation before retrying.",
+    "400": "Check the model ID, input schema and gateway ID.",
+    "402": "Check Workers AI paid access, AI Gateway credits or the selected provider’s billing.",
+    "404": "Check the account, gateway, model ID or fine-tune. Some models have no published schema.",
+    "413": "Reduce the file or split the batch. Keep batch payloads under 10 MB."
+  },
+  "discovery": {
+    "categories": ["ai-inference", "media"],
+    "keywords": [
+      "cloudflare",
+      "workers ai",
+      "ai gateway",
+      "chat completions",
+      "responses",
+      "messages",
+      "embeddings",
+      "multimodal",
+      "function calling",
+      "speech",
+      "rerank",
+      "LoRA",
+      "batch",
+      "markdown"
+    ]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-orange-500/10",
+  "presentation": {
+    "tagline": "Discover models, run inference and work with files and adapters through Cloudflare.",
+    "key_label": "User API token",
+    "setup": "Create a user API token in User settings → API credentials → API tokens for one account. Start with Workers AI Read for inference. Add Workers AI Edit for adapter writes only if needed. Find the account ID in your Cloudflare dashboard.",
+    "notices": [
+      {"title": "Billing", "body": "The token check is free. Even Workers AI Read can run paid models. Inference and some conversions consume your allowance, incur overages or use gateway credits. Model and provider prices vary."},
+      {"title": "Scope", "body": "Includes token verification, public and account model catalogs, tasks, authors, native and compatible inference, batches, Markdown conversion and fine-tunes. Excludes gateway administration and the dedicated Web Search API."},
+      {"title": "Data and writes", "body": "A Sprite can choose permitted gateways and third-party models, invoke tools and send outputs to webhooks. Gateway logs may store data. Edit permissions can let a Sprite publish or delete adapters."}
+    ],
+    "guides": [
+      {
+        "id": "models",
+        "title": "Choose the right model",
+        "body": "Start with `/models/search` under the account’s AI path. Read the model schema for supported inputs. Native URLs keep the slashes in `@cf/author/model`. Use the `model` field on `/run` to select other providers."
+      },
+      {
+        "id": "gateway",
+        "title": "Choose a gateway",
+        "body": "Set `cf-aig-gateway-id` to an existing gateway such as `default`. For gateway-only use, consider Individual AI Gateway Run on that gateway. Other routes can require separate Workers AI permissions."
+      },
+      {
+        "id": "files",
+        "title": "Send files",
+        "body": "Post multipart `files` to `/tomarkdown`. For fine-tunes, send `file_name` and `file` once for adapter_config.json and once for adapter_model.safetensors."
+      }
+    ],
+    "usage_notes": [
+      {"title": "Formats", "body": "Use JSON for chat and embeddings. Native models can accept binary inputs or return media. For streaming models, request `stream: true` and read server-sent events."},
+      {"title": "Retries", "body": "Keep the request ID for a queued job. Poll instead of submitting another paid job. A successful token check does not confirm model access or credits."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
