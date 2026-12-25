@@ -1,0 +1,510 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "cloudflare",
+  "display_name": "Cloudflare",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.cloudflare.com/client/v4",
+  "description": "Manage DNS, cache, Workers, Pages, R2, D1, KV, queues and workflows",
+  "long_description": "Use a scoped Cloudflare user API token to inspect zones, edit DNS, purge cache, manage rules, deploy Workers and Pages, query data and monitor applications. Sprites verifies the token without listing resources and keeps it off the Sprite. The connector excludes account administration, billing, API key management and dedicated AI and Web Search endpoints.",
+  "website_url": "https://dash.cloudflare.com/?to=/:account/settings/profile/api-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/user/tokens/verify"},
+    {"methods": ["GET"], "pattern": "/zones"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id"},
+    {"methods": ["PUT"], "pattern": "/zones/:zone_id/activation_check"},
+    {"methods": ["GET", "POST"], "pattern": "/zones/:zone_id/dns_records"},
+    {"methods": ["POST"], "pattern": "/zones/:zone_id/dns_records/batch"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/dns_records/export"},
+    {"methods": ["POST"], "pattern": "/zones/:zone_id/dns_records/import"},
+    {"methods": ["GET", "POST"], "pattern": "/zones/:zone_id/dns_records/scan/review"},
+    {"methods": ["POST"], "pattern": "/zones/:zone_id/dns_records/scan/trigger"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/dns_records/usage"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/zones/:zone_id/dns_records/:dns_record_id"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/dns_settings"},
+    {"methods": ["GET", "PATCH", "DELETE"], "pattern": "/zones/:zone_id/dnssec"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/dnssec/zsk"},
+    {"methods": ["POST"], "pattern": "/zones/:zone_id/purge_cache"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/cache/regional_tiered_cache"},
+    {"methods": ["GET", "POST", "PATCH", "DELETE"], "pattern": "/zones/:zone_id/cache/tiered_cache_smart_topology_enable"},
+    {"methods": ["GET", "PATCH", "DELETE"], "pattern": "/zones/:zone_id/cache/variants"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/cache/cache_reserve"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/cache/cache_reserve_clear"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/argo/tiered_caching"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/argo/smart_routing"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/always_use_https"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/automatic_https_rewrites"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/brotli"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/browser_cache_ttl"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/cache_level"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/development_mode"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/early_hints"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/http2"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/http3"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/ipv6"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/min_tls_version"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/ssl"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/tls_1_3"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/websockets"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/h2_prioritization"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/origin_h2_max_streams"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/origin_max_http_version"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/speed_brain"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/settings/ssl_automatic_mode"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/ssl/certificate_packs"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/ssl/certificate_packs/quota"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/ssl/certificate_packs/:certificate_pack_id"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/ssl/universal/settings"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/ssl/verification"},
+    {"methods": ["GET", "POST"], "pattern": "/zones/:zone_id/rulesets"},
+    {"methods": ["GET", "PUT"], "pattern": "/zones/:zone_id/rulesets/phases/:ruleset_phase/entrypoint"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/rulesets/phases/:ruleset_phase/entrypoint/versions"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/rulesets/phases/:ruleset_phase/entrypoint/versions/:ruleset_version"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/zones/:zone_id/rulesets/:ruleset_id"},
+    {"methods": ["POST"], "pattern": "/zones/:zone_id/rulesets/:ruleset_id/rules"},
+    {"methods": ["PATCH", "DELETE"], "pattern": "/zones/:zone_id/rulesets/:ruleset_id/rules/:rule_id"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/rulesets/:ruleset_id/versions"},
+    {"methods": ["GET", "DELETE"], "pattern": "/zones/:zone_id/rulesets/:ruleset_id/versions/:ruleset_version"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id/rulesets/:ruleset_id/versions/:ruleset_version/by_tag/:rule_tag"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/workers"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/workers/workers/:worker_id"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/previews"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/previews/:preview_id"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/previews/:preview_id/deployments"},
+    {"methods": ["PATCH"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/previews/:preview_id/deployments/latest"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/previews/:preview_id/deployments/:deployment_id"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/versions"},
+    {"methods": ["GET", "PATCH"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/versions/latest"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/workers/workers/:worker_id/versions/:version_id"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/placement/regions"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/scripts-search"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/scripts/:script_name/deployments"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/workers/scripts/:script_name/deployments/:deployment_id"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/workers/scripts/:script_name/schedules"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/workers/domains"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/workers/domains/:domain_id"},
+    {"methods": ["GET", "POST"], "pattern": "/zones/:zone_id/workers/routes"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/zones/:zone_id/workers/routes/:route_id"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces/:dispatch_namespace"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces/:dispatch_namespace/scripts"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces/:dispatch_namespace/scripts/:script_name"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces/:dispatch_namespace/scripts/:script_name/content"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces/:dispatch_namespace/scripts/:script_name/tags"},
+    {"methods": ["PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/workers/dispatch/namespaces/:dispatch_namespace/scripts/:script_name/tags/:tag"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/builds/builds"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/builds/builds/latest"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/builds/builds/:build_uuid"},
+    {"methods": ["PUT"], "pattern": "/accounts/:account_id/builds/builds/:build_uuid/cancel"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/builds/builds/:build_uuid/logs"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/builds/triggers/:trigger_uuid/builds"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/builds/triggers/:trigger_uuid/purge_build_cache"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/builds/workers/:external_script_id/builds"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/builds/workers/:external_script_id/triggers"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/builds/workers/:script_tag/builds/:build_uuid/retry"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/builds/workers/:script_tag/previews"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/builds/workers/:script_tag/previews/:preview_id/builds"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/builds/workers/:script_tag/purge_build_cache"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/observability/issues"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/observability/issues/summary"},
+    {"methods": ["GET", "PATCH"], "pattern": "/accounts/:account_id/workers/observability/issues/:issueId"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/observability/issues/:issueId/occurrences"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workers/observability/queries"},
+    {"methods": ["GET", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/workers/observability/queries/:queryId"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workers/observability/telemetry/keys"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workers/observability/telemetry/query"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workers/observability/telemetry/values"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/observability/usage"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/observability/issues/automations"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/pages/projects"},
+    {"methods": ["GET", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/pages/projects/:project_name"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/pages/projects/:project_name/deployments"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/pages/projects/:project_name/deployments/:deployment_id"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/pages/projects/:project_name/deployments/:deployment_id/history/logs"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/pages/projects/:project_name/deployments/:deployment_id/retry"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/pages/projects/:project_name/deployments/:deployment_id/rollback"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/pages/projects/:project_name/domains"},
+    {"methods": ["GET", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/pages/projects/:project_name/domains/:domain_name"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/pages/projects/:project_name/purge_build_cache"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/durable_objects/namespaces"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/durable_objects/namespaces/:id/export"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workers/durable_objects/namespaces/:id/objects"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workers/durable_objects/namespaces/:id/query/v2"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/storage/kv/namespaces"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id"},
+    {"methods": ["PUT"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id/bulk"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id/bulk/delete"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id/bulk/get"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id/keys"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id/metadata/:key_name"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/storage/kv/namespaces/:namespace_id/values/:key_name"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/r2/buckets"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/cors"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/domains/custom"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/domains/custom/:domain"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/domains/managed"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/lifecycle"},
+    {"methods": ["GET", "PUT"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/local-uploads"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/lock"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/objects"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/objects/:object_key"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/objects/:prefix/*"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/jobs"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/r2/buckets/:bucket_name/jobs/:job_id"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/r2/metrics"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/event_notifications/r2/:bucket_name/configuration"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/event_notifications/r2/:bucket_name/configuration/queues/:queue_id"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/d1/database"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/d1/database/:database_id"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/d1/database/:database_id/query"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/d1/database/:database_id/raw"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/d1/database/:database_id/time_travel/bookmark"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/d1/database/:database_id/time_travel/restore"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/d1/database/:database_id/undelete"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/d1/insights/databases"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/d1/insights/queries"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/d1/insights/recommendations"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/queues"},
+    {"methods": ["GET", "PUT", "PATCH", "DELETE"], "pattern": "/accounts/:account_id/queues/:queue_id"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/queues/:queue_id/consumers"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/queues/:queue_id/consumers/:consumer_id"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages/ack"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages/batch"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages/extend"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages/peek"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages/pull"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/queues/:queue_id/messages/purge"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/queues/:queue_id/metrics"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/queues/:queue_id/purge"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows"},
+    {"methods": ["GET", "PUT", "DELETE"], "pattern": "/accounts/:account_id/workflows/:workflow_name"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/batch"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/batch/delete"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/batch/terminate"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/terminate"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/:instance_id"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/:instance_id/events/:event_type"},
+    {"methods": ["PATCH"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/:instance_id/status"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/:workflow_name/instances/:instance_id/step"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/:workflow_name/versions"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/:workflow_name/versions/:version_id"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/:workflow_name/versions/:version_id/dag"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/:workflow_name/versions/:version_id/graph"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/concurrency"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/workflows/settings"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes"},
+    {"methods": ["GET", "DELETE"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/delete_by_ids"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/get_by_ids"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/info"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/insert"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/list"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/metadata_index/create"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/metadata_index/delete"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/metadata_index/list"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/query"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/vectorize/v2/indexes/:index_name/upsert"},
+    {"methods": ["GET", "POST"], "pattern": "/accounts/:account_id/analytics_engine/sql"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._:-]+\\z",
+  "forward_request_headers": [
+    "cf-r2-jurisdiction",
+    "cf-r2-storage-class",
+    "if-modified-since",
+    "if-none-match",
+    "cf-worker-body-part",
+    "cf-worker-main-module-part"
+  ],
+  "forward_response_headers": [
+    "cf-ray",
+    "ratelimit",
+    "ratelimit-policy",
+    "retry-after",
+    "content-disposition",
+    "etag",
+    "last-modified",
+    "cf-r2-storage-class"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/user/tokens/verify",
+    "label": "user token status",
+    "expect": [
+      ["success", "eq", true],
+      ["result.id", "text"],
+      ["result.status", "eq", "active"],
+      ["errors", "eq", []],
+      ["error", "absent"]
+    ],
+    "errors": [
+      {
+        "status": 400,
+        "expect": [["success", "eq", false], ["errors", "nonempty_list"], ["errors[].code", "eq", 6003]],
+        "reason": "invalid_api_key"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Verify the user token without spending product credits",
+      "path": "/user/tokens/verify",
+      "notes": [
+        "Look for `success: true` and `result.status: active`. This checks the token itself. Try a product request to check permissions."
+      ]
+    },
+    {
+      "title": "List visible zones",
+      "path": "/zones?page=1&per_page=20",
+      "notes": [
+        "Use `result[].id` as ZONE_ID. If the token only has DNS Read, copy the ID from the dashboard instead."
+      ]
+    },
+    {
+      "title": "List DNS records — replace ZONE_ID",
+      "path": "/zones/ZONE_ID/dns_records?per_page=20&cursor=",
+      "notes": [
+        "Pass back `result_info.cursor` with the same filters for the next page. Use a record ID to update just that record."
+      ]
+    },
+    {
+      "title": "Export DNS records in BIND format — replace ZONE_ID",
+      "path": "/zones/ZONE_ID/dns_records/export",
+      "notes": [
+        "Treat the zone file as private. For import, send a multipart `file` to `POST /dns_records/import` under the zone."
+      ]
+    },
+    {"title": "Check DNSSEC status — replace ZONE_ID", "path": "/zones/ZONE_ID/dnssec"},
+    {
+      "title": "Inspect minimum TLS version — replace ZONE_ID",
+      "path": "/zones/ZONE_ID/settings/min_tls_version"
+    },
+    {
+      "title": "List zone rulesets — replace ZONE_ID",
+      "path": "/zones/ZONE_ID/rulesets",
+      "notes": [
+        "Use the ruleset ID to inspect rules and version history. Permissions depend on the ruleset phase."
+      ]
+    },
+    {"title": "List Worker routes — replace ZONE_ID", "path": "/zones/ZONE_ID/workers/routes"},
+    {
+      "title": "List Workers — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/workers/workers?per_page=10",
+      "notes": ["Use the ID or name for version requests and the script name for deployments."]
+    },
+    {
+      "title": "List versions — replace ACCOUNT_ID and WORKER_ID",
+      "path": "/accounts/ACCOUNT_ID/workers/workers/WORKER_ID/versions?per_page=10",
+      "notes": ["Append a version ID and `?include=modules` to retrieve code with content access."]
+    },
+    {
+      "title": "Find the active deployment — replace ACCOUNT_ID and SCRIPT_NAME",
+      "path": "/accounts/ACCOUNT_ID/workers/scripts/SCRIPT_NAME/deployments",
+      "notes": ["Check which versions receive traffic before deploying or rolling back."]
+    },
+    {
+      "title": "Read cron triggers — replace ACCOUNT_ID and SCRIPT_NAME",
+      "path": "/accounts/ACCOUNT_ID/workers/scripts/SCRIPT_NAME/schedules"
+    },
+    {
+      "title": "Find recent builds — replace ACCOUNT_ID and SCRIPT_TAG",
+      "path": "/accounts/ACCOUNT_ID/builds/builds/latest?external_script_ids=SCRIPT_TAG",
+      "notes": ["Supply the Worker tag. Use the build UUID to inspect logs."]
+    },
+    {
+      "title": "Review reported Worker issues — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/workers/observability/issues?page=1&perPage=10"
+    },
+    {
+      "title": "List Pages projects — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/pages/projects?per_page=10"
+    },
+    {
+      "title": "Find production Pages deployments — replace ACCOUNT_ID and PROJECT_NAME",
+      "path": "/accounts/ACCOUNT_ID/pages/projects/PROJECT_NAME/deployments?env=production&per_page=5",
+      "notes": [
+        "Read `history/logs` on one deployment before retrying. Retry and rollback can publish changes."
+      ]
+    },
+    {
+      "title": "List Durable Object namespaces — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/workers/durable_objects/namespaces?per_page=10"
+    },
+    {
+      "title": "List KV namespaces — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/storage/kv/namespaces?per_page=10"
+    },
+    {
+      "title": "List keys by prefix — replace ACCOUNT_ID and NAMESPACE_ID",
+      "path": "/accounts/ACCOUNT_ID/storage/kv/namespaces/NAMESPACE_ID/keys?prefix=config%3A&limit=20"
+    },
+    {
+      "title": "Read KV values with metadata — replace ACCOUNT_ID and NAMESPACE_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/storage/kv/namespaces/NAMESPACE_ID/bulk/get",
+      "json": {"keys": ["config:theme", "config:locale"], "type": "text", "withMetadata": true},
+      "notes": ["Use up to 100 text or JSON keys. Use the single-value endpoint for binary values."]
+    },
+    {
+      "title": "List R2 buckets — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/r2/buckets?per_page=10",
+      "notes": [
+        "For a jurisdiction-specific bucket include `cf-r2-jurisdiction` on requests, for example `eu`."
+      ]
+    },
+    {
+      "title": "List R2 objects by prefix — replace ACCOUNT_ID and BUCKET_NAME",
+      "path": "/accounts/ACCOUNT_ID/r2/buckets/BUCKET_NAME/objects?prefix=reports%2F&per_page=10",
+      "notes": [
+        "Use literal slashes in object paths. A key such as `reports/summary.json` goes after `/objects/`."
+      ]
+    },
+    {
+      "title": "List D1 databases — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/d1/database?per_page=10"
+    },
+    {
+      "title": "Read the D1 schema with a bound parameter — replace ACCOUNT_ID and DATABASE_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/d1/database/DATABASE_ID/query",
+      "json": {
+        "sql": "SELECT name FROM sqlite_schema WHERE type = ? ORDER BY name LIMIT 20",
+        "params": ["table"]
+      },
+      "notes": ["Look in `result[0].results`. The same endpoint can modify or drop tables with write access."]
+    },
+    {"title": "List queues — replace ACCOUNT_ID", "path": "/accounts/ACCOUNT_ID/queues?per_page=10"},
+    {
+      "title": "Peek at a queued message — replace ACCOUNT_ID and QUEUE_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/queues/QUEUE_ID/messages/peek",
+      "json": {"batch_size": 1},
+      "notes": [
+        "Use peek for inspection. Pulling messages instead can lease them to a consumer. Message bodies can contain private data."
+      ]
+    },
+    {
+      "title": "List Workflows — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/workflows?per_page=10"
+    },
+    {
+      "title": "Check recent Workflow runs — replace ACCOUNT_ID and WORKFLOW_NAME",
+      "path": "/accounts/ACCOUNT_ID/workflows/WORKFLOW_NAME/instances?per_page=10",
+      "notes": ["Reuse the returned cursor for the next page."]
+    },
+    {
+      "title": "List Vectorize indexes — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/vectorize/v2/indexes"
+    },
+    {
+      "title": "Query a three-dimensional Vectorize index — replace ACCOUNT_ID and INDEX_NAME",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/vectorize/v2/indexes/INDEX_NAME/query",
+      "json": {"vector": [0.1, 0.2, 0.3], "topK": 3, "returnMetadata": "indexed"},
+      "notes": ["Use a vector with the same dimension as your index. Querying can incur charges."]
+    },
+    {
+      "title": "Purge one URL (changes cache) — replace ZONE_ID",
+      "method": "POST",
+      "path": "/zones/ZONE_ID/purge_cache",
+      "json": {"files": ["https://www.example.com/assets/site.css"]},
+      "notes": [
+        "Replace the example URL with one in the chosen zone. This invalidates cached content and can increase origin traffic."
+      ]
+    },
+    {
+      "title": "Create a TXT record (writes DNS) — replace ZONE_ID",
+      "method": "POST",
+      "path": "/zones/ZONE_ID/dns_records",
+      "json": {"type": "TXT", "name": "_sprites.example.com", "content": "\"example\"", "ttl": 300},
+      "notes": [
+        "Replace the record name and content. Verify the zone and check for an existing record before sending."
+      ]
+    },
+    {
+      "title": "Route all traffic to a version (deploys) — replace ACCOUNT_ID, SCRIPT_NAME and VERSION_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/workers/scripts/SCRIPT_NAME/deployments",
+      "json": {"strategy": "percentage", "versions": [{"version_id": "VERSION_ID", "percentage": 100}]},
+      "notes": [
+        "Use only on a test Worker until reviewed. Supply a valid version UUID from the same Worker. This changes live traffic."
+      ]
+    }
+  ],
+  "messages": {
+    "invalid_api_key": "Enter an active Cloudflare user API token without the Bearer prefix. Account tokens and Global API Keys use different authentication or verification.",
+    "401": "Cloudflare rejected the credential. Check token status, permissions and resource scope.",
+    "403": "Check the requested product, permission level, allowed resources and token IP restrictions.",
+    "429": "Honor Retry-After. Check product limits and verify the result before repeating a write.",
+    "400": "Check identifiers, filters, body format and product requirements. Inspect Cloudflare’s errors before retrying.",
+    "404": "Check the account or zone ID and the resource name. Some resources require a specific R2 jurisdiction.",
+    "409": "Check the current resource state before repeating this operation.",
+    "413": "Reduce the upload size or split the batch."
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": [
+      "cloudflare",
+      "dns",
+      "dnssec",
+      "cdn",
+      "purge cache",
+      "tls",
+      "rulesets",
+      "workers",
+      "pages",
+      "deployments",
+      "durable objects",
+      "kv",
+      "r2",
+      "d1",
+      "sql",
+      "vectorize",
+      "queues",
+      "workflows",
+      "observability",
+      "analytics engine"
+    ]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-orange-500/10",
+  "presentation": {
+    "tagline": "Operate Cloudflare zones and applications with permissions you choose.",
+    "key_label": "User API token",
+    "setup": "Create a custom user API token under User settings → API credentials → API tokens. Limit it to the target resources and task. For DNS, start with DNS Read on one zone. Copy the zone or account ID from Cloudflare.",
+    "notices": [
+      {"title": "Billing", "body": "Checking a token is free. Storage, reads, writes, builds, execution, analytics and other product usage can incur charges under your plan. Purging cache can increase origin traffic."},
+      {"title": "Scope", "body": "Includes token verification, zones, DNS, cache, selected TLS settings, rulesets, Workers, Pages, builds, observability, storage, Queues, Workflows and Analytics Engine. Excludes account, user, billing, key and secret administration and direct AI requests."},
+      {"title": "Production access", "body": "A Sprite can use every allowed operation your token grants. Writes can change traffic, deploy code with existing bindings and secrets, publish objects or destroy data. Reads can expose code, logs and stored data. Use separate read-only tokens wherever possible."}
+    ],
+    "guides": [
+      {
+        "id": "zones",
+        "title": "Inspect a zone",
+        "body": "Use `/zones` with Zone Read or copy a zone ID from Cloudflare. Filter DNS records by name or type. Use DNS Write for changes and Cache Purge only when the Sprite may invalidate the entire cache."
+      },
+      {
+        "id": "deployments",
+        "title": "Review a deployment",
+        "body": "List Workers under `/accounts/:account_id/workers/workers`. Check versions, then read deployments by script name. For Pages, start with projects and use the project name to list deployments and logs."
+      },
+      {
+        "id": "data",
+        "title": "Read data",
+        "body": "Choose only the relevant KV, R2, D1, Vectorize or Queues permissions. Use bound SQL parameters, list objects by prefix and peek before pulling messages. Data reads can be billable."
+      }
+    ],
+    "usage_notes": [
+      {"title": "IDs and pagination", "body": "Replace uppercase identifiers with values from Cloudflare. A successful token check does not confirm access to a product. Follow the endpoint’s page or cursor fields and keep filters unchanged."},
+      {"title": "Storage keys", "body": "Use KV bulk operations for complex keys. Keep slashes literal in R2 paths such as `/objects/reports/summary.json`. Conditional reads support `If-None-Match` and `If-Modified-Since`."},
+      {"title": "Retries", "body": "Inspect `success` and `errors` on JSON responses. Check current state before repeating a write after a timeout. Deployments, messages and SQL can have side effects even when a response is lost."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
