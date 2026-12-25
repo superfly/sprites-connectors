@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "publora",
+  "display_name": "Publora",
+  "tier": "community",
+  "owner": "vendor",
+  "base_url": "https://api.publora.com/api/v1",
+  "description": "Review drafts, scheduled and published social posts in Publora",
+  "long_description": "A Sprite can list the social accounts connected to Publora, browse posts by status, platform or date, and read one post with its per-platform results and publishing logs. Sprites keeps your API key off the Sprite and checks it by listing connected accounts when you save or test it. The connector cannot create, schedule, edit or delete posts, upload media, react or comment, or change webhooks or accounts.",
+  "website_url": "https://app.publora.com/dashboard/api",
+  "auth": {"header": "x-publora-key"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/platform-connections"},
+    {"methods": ["GET"], "pattern": "/list-posts"},
+    {"methods": ["GET"], "pattern": "/get-post/:id"},
+    {"methods": ["GET"], "pattern": "/post-logs/:id"}
+  ],
+  "forward_response_headers": ["retry-after", "x-request-id"],
+  "probe": {
+    "method": "GET",
+    "path": "/platform-connections",
+    "label": "connected social accounts",
+    "expect": [["success", "eq", true], ["connections", "list"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "List connected social accounts", "path": "/platform-connections"},
+    {"title": "List the ten next scheduled posts", "path": "/list-posts?status=scheduled&sortBy=scheduledTime&sortOrder=asc&limit=10"},
+    {"title": "Read a post with its per-platform results; replace POST_GROUP_ID", "path": "/get-post/POST_GROUP_ID"},
+    {"title": "Read a post's publishing logs; replace POST_GROUP_ID", "path": "/post-logs/POST_GROUP_ID"}
+  ],
+  "messages": {
+    "429": "Publora rate limit reached; wait for Retry-After before trying again"
+  },
+  "discovery": {"categories": ["social"], "keywords": ["social media", "scheduling", "scheduled posts", "linkedin", "instagram"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#30A567]/20",
+  "presentation": {
+    "tagline": "Review your Publora drafts and posting schedule from a Sprite without putting your key on it.",
+    "setup": "Create an API key in the Publora dashboard under API (app.publora.com/dashboard/api). Publora keys are not scoped, so the key itself could also publish; this connector forwards only the read routes listed under Scope.",
+    "notices": [
+      {"title": "Billing", "body": "Publora prices plans by social account (publora.com/pricing), with a free Starter plan and no per-request fees. Saving or testing a key and the forwarded reads create no posts, so they do not count toward the Starter plan's 15 posts a month."},
+      {"title": "Scope", "body": "Only `GET /platform-connections`, `GET /list-posts`, `GET /get-post/:id` and `GET /post-logs/:id` are forwarded. The Sprite can read drafts and unpublished posts but cannot publish or change them."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
