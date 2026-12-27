@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { buildProbeRequest, runProbe, run, classify, redact, redactHeaders, writeFixture, authHeader, connectorDir, fixtureDir } from "../probe.mjs";
 import { encodeWwwForm } from "../lib/credential.mjs";
 
@@ -186,7 +187,7 @@ test("the command redacts the key from its output and the written fixture", asyn
     assert.equal(await run(["stub", "--key-env", "STUB_KEY", "--write-fixture"], options), 0);
     assert.equal(lines[0], `GET ${base_url}/echo?token=[redacted] (timeout 10000 ms)`);
     assert.ok(lines.includes("HTTP 200") && lines.includes("probe ok"), lines.join("\n"));
-    assert.ok(lines.some((l) => l === "wrote /fixtures/stub/probe_200.json"), lines.join("\n"));
+    assert.ok(lines.some((l) => l === `wrote ${join("/", "fixtures", "stub", "probe_200.json")}`), lines.join("\n"));
     const fixture = readFileSync(join(root, "fixtures", "stub", "probe_200.json"), "utf8");
     for (const text of [lines.join("\n"), fixture]) assert.equal(holdsAny(text), undefined, text);
     assert.deepEqual(JSON.parse(fixture).body, { id: "u1", params: [], error: null });
@@ -246,7 +247,7 @@ test("a 200 whose body satisfies expect passes, and the fixture is redacted", as
     assert.equal(file, join(dir, "probe_200.json"));
     // The default location is fixtures/<name>/ at the repository root, never
     // inside the connector directory.
-    const repo = new URL("../../", import.meta.url).pathname;
+    const repo = fileURLToPath(new URL("../../", import.meta.url));
     assert.equal(fixtureDir("exa"), join(repo, "fixtures", "exa"));
     assert.equal(fixtureDir("stub"), join(repo, "fixtures", "stub"));
     assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), result.fixture);
@@ -372,7 +373,7 @@ test("connection errors are unreachable, never thrown", async () => {
 });
 
 test("connectorDir looks in connectors/ then examples/", () => {
-  const repo = new URL("../../", import.meta.url).pathname;
+  const repo = fileURLToPath(new URL("../../", import.meta.url));
   assert.equal(connectorDir("exa"), join(repo, "examples", "exa"));
   assert.equal(connectorDir("no_such"), join(repo, "connectors", "no_such"));
 });

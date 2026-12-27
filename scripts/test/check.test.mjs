@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import { mkdtempSync, cpSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkRepository, findConnector } from "../lib/check.mjs";
 
-const repo = new URL("../../", import.meta.url).pathname;
+const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 // A root with examples/exa and an empty connectors/.
 function sandbox() {

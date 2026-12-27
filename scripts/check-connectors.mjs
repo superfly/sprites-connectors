@@ -8,9 +8,10 @@
 // compiles, and fixtures/ holds only well-named JSON recordings for
 // existing connectors (see scripts/lib/check.mjs). Schema validation itself
 // is ajv-cli (see CONTRIBUTING.md); both run in CI.
+import { fileURLToPath } from "node:url";
 import { checkRepository } from "./lib/check.mjs";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const { names, failures } = checkRepository(root, process.argv.slice(2));
 for (const [name, message] of failures) console.error(`${name}: ${message}`);
 if (failures.length) {

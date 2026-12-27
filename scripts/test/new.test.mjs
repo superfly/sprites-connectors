@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { mkdtempSync, cpSync, rmSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { createConnector, displayName } from "../new.mjs";
 import { manifestProblems } from "../lib/manifest.mjs";
 
-const repo = new URL("../../", import.meta.url).pathname;
+const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 function sandbox() {
   const root = mkdtempSync(join(tmpdir(), "new-"));
