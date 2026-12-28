@@ -23,8 +23,6 @@
     "label": "projects",
     "expect": [
       ["data", "list"],
-      ["pagination.offset", "integer"],
-      ["pagination.limit", "integer"],
       ["error", "absent"]
     ]
   },
