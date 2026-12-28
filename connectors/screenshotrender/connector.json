@@ -74,11 +74,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Each successful save or test maps example.com for 1 credit. Map costs 1 credit per call. Scrape costs 1 per page including screenshots, or 5 with enhanced proxies. Parse costs 1 per PDF page or other document. Search costs 2 per 10 results per source, plus page charges for results read in full. AI formats, audio, video, PII redaction and prompt injection checks each add 4 per page. Failed calls are free. Auto-recharge can charge your card if enabled."
+        "body": "Saving or testing the key maps the vendor's homepage for 1 credit on success. Map costs 1 credit per call. Scrape costs 1 per page including screenshots, or 5 with enhanced proxies. Parse costs 1 per PDF page or other document. Search costs 2 per 10 results (or part of 10) per source, plus page charges for results returned with full content. AI formats (`json`, `question`, `highlights`), audio, video, PII redaction, prompt injection checks and JSON-mode change tracking each add 4 per page where supported. See `creditsUsed` for the actual charge. Failed calls are free. Auto-recharge can charge your card if enabled."
       },
       {
         "title": "Scope",
-        "body": "Only `POST /scrape` (including screenshots and browser actions), `POST /search`, `POST /map` and `POST /parse` are forwarded. Crawl, Find, MCP and account management are excluded."
+        "body": "Only `POST /scrape`, `POST /search`, `POST /map` and `POST /parse` are forwarded. Browser actions in Scrape or Search can interact with the target site. ScreenshotRender hosts screenshot images for 30 days. The standalone Screenshot endpoint, Crawl, Find, MCP and account management are excluded."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
