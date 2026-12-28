@@ -26,7 +26,7 @@ planned posts, use the queue slots endpoint with `start_date` and `end_date`.
 
 ## Icons
 
-Both files use the inline feather logo from the [Typefully homepage](https://typefully.com/).
-`icon.svg` uses its light theme accent (`hsl(205 92% 53%)`, `#199AF5`),
-and `mark.svg` uses `currentColor`. Typefully trademark, used to identify
-the service; no licence claimed.
+Both icons match the feather path in `Glyph.svg` from the [Typefully press kit](https://typefully.notion.site/Brand-Assets-68774421815c49368c0967578f1616ae).
+`icon.svg` uses `#199AF5` and `mark.svg` uses `currentColor`. The mark is
+Typefully's trademark. The press kit does not state a reuse licence; confirm
+permission to redistribute the icons before release.
