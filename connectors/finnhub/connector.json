@@ -48,11 +48,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key uses one symbol lookup. Each lookup and each other forwarded request counts as one API call against your Finnhub plan. The free plan allows 60 calls per minute. Data coverage depends on your subscription."
+        "body": "Saving or testing the key uses one symbol lookup. Each forwarded request counts as one API call against your Finnhub plan. The free plan allows 60 calls per minute, and Finnhub caps all plans at 30 calls per second. Data coverage depends on your subscription. Finnhub's personal-use plans require written approval for business use."
       },
       {
         "title": "Scope",
-        "body": "Only GET requests under `/api/v1` are forwarded: `/search`, `/quote`, `/stock/market-status`, `/stock/profile2`, `/stock/metric`, `/stock/peers`, `/news` and `/company-news`."
+        "body": "Only these GET routes under `/api/v1` are forwarded: `/search`, `/quote`, `/stock/market-status`, `/stock/profile2`, `/stock/metric`, `/stock/peers`, `/news` and `/company-news`. Finnhub also accepts forex and crypto categories on `/news`. No streaming or account management routes are forwarded."
       }
     ],
     "usage_notes": ["Finnhub discourages continuous polling of `/api/v1/quote`. Use it for snapshots."],
