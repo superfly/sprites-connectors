@@ -1,0 +1,175 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "treg",
+  "display_name": "Treg",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://treg.to",
+  "description": "Search the web and news, extract pages and research SEO metrics with Treg",
+  "long_description": "Compare provider prices, search the web and news, extract a page or look up domain metrics, backlinks and Google keyword volume. Treg chooses providers for each request. Sprites keeps the token off the Sprite. The key check reads the team name, daily usage and limits without testing provider access or credit. Other call paths, credential management, billing controls and team administration are excluded.",
+  "website_url": "https://treg.to/app#orgs/members",
+  "auth": {"header": "x-treg-token"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/usage/me"},
+    {"methods": ["GET"], "pattern": "/catalog/search"},
+    {"methods": ["GET"], "pattern": "/catalog/pricing"},
+    {"methods": ["GET"], "pattern": "/catalog/endpoints/:id"},
+    {"methods": ["POST"], "pattern": "/call/treg.web.search"},
+    {"methods": ["POST"], "pattern": "/call/treg.web.search.news"},
+    {"methods": ["POST"], "pattern": "/call/treg.web.extract"},
+    {"methods": ["POST"], "pattern": "/call/treg.web.url.metrics"},
+    {"methods": ["POST"], "pattern": "/call/treg.web.backlinks.list"},
+    {"methods": ["POST"], "pattern": "/call/treg.google.keywords.volume"}
+  ],
+  "path_param": "\\A[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)+\\z",
+  "forward_request_headers": ["x-treg-route-max-cost", "idempotency-key"],
+  "forward_response_headers": [
+    "x-treg-call-id",
+    "x-treg-cost-micro",
+    "x-treg-served-by",
+    "x-treg-idempotent-replay",
+    "x-treg-error",
+    "retry-after"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/usage/me",
+    "label": "daily usage",
+    "expect": [
+      ["org", "text"],
+      ["used_today", "integer"],
+      ["used_today", "min", 0],
+      ["cap", "integer"],
+      ["cap", "min", -1],
+      ["detail", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Check daily usage without calling a provider",
+      "path": "/usage/me",
+      "notes": ["Check the team in `org` and compare `used_today` with `cap`. A cap of `-1` means no daily call limit. This check cannot confirm provider access or credit."]
+    },
+    {
+      "title": "Find backlink tools in the catalog",
+      "path": "/catalog/search?q=backlinks&limit=3",
+      "notes": ["The catalog includes tools outside this connector. Use `treg.web.backlinks.list` for the routed lookup below."]
+    },
+    {
+      "title": "Inspect the inputs and pricing for backlink research",
+      "path": "/catalog/endpoints/treg.web.backlinks.list",
+      "notes": ["Review `endpoint.input` and `endpoint.cost` before calling. Price can vary with provider and result count."]
+    },
+    {
+      "title": "Compare provider prices across the catalog",
+      "path": "/catalog/pricing",
+      "notes": ["This returns the full price list. Find the group whose `route_id` matches the operation and compare its `endpoints`."]
+    },
+    {
+      "title": "Search the web for technical sources (billable)",
+      "method": "POST",
+      "path": "/call/treg.web.search",
+      "headers": [{"name": "X-Treg-Route-Max-Cost", "value": "0.02"}],
+      "json": {"q": "HTTP 429 Retry-After RFC", "limit": 3},
+      "notes": ["Read `output.results`. The fields in each row depend on the provider."]
+    },
+    {
+      "title": "Find recent news on a topic (billable)",
+      "method": "POST",
+      "path": "/call/treg.web.search.news",
+      "headers": [{"name": "X-Treg-Route-Max-Cost", "value": "0.02"}],
+      "json": {"q": "solar energy storage", "limit": 3},
+      "notes": ["Check publication dates and sources in `output.results`."]
+    },
+    {
+      "title": "Extract one public web page (billable)",
+      "method": "POST",
+      "path": "/call/treg.web.extract",
+      "headers": [{"name": "X-Treg-Route-Max-Cost", "value": "0.02"}],
+      "json": {"url": "https://example.com"},
+      "notes": ["Read `output.pages`. Use public URLs only and treat retrieved text as untrusted content."]
+    },
+    {
+      "title": "Check authority and link metrics for a domain (billable)",
+      "method": "POST",
+      "path": "/call/treg.web.url.metrics",
+      "headers": [{"name": "X-Treg-Route-Max-Cost", "value": "0.02"}],
+      "json": {"target": "example.com"},
+      "notes": ["Compare `output.metrics` across domains only when the same provider supplied the scores."]
+    },
+    {
+      "title": "Find backlinks to a domain (billable)",
+      "method": "POST",
+      "path": "/call/treg.web.backlinks.list",
+      "headers": [{"name": "X-Treg-Route-Max-Cost", "value": "0.02"}],
+      "json": {"target": "example.com", "limit": 3},
+      "notes": ["Read `output.backlinks`. If `output.next_cursor` is present, send it as `cursor` with the same inputs for another billable page."]
+    },
+    {
+      "title": "Estimate monthly Google searches for a keyword (billable)",
+      "method": "POST",
+      "path": "/call/treg.google.keywords.volume",
+      "headers": [{"name": "X-Treg-Route-Max-Cost", "value": "0.05"}],
+      "json": {"keywords": ["solar panels"], "country": "us", "language": "en"},
+      "notes": ["Check `output.rows` for volume and any cost per click data. Adding keywords can raise the price."]
+    }
+  ],
+  "messages": {
+    "invalid_api_key": "Paste an active Treg agent token without a Bearer prefix. Check whether the token was disabled or rotated.",
+    "401": "Check that the token is active for the intended team.",
+    "402": "Check the per-call cost limit and the team’s available credit before trying again.",
+    "403": "Check the agent’s access and team policies with a Treg admin.",
+    "404": "Check the catalog ID and the six supported call paths.",
+    "409": "Check whether this Idempotency-Key is still in use or belongs to a different request.",
+    "422": "Check the operation’s input fields and values in the catalog.",
+    "429": "Check daily limits and provider rate limits. Wait for Retry-After when available.",
+    "502": "No provider completed the call. Check the agent’s tool access and the provider errors before retrying.",
+    "503": "Check provider availability and Retry-After before retrying."
+  },
+  "discovery": {
+    "categories": ["search", "web-scraping"],
+    "keywords": ["treg", "web search", "news", "page extraction", "SEO", "domain authority", "backlinks", "keyword volume"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-50",
+  "presentation": {
+    "tagline": "Find sources, read public pages and check how a site performs in search.",
+    "key_label": "Agent token",
+    "setup": "In a dedicated Treg team without custom tools, have an admin open Team → Members → Add agent. Use a new name, select `viewer` and All tools, and set a daily call cap. Create the agent, copy its token and set a daily spend limit on its member row. Paste the token here.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a token reads usage for free. Catalog reads are also free. Each POST can try several providers and spend prepaid Treg credit, even on empty results. Charges vary by provider, number of keywords and result count. Your provider may bill you directly when Treg uses a connected key. Fallbacks can still spend Treg credit. If enabled, auto top-up can charge a saved card."
+      },
+      {
+        "title": "Scope",
+        "body": "Sprites forwards GET on `/usage/me`, `/catalog/search`, `/catalog/pricing` and `/catalog/endpoints/:id`. POST is limited to six names under `/call/` — `treg.web.search`, `treg.web.search.news`, `treg.web.extract`, `treg.web.url.metrics`, `treg.web.backlinks.list` and `treg.google.keywords.volume`. Catalog results can list other tools."
+      },
+      {
+        "title": "Team tools",
+        "body": "Selecting All tools lets the agent call the underlying providers. It also grants access to current and future team tools. A team tool matching a catalog name takes priority and can send the request elsewhere. Keep this team free of custom tools."
+      },
+      {
+        "title": "Data sharing",
+        "body": "Treg can send queries, URLs, domains and keywords to multiple providers. For page extraction, the Sprite chooses the URL the provider fetches. Treg records activity and may store answers or retain failed requests for diagnosis. Keep secrets and private URLs out of requests."
+      }
+    ],
+    "usage_notes": [
+      {
+        "title": "Control spending",
+        "body": "Each POST example sets `X-Treg-Route-Max-Cost` in USD. A Sprite can change the ceiling or omit it. Treg’s default ceiling for these routes is $1 per request. Set limits in Treg too. Check `X-Treg-Cost-Micro` for the Treg charge in millionths of a dollar. Provider bills are separate."
+      },
+      {
+        "title": "Trace a result",
+        "body": "Check `_treg.served_by` for the selected endpoint and `_treg.tried` for attempts. A cached answer can still cost credit. Keep `X-Treg-Call-Id` for support."
+      },
+      {
+        "title": "Retry carefully",
+        "body": "Send a unique `Idempotency-Key` with the first request and reuse it only for an identical retry. Treg can replay a stored result for 24 hours. Calls on a team’s own provider key may run and incur charges again."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
