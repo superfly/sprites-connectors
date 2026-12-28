@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "workos",
+  "display_name": "WorkOS",
+  "base_url": "https://api.workos.com",
+  "description": "Look up users, organizations and sign-in events",
+  "long_description": "Bring an API key from your existing WorkOS environment to look up AuthKit users, organizations and organization memberships, and to read the event log. The gateway keeps the key off your Sprites. Saving or replacing a key and each connection test list one organization. Every forwarded route only reads: nothing can be created, changed or deleted, and API keys, connections and directories are not forwarded. An agent that signs people in with AuthKit can do the sign-in itself with the public client and PKCE, then use this connector to look up who it is talking to.",
+  "website_url": "https://dashboard.workos.com/api-keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/organizations"},
+    {"methods": ["GET"], "pattern": "/organizations/:id"},
+    {"methods": ["GET"], "pattern": "/user_management/users"},
+    {"methods": ["GET"], "pattern": "/user_management/users/:id"},
+    {"methods": ["GET"], "pattern": "/user_management/organization_memberships"},
+    {"methods": ["GET"], "pattern": "/user_management/organization_memberships/:id"},
+    {"methods": ["GET"], "pattern": "/events"}
+  ],
+  "forward_response_headers": ["x-request-id", "retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/organizations?limit=1",
+    "label": "organizations",
+    "expect": [
+      ["object", "eq", "list"],
+      ["data", "list"],
+      ["data[].id", "prefix", "org_"],
+      ["list_metadata", "map"],
+      ["error", "absent"],
+      ["message", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Look up one user; replace USER_ID", "path": "/user_management/users/USER_ID"},
+    {"title": "Find a user by email address", "path": "/user_management/users?email=ada@example.com"},
+    {"title": "List the organizations a user belongs to; replace USER_ID", "path": "/user_management/organization_memberships?user_id=USER_ID"},
+    {"title": "Read recent sign-ins", "path": "/events?events=session.created&limit=10"}
+  ],
+  "messages": {
+    "403": "This WorkOS key does not have access to this request",
+    "404": "WorkOS has nothing with that id in this environment",
+    "429": "WorkOS rate limit reached; try again later"
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": ["authkit", "sign in", "sso", "users", "organizations"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#6363F1]/20",
+  "presentation": {
+    "tagline": "Look up who your agent is talking to without storing your WorkOS key on a Sprite.",
+    "setup": "Create an API key at dashboard.workos.com/api-keys. Staging and production have separate keys.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or replacing a key and each connection test list one organization. WorkOS charges by monthly active users and by connection, and lists no charge per API request."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET` requests to `/organizations`, `/user_management/users`, `/user_management/organization_memberships` and `/events` are forwarded. They return names and email addresses of your users, so connect a staging key first."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
