@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "radar",
+  "display_name": "Radar",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.radar.io",
+  "description": "List Radar geofences and inspect their boundaries and settings",
+  "long_description": "Filter a project's geofences by tag or external ID, or fetch one by its Radar ID. Sprites keeps the secret key off the Sprite and checks it by listing at most one geofence when you save or test it. The connector excludes writes, user lookups and location tracking.",
+  "website_url": "https://dashboard.radar.com/settings",
+  "auth": {"header": "authorization"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/geofences"},
+    {"methods": ["GET"], "pattern": "/v1/geofences/:id"}
+  ],
+  "forward_response_headers": ["x-radar-request-id"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/geofences?limit=1",
+    "label": "geofences",
+    "expect": [
+      ["meta.code", "eq", 200],
+      ["meta.hasMore", "boolean"],
+      ["geofences", "list"],
+      ["meta.message", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "List up to 10 geofences (one API call, plan charges may apply)", "path": "/v1/geofences?limit=10"},
+    {"title": "Read a geofence (one API call, plan charges may apply); replace GEOFENCE_ID with its _id", "path": "/v1/geofences/GEOFENCE_ID"}
+  ],
+  "messages": {
+    "402": "Check your Radar plan, usage and organization status",
+    "429": "Radar rate limit reached; retry with backoff"
+  },
+  "discovery": {"categories": ["maps"], "keywords": ["geofencing", "geofences", "location"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-900/20",
+  "presentation": {
+    "tagline": "Read Radar geofences without putting your secret key on the Sprite.",
+    "key_label": "secret API key",
+    "setup": "Open your project's Settings in the Radar dashboard. Copy the test secret key for test data or the live secret key for production data. Publishable keys won't work.",
+    "notices": [
+      {"title": "Billing", "body": "Each key check, list page or individual lookup makes one Radar API request. These reads add no tracked users. Check your Radar contract for any per-request charges."},
+      {"title": "Scope", "body": "Only `GET /v1/geofences` and `GET /v1/geofences/:id` are forwarded. Geofence settings can include metadata and user ID restrictions."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
