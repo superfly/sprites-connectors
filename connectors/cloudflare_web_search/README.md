@@ -103,9 +103,13 @@ are shared across calls. Inspect `ratelimit` and `ratelimit-policy`, honor
 
 ## Icons
 
-The globe and magnifier is original artwork for this connector, released under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The mark
-uses the same geometry in `currentColor`. No vendor logo is included.
-[Cloudflare's guidelines](https://www.cloudflare.com/trademark/) require
-written permission for logo use. Cloudflare and Cloudflare Workers are
-trademarks of Cloudflare, Inc. This community connector is unaffiliated.
+The cloud logo comes from the navigation header of the
+[Cloudflare press kit](https://www.cloudflare.com/press/press-kit/).
+`icon.svg` uses the two original paths and colors. `mark.svg` uses the
+same paths in `currentColor`.
+
+The logo belongs to Cloudflare, Inc. This community connector is unaffiliated.
+[Cloudflare's trademark guidelines](https://www.cloudflare.com/trademark/)
+require written permission for logo use. No separate redistribution
+license or written permission has been verified. Confirm permission
+before shipping these icons.
