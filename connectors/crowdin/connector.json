@@ -39,7 +39,7 @@
   },
   "discovery": {"categories": ["developer-tools"], "keywords": ["crowdin", "localization", "translation", "i18n", "proofreading"]},
   "icon_svg": {"file": "icon.svg"},
-  "icon_bg_class": "bg-[#2E3340]/20",
+  "icon_bg_class": "bg-[#263238]/20",
   "presentation": {
     "tagline": "Find out which Crowdin translations are ready to ship without putting your token on a Sprite.",
     "setup": "In Crowdin Cloud, open Account Settings → API → New Token. Select read-only Projects (Settings) for the token check and project details, and Translation Status for progress. Use Granular access to restrict the token to the projects you need.",

@@ -44,6 +44,7 @@ Verify the probe and progress reads with a scoped Crowdin Cloud token.
 
 ## Icons
 
-Both use the [Crowdin mark from Simple Icons](https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/crowdin.svg),
-in `#2E3340` for `icon.svg` and `currentColor` for `mark.svg`.
-Crowdin trademark, used to identify the service; no licence claimed.
+Both use [Crowdin's official small-scale logo](https://support.crowdin.com/assets/logos/small-scale-logo/svg/smallscale-logo-cDark.svg).
+`icon.svg` keeps the original `#263238`, and `mark.svg` uses `currentColor` for
+light and dark backgrounds. Crowdin publishes [brand usage guidelines](https://support.crowdin.com/using-logo/),
+with no separate open-source licence stated. The logo is Crowdin's trademark.
