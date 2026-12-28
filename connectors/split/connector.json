@@ -16,7 +16,6 @@
     {"methods": ["GET"], "pattern": "/internal/api/v2/environments/ws/:project"},
     {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/"},
     {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/:flag"},
-    {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/environments/:env"},
     {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/:flag/environments/:env"}
   ],
   "forward_response_headers": [
@@ -31,9 +30,9 @@
   },
   "examples": [
     {"title": "List projects and their IDs", "path": "/internal/api/v2/workspaces"},
-    {"title": "List environments; replace PROJECT_ID", "path": "/internal/api/v2/environments/ws/PROJECT_ID"},
-    {"title": "List feature flags; replace PROJECT_ID", "path": "/internal/api/v2/splits/ws/PROJECT_ID/"},
-    {"title": "Read targeting rules; replace PROJECT_ID, FLAG_NAME and ENV_ID", "path": "/internal/api/v2/splits/ws/PROJECT_ID/FLAG_NAME/environments/ENV_ID"}
+    {"title": "List environments; replace WORKSPACE_ID", "path": "/internal/api/v2/environments/ws/WORKSPACE_ID"},
+    {"title": "List feature flags; replace WORKSPACE_ID", "path": "/internal/api/v2/splits/ws/WORKSPACE_ID/"},
+    {"title": "Read targeting rules; replace WORKSPACE_ID, FLAG_NAME and ENV_ID", "path": "/internal/api/v2/splits/ws/WORKSPACE_ID/FLAG_NAME/environments/ENV_ID"}
   ],
   "messages": {
     "403": "Check that the token can read the requested FME resources",
@@ -47,9 +46,10 @@
     "setup": "In Harness, open Account Settings or Organization Settings, then Access Control > Service Accounts. Choose a service account with project listing and read access only to the FME resources you need. Select + API Key, save it, then select + Token and Generate Token. Enter the token value without the Bearer prefix. An existing Split Admin API key also works. SDK keys cannot access this API.",
     "key_label": "Admin API key",
     "notices": [
-      {"title": "Billing", "body": "Saving or testing a key and each forwarded read use one Admin API request against your organization and IP rate limits. Harness lists no per-read credit charge. These calls send no impressions or events. Your plan's user charges may still apply to view-only access."},
-      {"title": "Scope", "body": "GET only: list projects and environments, list or read feature flags, and list or read flag definitions in an environment. Targeting rules can include individual identifiers. No writes, key management, billing, user or account administration."}
+      {"title": "Billing", "body": "Saving or testing a key and each forwarded read use one Admin API request against your organization and IP rate limits. Harness lists no per-read credit charge. These calls send no impressions or events."},
+      {"title": "Scope", "body": "GET only: list projects and environments, list or read feature flags, and read one flag's definition in an environment. Targeting rules can include individual identifiers. No bulk definition reads, writes, key management, billing, user or account administration."}
     ],
+    "usage_notes": ["Use the `id` from List projects as `WORKSPACE_ID`, not the Harness `projectIdentifier`. Use the case-sensitive flag name as `FLAG_NAME` and the environment ID from List environments as `ENV_ID`."],
     "mark_svg": {"file": "mark.svg"}
   }
 }
