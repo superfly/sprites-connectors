@@ -7,7 +7,7 @@
   "owner": "community",
   "base_url": "https://www.screenshotrender.com/api/v1",
   "description": "Capture screenshots, scrape pages, search the web, map sites and parse documents",
-  "long_description": "Use ScreenshotRender to capture a page as an image or Markdown, search the web, list site URLs and read documents. Sprites sends your key as a bearer token. Saving or testing it maps one URL on example.com for 1 credit. Background crawls, Find jobs, MCP and account management are excluded.",
+  "long_description": "Use ScreenshotRender to capture a page as an image or Markdown, search the web, list site URLs and read documents. Sprites sends your key as a bearer token. Saving or testing it maps the vendor's homepage for 1 credit on success. Background crawls, Find jobs, MCP and account management are excluded.",
   "website_url": "https://www.screenshotrender.com/dashboard",
   "auth": "bearer",
   "allowed_paths": [
@@ -21,7 +21,7 @@
     "method": "POST",
     "path": "/map",
     "label": "site map",
-    "json": {"url": "https://example.com", "limit": 1, "timeout": 15000},
+    "json": {"url": "https://www.screenshotrender.com", "limit": 1, "sitemap": "skip", "timeout": 5000},
     "expect": [
       ["success", "eq", true],
       ["data.links", "list"],
