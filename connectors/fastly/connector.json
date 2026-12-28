@@ -39,11 +39,11 @@
   "icon_bg_class": "bg-[#FF282D]/20",
   "presentation": {
     "tagline": "Inspect Fastly services and traffic without putting your API token on the Sprite.",
-    "setup": "In the Fastly control panel, go to Account > API tokens and create a token with Read-only access (global:read). Limit access to the services your Sprite needs.",
+    "setup": "In the Fastly control panel, go to Account > API tokens and create a token with Read-only access (global:read). Limit access to the services your Sprite needs. Fastly documents Engineer permissions or higher for listing services and domains.",
     "key_label": "API token",
     "notices": [
       {"title": "Billing", "body": "Saving or testing a token fetches region codes. Fastly lists no per-request charge for this check or the service and stats reads. All count toward your API read limit."},
-      {"title": "Scope", "body": "Only `GET /service`, `GET /service/:service_id/domain`, `GET /service/:service_id/version`, `GET /stats/regions` and `GET /stats/service/:service_id` are forwarded."}
+      {"title": "Scope", "body": "Only `GET /service`, `GET /service/:service_id/domain`, `GET /service/:service_id/version`, `GET /stats/regions` and `GET /stats/service/:service_id` are forwarded. The last route can also read Next-Gen WAF metrics by workspace ID if the token has access. The token check does not verify access to specific services or workspaces."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
