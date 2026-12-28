@@ -14,6 +14,7 @@
     {"methods": ["GET"], "pattern": "/v1/geofences"},
     {"methods": ["GET"], "pattern": "/v1/geofences/:id"}
   ],
+  "path_param": "\\A[A-Za-z0-9]+\\z",
   "forward_response_headers": ["x-radar-request-id"],
   "probe": {
     "method": "GET",
@@ -28,7 +29,7 @@
   },
   "examples": [
     {"title": "List up to 10 geofences (one API call, plan charges may apply)", "path": "/v1/geofences?limit=10"},
-    {"title": "Read a geofence (one API call, plan charges may apply); replace GEOFENCE_ID with its _id", "path": "/v1/geofences/GEOFENCE_ID"}
+    {"title": "Read a geofence (one API call, plan charges may apply); replace GEOFENCEID with its Radar ID", "path": "/v1/geofences/GEOFENCEID"}
   ],
   "messages": {
     "402": "Check your Radar plan, usage and organization status",
@@ -42,8 +43,8 @@
     "key_label": "secret API key",
     "setup": "Open your project's Settings in the Radar dashboard. Copy the test secret key for test data or the live secret key for production data. Publishable keys won't work.",
     "notices": [
-      {"title": "Billing", "body": "Each key check, list page or individual lookup makes one Radar API request. These reads add no tracked users. Check your Radar contract for any per-request charges."},
-      {"title": "Scope", "body": "Only `GET /v1/geofences` and `GET /v1/geofences/:id` are forwarded. Geofence settings can include metadata and user ID restrictions."}
+      {"title": "Billing", "body": "Saving or testing a key reads at most one geofence. Each check, list page or lookup makes one Radar API request and tracks no users. Radar does not publish a separate rate or credit cost for these reads. Check your Radar contract for charges."},
+      {"title": "Scope", "body": "The gateway forwards only `GET /v1/geofences` and `GET /v1/geofences/:id`, where `:id` is an alphanumeric Radar ID. It blocks writes, user lookups and tracking. Geofence records can include metadata, user IDs and IP address restrictions."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
