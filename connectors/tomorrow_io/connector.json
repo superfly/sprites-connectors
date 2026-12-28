@@ -28,11 +28,11 @@
     ]
   },
   "examples": [
-    {"title": "Check current conditions in Toronto (1 API call)", "path": "/v4/weather/realtime?location=toronto"},
-    {"title": "Get the daily forecast for Boston (1 API call)", "path": "/v4/weather/forecast?location=42.3478,-71.0466&timesteps=1d"},
-    {"title": "Read recent weather in Austin (1 API call)", "path": "/v4/weather/history/recent?location=austin"},
-    {"title": "List saved locations (1 request)", "path": "/v4/locations"},
-    {"title": "Read a saved location (1 request); replace LOCATION_ID", "path": "/v4/locations/LOCATION_ID"}
+    {"title": "Check current conditions in Toronto (uses 1 call from your quota)", "path": "/v4/weather/realtime?location=toronto"},
+    {"title": "Get the daily forecast for Boston (uses 1 call from your quota)", "path": "/v4/weather/forecast?location=42.3478,-71.0466&timesteps=1d"},
+    {"title": "Read recent weather in Austin (uses 1 call from your quota)", "path": "/v4/weather/history/recent?location=austin"},
+    {"title": "List saved locations (1 rate-limited request)", "path": "/v4/locations"},
+    {"title": "Read a saved location (1 rate-limited request); replace LOCATION_ID", "path": "/v4/locations/LOCATION_ID"}
   ],
   "messages": {
     "402": "Insufficient Tomorrow.io tokens for this request",
@@ -48,11 +48,11 @@
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing a key makes one saved-locations request without fetching weather. Each location read uses one request. Current weather, forecasts and recent history each use one API call per location. All requests are subject to your plan's rate limits and may consume tokens on token-based plans."
+        "body": "Saving or testing a key makes one saved-locations request without fetching weather. That request and other saved-location reads are subject to your plan's rate limits. Current weather, forecasts and recent history each use one API call from your plan's quota per location. This connector does not forward the historical archive or on-demand events endpoints that Tomorrow.io bills in tokens."
       },
       {
         "title": "Scope",
-        "body": "Only `GET /v4/weather/realtime`, `GET /v4/weather/forecast`, `GET /v4/weather/history/recent`, `GET /v4/locations` and `GET /v4/locations/:location_id` are forwarded. The Sprite can read saved location names and coordinates. All writes are blocked."
+        "body": "Only `GET /v4/weather/realtime`, `GET /v4/weather/forecast`, `GET /v4/weather/history/recent`, `GET /v4/locations` and `GET /v4/locations/:location_id` are forwarded. The Sprite can read saved location names and geometry, including coordinates. All writes are blocked."
       }
     ],
     "mark_svg": {"file": "mark.svg"}

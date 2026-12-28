@@ -17,7 +17,9 @@ agree on 401 for invalid keys. A 403 can mean a permission or plan restriction.
 [Rate limits and tokens](https://docs.tomorrow.io/reference/rate-limiting) depend
 on the plan and key. All endpoints are rate limited (429), including the probe.
 Tomorrow.io [counts weather calls](https://support.tomorrow.io/hc/en-us/articles/5188003525908-How-an-API-Call-Is-Counted)
-per endpoint and location. It does not specify a separate price for saved-location reads.
+against the plan quota per endpoint and location. The docs do not specify a
+separate charge for saved-location reads. The token-billed historical archive and
+on-demand events endpoints are not forwarded.
 
 The connector only reads weather and saved locations. It excludes location edits,
 tags and alert configuration to prevent changes, and leaves out insights, events,
