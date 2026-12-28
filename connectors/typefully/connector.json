@@ -15,8 +15,7 @@
     {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/drafts"},
     {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/drafts/:draft_id"},
     {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/tags"},
-    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/queue"},
-    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/queue/schedule"}
+    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/queue"}
   ],
   "forward_response_headers": ["x-ratelimit-user-limit", "x-ratelimit-user-remaining", "x-ratelimit-user-reset"],
   "probe": {
@@ -29,7 +28,7 @@
     {"title": "List social sets and their IDs", "path": "/v2/social-sets"},
     {"title": "List scheduled posts; replace SOCIAL_SET_ID", "path": "/v2/social-sets/SOCIAL_SET_ID/drafts?status=scheduled"},
     {"title": "Read a draft; replace SOCIAL_SET_ID and DRAFT_ID", "path": "/v2/social-sets/SOCIAL_SET_ID/drafts/DRAFT_ID"},
-    {"title": "Read the weekly schedule; replace SOCIAL_SET_ID", "path": "/v2/social-sets/SOCIAL_SET_ID/queue/schedule"}
+    {"title": "Read queue slots; replace SOCIAL_SET_ID, START_DATE and END_DATE", "path": "/v2/social-sets/SOCIAL_SET_ID/queue?start_date=START_DATE&end_date=END_DATE", "notes": ["Use YYYY-MM-DD dates in the social set's time zone."]}
   ],
   "messages": {
     "403": "Check that the key owner can read this social set.",
@@ -43,7 +42,7 @@
     "setup": "Create a v2 key in Typefully under Settings → API. The key inherits your access, including private drafts in shared social sets. Grant access only to Sprites you trust with that content.",
     "notices": [
       {"title": "Billing", "body": "Typefully includes API access on the Free plan. Each key check and each forwarded read counts toward your API rate limit. Typefully lists no per-read charge, and these calls use none of your monthly posts."},
-      {"title": "Scope", "body": "Only `GET /v2/social-sets`, `GET /v2/social-sets/:social_set_id/drafts`, `GET /v2/social-sets/:social_set_id/drafts/:draft_id`, `GET /v2/social-sets/:social_set_id/tags`, `GET /v2/social-sets/:social_set_id/queue` and `GET /v2/social-sets/:social_set_id/queue/schedule` are forwarded."}
+      {"title": "Scope", "body": "Only `GET /v2/social-sets`, `GET /v2/social-sets/:social_set_id/drafts`, `GET /v2/social-sets/:social_set_id/drafts/:draft_id`, `GET /v2/social-sets/:social_set_id/tags` and `GET /v2/social-sets/:social_set_id/queue` are forwarded."}
     ],
     "usage_notes": [
       "For queue slots, supply `start_date` and `end_date` in the social set's time zone, spanning at most 62 days. Only `scheduled` drafts publish automatically. `planned` drafts still need confirmation."
