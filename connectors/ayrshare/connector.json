@@ -16,6 +16,7 @@
     {"methods": ["GET"], "pattern": "/api/media"}
   ],
   "forward_response_headers": ["x-ratelimit-max", "x-ratelimit-count", "retry-after"],
+  "gateway_error_messages": false,
   "probe": {
     "method": "GET",
     "path": "/api/feed",
@@ -29,12 +30,12 @@
     "errors": [{"status": 403, "expect": [["code", "eq", 102]], "reason": "invalid_api_key"}]
   },
   "examples": [
-    {"title": "List the ten most recent posts", "path": "/api/history?limit=10"},
+    {"title": "List up to ten recent posts from the last 30 days", "path": "/api/history?limit=10"},
     {"title": "List RSS feeds and their settings", "path": "/api/feed"},
     {"title": "List images and videos in the gallery", "path": "/api/media"}
   ],
   "messages": {
-    "429": "Ayrshare rate limit reached. Wait for Retry-After if present before trying again."
+    "429": "Ayrshare rate limit reached. Wait at least Retry-After seconds if present. Otherwise, back off before retrying."
   },
   "discovery": {"categories": ["social"], "keywords": ["ayrshare", "social media", "post history", "RSS feeds", "media gallery"]},
   "icon_svg": {"file": "icon.svg"},
@@ -43,8 +44,8 @@
     "tagline": "Review Ayrshare posts, feeds and media without putting your API key on the Sprite.",
     "setup": "In the Ayrshare dashboard at app.ayrshare.com, switch to your Primary Profile and copy the key from the API Key page. Use the API key, not a User Profile's Profile Key.",
     "notices": [
-      {"title": "Billing", "body": "Ayrshare charges by active profile. Saving or testing your key lists RSS feeds once. Neither this check nor any forwarded read has a per-call fee. API rate limits apply."},
-      {"title": "Scope", "body": "Only `GET /api/feed`, `GET /api/history` and `GET /api/media` are forwarded. The Sprite can read post content and media URLs. It cannot switch profiles, publish or change content."}
+      {"title": "Billing", "body": "Ayrshare charges for your plan based on active social profiles. Saving or testing your key lists RSS feeds once. The check and all forwarded reads have no per-call fee. API rate limits still apply."},
+      {"title": "Scope", "body": "Only `GET /api/feed`, `GET /api/history` and `GET /api/media` are forwarded for your Primary Profile. The Sprite can read feed settings, post content and gallery media URLs. It cannot switch profiles, publish, change content or manage your account."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
