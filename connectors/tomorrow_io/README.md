@@ -41,4 +41,6 @@ validation against `v1/schema.json` (draft 2020) passed.
 
 [Tomorrow.io's logo icon](https://www.tomorrow.io/wp-content/uploads/2023/05/tio-logo-icon.svg)
 uses `#17152E` in `icon.svg` and `currentColor` in `mark.svg`.
-Tomorrow.io trademark, used to identify the service; no licence claimed.
+[Tomorrow.io's website terms](https://www.tomorrow.io/legal/website-terms-of-use)
+reserve rights in its website icons and logos. No public licence was found for
+this SVG. Confirm permission for catalog use before shipping it.
