@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "screenshotrender",
+  "display_name": "ScreenshotRender",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://www.screenshotrender.com/api/v1",
+  "description": "Capture screenshots, scrape pages, search the web, map sites and parse documents",
+  "long_description": "Use ScreenshotRender to capture a page as an image or Markdown, search the web, list site URLs and read documents. Sprites sends your key as a bearer token. Saving or testing it maps one URL on example.com for 1 credit. Background crawls, Find jobs, MCP and account management are excluded.",
+  "website_url": "https://www.screenshotrender.com/dashboard",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/scrape"},
+    {"methods": ["POST"], "pattern": "/search"},
+    {"methods": ["POST"], "pattern": "/map"},
+    {"methods": ["POST"], "pattern": "/parse"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "POST",
+    "path": "/map",
+    "label": "site map",
+    "json": {"url": "https://example.com", "limit": 1, "timeout": 15000},
+    "expect": [
+      ["success", "eq", true],
+      ["data.links", "list"],
+      ["playground", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Capture a full-page screenshot (1 credit)",
+      "method": "POST",
+      "path": "/scrape",
+      "json": {"url": "https://example.com", "formats": [{"type": "screenshot", "fullPage": true}], "timeout": 30000},
+      "notes": ["The image URL in `data.screenshot` lasts 30 days."]
+    },
+    {
+      "title": "Search for up to 10 web results (2 credits)",
+      "method": "POST",
+      "path": "/search",
+      "json": {"query": "Fly.io Sprites checkpoints", "limit": 10, "timeout": 30000}
+    },
+    {
+      "title": "List up to 20 site URLs (1 credit)",
+      "method": "POST",
+      "path": "/map",
+      "json": {"url": "https://docs.screenshotrender.com", "limit": 20, "timeout": 30000}
+    },
+    {
+      "title": "Read the first page of a PDF as Markdown (1 credit)",
+      "method": "POST",
+      "path": "/parse",
+      "json": {"url": "https://arxiv.org/pdf/1706.03762", "parsers": [{"type": "pdf", "maxPages": 1}], "timeout": 30000}
+    }
+  ],
+  "messages": {
+    "402": "Insufficient ScreenshotRender credits. Check your balance or wait for auto-recharge.",
+    "429": "ScreenshotRender is busy. Wait for the number of seconds in Retry-After before retrying."
+  },
+  "discovery": {
+    "categories": ["web-scraping", "search"],
+    "keywords": ["screenshotrender", "screenshot", "web search", "markdown", "site map", "PDF"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#FF6A13]/20",
+  "presentation": {
+    "tagline": "Capture and read web pages without putting your ScreenshotRender key on the Sprite.",
+    "setup": "Sign up at www.screenshotrender.com/login and copy your API key from www.screenshotrender.com/dashboard.",
+    "key_label": "API key",
+    "key_placeholder": "sr-...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Each successful save or test maps example.com for 1 credit. Map costs 1 credit per call. Scrape costs 1 per page including screenshots, or 5 with enhanced proxies. Parse costs 1 per PDF page or other document. Search costs 2 per 10 results per source, plus page charges for results read in full. AI formats, audio, video, PII redaction and prompt injection checks each add 4 per page. Failed calls are free. Auto-recharge can charge your card if enabled."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `POST /scrape` (including screenshots and browser actions), `POST /search`, `POST /map` and `POST /parse` are forwarded. Crawl, Find, MCP and account management are excluded."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
