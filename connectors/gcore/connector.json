@@ -1,0 +1,47 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "gcore",
+  "display_name": "Gcore",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.gcore.com",
+  "description": "Inspect Gcore Managed DNS zones and record sets",
+  "long_description": "List DNS zones, inspect a zone's settings and read its record sets without putting your Gcore API token on a Sprite. Saving or testing the token asks Gcore for at most one zone. The gateway blocks DNS changes, account management and other Gcore products.",
+  "website_url": "https://portal.gcore.com",
+  "auth": {"header": "authorization", "prefix": "APIKey"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/dns/v2/zones"},
+    {"methods": ["GET"], "pattern": "/dns/v2/zones/:zone"},
+    {"methods": ["GET"], "pattern": "/dns/v2/zones/:zone/rrsets"}
+  ],
+  "path_param": "\\A[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z",
+  "probe": {
+    "method": "GET",
+    "path": "/dns/v2/zones?limit=1",
+    "label": "DNS zones",
+    "expect": [["total_amount", "integer"], ["zones", "list"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "List up to ten DNS zones", "path": "/dns/v2/zones?limit=10"},
+    {"title": "Read zone settings; replace ZONE with a domain such as example.com", "path": "/dns/v2/zones/ZONE"},
+    {"title": "List record sets; replace ZONE with a domain such as example.com", "path": "/dns/v2/zones/ZONE/rrsets?limit=10"}
+  ],
+  "messages": {
+    "403": "Check that the token has read access to Gcore Managed DNS",
+    "429": "Gcore API rate limit reached; try again later"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["gcore", "managed DNS", "zones", "DNS records", "rrsets"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#FF4C00]/20",
+  "presentation": {
+    "tagline": "Read Gcore DNS settings and records from a Sprite without putting your token on it.",
+    "setup": "In the Gcore Customer Portal, open Profile > API tokens > Create token. Choose the least privileged role that can read Managed DNS zones and records. Copy the token when Gcore shows it and paste it here without the APIKey prefix.",
+    "key_label": "API token",
+    "notices": [
+      {"title": "Billing", "body": "Gcore lists no per-call fee for saving or testing a token or reading zones and record sets. These API reads count toward the limit of 100 requests per second per IP address. Your plan's charges for DNS traffic and health checks still apply."},
+      {"title": "Scope", "body": "Only `GET /dns/v2/zones`, `GET /dns/v2/zones/:zone` and `GET /dns/v2/zones/:zone/rrsets` are forwarded. A Sprite can read DNS records but cannot change them."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
