@@ -43,4 +43,6 @@ Tested directly against `finnhub.io`.
 
 Both SVGs trace the [logo on Finnhub's site](https://finnhub.io/static/img/webp/finnhub-logo.webp).
 `icon.svg` uses a green gradient sampled from the logo and `mark.svg` uses
-`currentColor`. Finnhub trademark, used to identify the service; no licence claimed.
+`currentColor`. No licence for these assets was found. Finnhub's
+[terms](https://finnhub.io/terms-of-service) do not grant trademark rights.
+Confirm permission to ship the logo before merging.
