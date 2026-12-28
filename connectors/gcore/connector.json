@@ -36,11 +36,11 @@
   "icon_bg_class": "bg-[#FF4C00]/20",
   "presentation": {
     "tagline": "Read Gcore DNS settings and records from a Sprite without putting your token on it.",
-    "setup": "In the Gcore Customer Portal, open Profile > API tokens > Create token. Choose the least privileged role that can read Managed DNS zones and records. Copy the token when Gcore shows it and paste it here without the APIKey prefix.",
+    "setup": "In the Gcore Customer Portal, open Profile > API tokens > Create token. Give the token Managed DNS access and leave access to unrelated products off where possible. Copy the token when Gcore shows it and paste it here without the APIKey prefix.",
     "key_label": "API token",
     "notices": [
-      {"title": "Billing", "body": "Gcore lists no per-call fee for saving or testing a token or reading zones and record sets. These API reads count toward the limit of 100 requests per second per IP address. Your plan's charges for DNS traffic and health checks still apply."},
-      {"title": "Scope", "body": "Only `GET /dns/v2/zones`, `GET /dns/v2/zones/:zone` and `GET /dns/v2/zones/:zone/rrsets` are forwarded. A Sprite can read DNS records but cannot change them."}
+      {"title": "Billing", "body": "Saving or testing a token makes one Managed DNS API read. Gcore lists no separate per-call fee for these reads, including the examples. The API limit is 100 requests per second per IP address. Your plan's charges for serving DNS queries and running health checks still apply."},
+      {"title": "Scope", "body": "Sprites forwards only `GET /dns/v2/zones`, `GET /dns/v2/zones/:zone` and `GET /dns/v2/zones/:zone/rrsets`. The gateway blocks DNS changes even if your Gcore token permits them."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
