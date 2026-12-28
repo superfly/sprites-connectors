@@ -29,7 +29,7 @@
   "examples": [
     {"title": "List projects visible to the token", "path": "/api/v2/projects?limit=10"},
     {"title": "Compare progress across target languages; replace PROJECT_ID", "path": "/api/v2/projects/PROJECT_ID/languages/progress"},
-    {"title": "Check each file in a language; replace PROJECT_ID and LANGUAGE_ID", "path": "/api/v2/projects/PROJECT_ID/languages/LANGUAGE_ID/progress"},
+    {"title": "Check progress for one target language; replace PROJECT_ID and LANGUAGE_ID", "path": "/api/v2/projects/PROJECT_ID/languages/LANGUAGE_ID/progress"},
     {"title": "Check one file across languages; replace PROJECT_ID and FILE_ID", "path": "/api/v2/projects/PROJECT_ID/files/FILE_ID/languages/progress"}
   ],
   "messages": {
@@ -51,7 +51,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only List Projects, Get Project, Get Project Progress, Get Language Progress and Get File Progress are forwarded. All five are read-only. Crowdin Enterprise is not supported."
+        "body": "Only five GET routes are forwarded: `/api/v2/projects`, `/api/v2/projects/:projectId`, `/api/v2/projects/:projectId/languages/progress`, `/api/v2/projects/:projectId/languages/:languageId/progress` and `/api/v2/projects/:projectId/files/:fileId/languages/progress`. Crowdin Enterprise is not supported."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
