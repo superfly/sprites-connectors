@@ -38,8 +38,8 @@
     {"title": "Search YouTube (1 credit)", "path": "/v1/youtube/search?query=spaceflight"}
   ],
   "messages": {
-    "402": "Check your Social Fetch credit balance and the key's monthly spending limit.",
-    "429": "Social Fetch rate limit reached. Check error.code and Retry-After before retrying.",
+    "402": "Check your Social Fetch credit balance and the key's monthly spending limit in the Social Fetch dashboard.",
+    "429": "If Social Fetch reports insufficient_credits, add credits before retrying. Otherwise, wait for Retry-After if present.",
     "503": "Social Fetch is temporarily unavailable. Wait for Retry-After if present before retrying."
   },
   "discovery": {"categories": ["search"], "keywords": ["social media", "Bluesky", "Reddit", "TikTok", "X", "Twitter", "YouTube"]},
@@ -49,7 +49,7 @@
     "tagline": "Search public posts and videos from a Sprite without putting your Social Fetch key on it.",
     "setup": "Create a key under API Keys at app.socialfetch.dev/api-keys. Copy it when it appears, as Social Fetch shows the full key only once.",
     "notices": [
-      {"title": "Billing", "body": "Listing watchable sources, including when you save or test a key, costs 0 credits. Each successful search page costs 2 credits on X and 1 credit on Bluesky, Reddit, TikTok or YouTube. See `meta.creditsCharged` for the actual charge."},
+      {"title": "Billing", "body": "Listing watchable sources, including when you save or test a key, costs 0 credits. Each successful search page costs 2 credits on X and 1 credit on Bluesky, Reddit, TikTok or YouTube, including cached results. If auto-refill or auto top-up is enabled, spending credits can trigger a purchase. See `meta.creditsCharged` for the credits spent on a request."},
       {"title": "Scope", "body": "Only `GET /v1/monitors/sources`, `GET /v1/bluesky/search/posts`, `GET /v1/reddit/search`, `GET /v1/tiktok/search`, `GET /v1/twitter/search` and `GET /v1/youtube/search` are forwarded."}
     ],
     "mark_svg": {"file": "mark.svg"}
