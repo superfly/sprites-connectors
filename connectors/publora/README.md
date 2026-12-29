@@ -8,7 +8,6 @@ Submitted by the Publora team (`owner: vendor`).
 - [`GET /platform-connections`](https://docs.publora.com/endpoints/platform-connections) lists the connected social accounts. It is the probe: it needs no ID, returns `success: true` and a `connections` array, and a missing or wrong key returns 401 with `{"error": "Invalid API key"}`.
 - [`GET /list-posts`](https://docs.publora.com/endpoints/list-posts) lists posts with `page`, `limit`, `status`, `platform`, `sortBy`, `sortOrder`, `fromDate` and `toDate`.
 - [`GET /get-post/:id`](https://docs.publora.com/endpoints/get-post) reads one post group with its per-platform status. IDs are 24-character hex strings.
-- [`GET /post-logs/:id`](https://docs.publora.com/endpoints/post-logs) reads the publishing log of one post group.
 
 The OpenAPI file is at [publora/publora-api-docs](https://github.com/publora/publora-api-docs/blob/main/schema/openapi.yaml).
 
