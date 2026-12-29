@@ -7,8 +7,7 @@ If the server requires an API key, follow the [API key guide](#api-key-connector
 
 Copy `template/mcp` to `mcp-servers/acme_mcp` and replace the sample values
 and [both icons](#step-3-add-the-icons). Choose a unique directory name and
-use the same name in `connector.json`. See [Linear](mcp-servers/linear_mcp/connector.json)
-for an example.
+use the same name in [connector.json](template/mcp/connector.json).
 
 - Set `owner` to `vendor` if you represent the server operator, otherwise `community`.
 - Link the operator’s documentation in `website_url`. Use the exact public HTTPS
