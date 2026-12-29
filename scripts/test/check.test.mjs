@@ -43,6 +43,17 @@ test("MCP uses the same URL rules in schema and offline checks, never the key pr
   assert.ok(messages(root).some((m) => m.includes("duplicate connector name")));
 });
 
+test("MCP display names allow up to 100 Unicode characters without controls", (t) => {
+  const root = sandbox();
+  t.after(() => rmSync(root, { recursive: true }));
+  const dir = join(root, "mcp-servers", preset.name);
+  cpSync(join(repo, "template/mcp"), dir, { recursive: true });
+  for (const [display_name, valid] of [["🌐".repeat(100), true], ["x".repeat(101), false], ["Acme\nMCP", false], ["Acme\x7f", false], [" ", false]]) {
+    writeFileSync(join(dir, "connector.json"), JSON.stringify({ ...preset, display_name }));
+    assert.equal(messages(root).length === 0, valid, display_name);
+  }
+});
+
 test("a connector directory may hold only its four files", () => {
   const root = sandbox();
   try {

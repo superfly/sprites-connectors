@@ -243,6 +243,9 @@ export function checkConnector(name, dir, fail) {
   if (manifest.presentation && manifest.presentation.mark_svg === undefined && existsSync(join(dir, "mark.svg")))
     fail("mark.svg exists but presentation.mark_svg does not reference it");
   if (mcp) {
+    const display = manifest.display_name;
+    if (typeof display !== "string" || !display.trim() || [...display].length > 100 || /\p{Cc}/u.test(display))
+      fail("display_name must be nonblank and at most 100 characters without control characters");
     for (const field of ["endpoint", "website_url"]) {
       if (typeof manifest[field] !== "string" || !BASE_URL.test(manifest[field]))
         fail(`${field} must be a fixed public HTTPS URL`);

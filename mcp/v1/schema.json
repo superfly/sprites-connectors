@@ -8,7 +8,7 @@
     "$schema": {"const": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/mcp/v1/schema.json"},
     "format_version": {"const": 1},
     "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
-    "display_name": {"$ref": "#/$defs/text"},
+    "display_name": {"$ref": "#/$defs/text", "maxLength": 100, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"},
     "owner": {"enum": ["community", "vendor"]},
     "description": {"$ref": "#/$defs/text"},
     "long_description": {"$ref": "#/$defs/text"},
