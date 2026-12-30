@@ -7,12 +7,11 @@
   "owner": "vendor",
   "source_url": "https://github.com/ridireresearch/openpit-client",
   "base_url": "https://api.ridireresearch.com",
-  "description": "Point-in-time SEC & global fundamentals, survivorship-free indices, macro vintages and quant MCP tools",
-  "long_description": "Query OpenPIT by Ridire Research for bitemporal point-in-time US SEC and global equity fundamentals, survivorship-free historical index constituents, prices, returns, ALFRED macro vintages, smart-money flows, ML-ready Parquet panels, and 14 consolidated read-only MCP tools over Streamable HTTP. Sprites keeps your API key (`op_...`) off your Sprite and sends it as a bearer token to `https://api.ridireresearch.com`. Saving, replacing, or testing a key sends one read-only `GET /v1/research/datasets` request. Only read-only research REST routes (`/v1/research/*` listed below) and MCP Streamable HTTP (`POST /mcp`, `DELETE /mcp`) are forwarded; account, billing, trial signup, and alert management routes are excluded.",
+  "description": "Point-in-time SEC & global fundamentals, survivorship-free indices, macro vintages and research panels",
+  "long_description": "Query OpenPIT by Ridire Research for bitemporal point-in-time US SEC and global equity fundamentals, survivorship-free historical index constituents, prices, returns, ALFRED macro vintages, industry KPIs, portfolio risk, credit forensics, and ML-ready research panels. Sprites keeps your API key (`op_...`) off your Sprite and sends it as a bearer token to `https://api.ridireresearch.com`. Saving, replacing, or testing a key sends one read-only `GET /v1/research/datasets` request. Only the listed read-only `/v1/research/*` REST routes are forwarded; MCP (`/mcp`), account, billing, trial signup, and alert management routes are excluded.",
   "website_url": "https://openpit.ridireresearch.com/",
   "auth": "bearer",
   "allowed_paths": [
-    {"methods": ["POST", "DELETE"], "pattern": "/mcp"},
     {"methods": ["GET"], "pattern": "/v1/research/coverage"},
     {"methods": ["GET"], "pattern": "/v1/research/datasets"},
     {"methods": ["GET"], "pattern": "/v1/research/metrics"},
@@ -51,14 +50,7 @@
     {"methods": ["POST"], "pattern": "/v1/research/catalysts/calendar"},
     {"methods": ["POST"], "pattern": "/v1/research/catalog/dataset-health"}
   ],
-  "forward_request_headers": [
-    "accept",
-    "mcp-session-id",
-    "mcp-protocol-version"
-  ],
   "forward_response_headers": [
-    "mcp-session-id",
-    "mcp-protocol-version",
     "retry-after",
     "x-openpit-tier",
     "x-openpit-cache",
@@ -101,43 +93,18 @@
       }
     },
     {
-      "title": "Start an MCP Streamable HTTP session (1 request)",
+      "title": "Fetch historical CPI as originally published on 2020-06-30 (1 request)",
       "method": "POST",
-      "path": "/mcp",
-      "headers": [
-        {"name": "accept", "value": "application/json,text/event-stream"}
-      ],
+      "path": "/v1/research/macro/vintages",
       "json": {
-        "jsonrpc": "2.0",
-        "id": 1,
-        "method": "initialize",
-        "params": {
-          "protocolVersion": "2024-11-05",
-          "capabilities": {},
-          "clientInfo": {"name": "sprites-agent", "version": "1"}
-        }
-      },
-      "notes": [
-        "Keep the returned `Mcp-Session-Id` response header and send it on subsequent `/mcp` calls in place of SESSION_ID. Most MCP clients handle this automatically when pointed at the gateway URL with path `/mcp`."
-      ]
+        "series": "CPIAUCSL",
+        "as_of": "2020-06-30",
+        "limit": 24
+      }
     },
     {
-      "title": "List OpenPIT's 14 consolidated MCP tools (1 request); replace SESSION_ID",
-      "method": "POST",
-      "path": "/mcp",
-      "headers": [
-        {"name": "accept", "value": "application/json,text/event-stream"},
-        {"name": "mcp-session-id", "value": "SESSION_ID"},
-        {"name": "mcp-protocol-version", "value": "2024-11-05"}
-      ],
-      "json": {
-        "jsonrpc": "2.0",
-        "id": 2,
-        "method": "tools/list"
-      },
-      "notes": [
-        "All 14 MCP tools are read-only and cover 97 institutional quant operations. Send `DELETE /mcp` with the `Mcp-Session-Id` header to close a session."
-      ]
+      "title": "Read the point-in-time macro liquidity and yield-curve regime snapshot (1 request)",
+      "path": "/v1/research/macro-regime?as_of_date=2025-12-31"
     }
   ],
   "messages": {
@@ -160,15 +127,14 @@
       "survivorship-free",
       "macro",
       "alfred",
-      "mcp",
       "parquet"
     ]
   },
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-emerald-500/20",
   "presentation": {
-    "tagline": "Query point-in-time SEC filings, survivorship-free indices, macro vintages, and quant MCP tools without putting your OpenPIT key on the Sprite.",
-    "setup": "Get a free 7-day trial key (`op_demo_...`, no credit card required) or a Pro key (`op_live_...`) at openpit.ridireresearch.com and paste it here. On the Sprite, point either the `openpit-client` Python SDK (`OPENPIT_BASE_URL`) or any Streamable HTTP MCP client (`/mcp`) at this connector's gateway URL.",
+    "tagline": "Query point-in-time SEC filings, survivorship-free indices, macro vintages, and quant research panels without putting your OpenPIT key on the Sprite.",
+    "setup": "Get a free 7-day trial key (`op_demo_...`, no credit card required) or a Pro key (`op_live_...`) at openpit.ridireresearch.com and paste it here. From the Sprite, call the connector's gateway URL directly over HTTP, or pass it explicitly to the `openpit-client` Python SDK via `OpenPIT(api_key=\"sprites-gateway\", base_url=\"<gateway_url>\")` (the gateway replaces the placeholder bearer header with your stored key).",
     "key_label": "API key",
     "key_placeholder": "op_...",
     "notices": [
@@ -178,13 +144,12 @@
       },
       {
         "title": "Scope",
-        "body": "Only read-only research REST routes (`GET /v1/research/coverage`, `GET /v1/research/datasets`, `GET /v1/research/metrics`, `GET /v1/research/securities`, `GET /v1/research/universes/:index_code/members`, `GET /v1/research/macro/series`, `GET /v1/research/macro-regime`, `GET /v1/research/financial-statements/:cik`, `GET /v1/research/filings/document`, and the listed `POST /v1/research/*` query endpoints) plus Streamable HTTP MCP (`POST /mcp` and `DELETE /mcp`) are forwarded. All 14 OpenPIT MCP tools are strictly read-only. Account portal (`/v1/account/*`), Stripe billing (`/v1/billing/*`), trial signup (`/v1/trial/*`), and alert/webhook management (`/v1/alerts/*`) routes are not forwarded."
+        "body": "Only the 37 listed read-only `/v1/research/*` REST routes (`GET /v1/research/coverage`, `GET /v1/research/datasets`, `GET /v1/research/metrics`, `GET /v1/research/securities`, `GET /v1/research/universes/:index_code/members`, `GET /v1/research/macro/series`, `GET /v1/research/macro-regime`, `GET /v1/research/financial-statements/:cik`, `GET /v1/research/filings/document`, and the listed `POST /v1/research/*` query endpoints) are forwarded. MCP (`/mcp`), account portal (`/v1/account/*`), Stripe billing (`/v1/billing/*`), trial signup (`/v1/trial/*`), and alert/webhook management (`/v1/alerts/*`) routes are not forwarded."
       }
     ],
     "usage_notes": [
-      "OpenPIT speaks both REST JSON/Parquet (`/v1/research/*`) and MCP Streamable HTTP (`POST /mcp`, `DELETE /mcp`). `GET /mcp` is not supported (HTTP 405).",
-      "The `openpit-client` Python SDK (`pip install openpit-client`) works through the Sprites gateway by setting `base_url` (or `OPENPIT_BASE_URL`) to the connector's gateway URL.",
-      "Rate-limit and tier headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Daily-Remaining`, `X-OpenPIT-Tier`, `X-OpenPIT-Cache`, and `Retry-After`) are forwarded on responses."
+      "The `openpit-client` Python SDK (`pip install openpit-client`) does not read `OPENPIT_BASE_URL` automatically; pass the connector's gateway URL explicitly as `base_url` together with a non-empty placeholder `api_key` (for example, `OpenPIT(api_key=\"sprites-gateway\", base_url=\"<gateway_url>\")`), and the Sprites gateway will replace the bearer header with your stored OpenPIT key.",
+      "Rate-limit and tier headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Daily-Remaining`, `X-OpenPIT-Tier`, `X-OpenPIT-Cache`, `X-OpenPIT-Row-Count`, and `Retry-After`) are forwarded on responses."
     ],
     "mark_svg": {"file": "mark.svg"}
   }
