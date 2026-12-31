@@ -4,39 +4,30 @@ Community submission (`owner: community`), not submitted by Groq.
 
 ## Docs
 
-Select a [project](https://console.groq.com/docs/projects) before creating a
-[key](https://console.groq.com/keys). Sprites sends `Authorization: Bearer <key>`
-to `https://api.groq.com` using Groq's [OpenAI-compatible API](https://console.groq.com/docs/openai).
-
+- [OpenAI-compatible API](https://console.groq.com/docs/openai): Sprites sends
+  `Authorization: Bearer <key>` to `https://api.groq.com`. Select a
+  [project](https://console.groq.com/docs/projects) before creating a
+  [key](https://console.groq.com/keys).
 - [`GET /openai/v1/models`](https://console.groq.com/docs/api-reference#models-list)
-  checks the key without generating tokens or incurring inference charges.
-  The probe requires `object: "list"`, a `data` array, a nonempty `id` string
-  on each entry and no `error`. An empty array passes. The check does not
-  establish permission to use a particular model.
+  checks the key without running inference or requiring a model ID. The probe
+  checks for `object: "list"`, a `data` array with nonempty model IDs and no
+  `error`. It accepts an empty list and does not verify access to any model.
 - [`POST /openai/v1/chat/completions`](https://console.groq.com/docs/api-reference#chat-create)
-  takes a conversation as `messages`.
+  takes a conversation as `messages` and bills by input and output tokens on paid plans.
 - [`POST /openai/v1/responses`](https://console.groq.com/docs/api-reference#responses-create)
-  takes `input` and supports the [Responses API](https://console.groq.com/docs/responses-api) (beta).
+  takes `input`, also bills by tokens on paid plans and is in beta.
 
-Both POST routes support server-sent events with `stream: true`. Neither
-documents a body timeout. The examples cap output at 512 tokens, and the chat
-example streams. Sprites waits 120 seconds for response headers.
+Both POST routes support `stream: true` for server-sent events. The examples cap
+output at 512 tokens, disable tools and stream the chat response. Sprites waits
+120 seconds for response headers. See Groq's [model prices](https://console.groq.com/docs/models)
+and [rate limits](https://console.groq.com/docs/rate-limits). Sprites forwards the
+six documented `x-ratelimit-*` headers and `retry-after` on 429.
 
-Inference uses quota and paid plans bill by [model](https://console.groq.com/docs/models)
-and input/output tokens. Requests can invoke [hosted tools](https://console.groq.com/docs/tool-use)
-or send arguments to [remote MCP servers](https://console.groq.com/docs/tool-use/remote-mcp).
-The route allowlist does not filter tools in the body.
-
-Groq [errors](https://console.groq.com/docs/errors) use an `error` object.
-The default 401 handling covers invalid keys. A 403 can signal a permission
-restriction, so the probe does not reclassify it. Sprites forwards Groq's
-[rate-limit headers](https://console.groq.com/docs/rate-limits): limit,
-remaining and reset for daily requests and tokens per minute, plus
-`retry-after` in seconds on 429. No custom request headers are needed.
-
-The model list suffices for discovery. Audio, files, batch jobs and fine-tuning
-are separate workflows. Organization metrics, key management, billing and
-account administration are outside interactive inference.
+Both POST routes can run [hosted tools](https://console.groq.com/docs/tool-use/built-in-tools)
+and call [remote MCP tools](https://console.groq.com/docs/tool-use/remote-mcp)
+that may send data or write to external systems without human approval. The
+allowlist filters routes and methods only. It cannot enforce the examples'
+tool settings. Direct Groq management routes are excluded.
 
 ## Verification
 
