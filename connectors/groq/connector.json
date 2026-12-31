@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "groq",
+  "display_name": "Groq",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.groq.com",
+  "description": "Stream chat completions and Responses from GroqCloud",
+  "long_description": "Use your Groq project API key to list models and generate text through Groq's OpenAI-compatible Chat Completions and Responses APIs. Sprites keeps the key off your Sprite and checks it by listing models whenever you save, replace or test it. Both inference routes support streaming. The connector excludes files, batches, organization metrics and account administration.",
+  "website_url": "https://console.groq.com/keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/openai/v1/models"},
+    {"methods": ["POST"], "pattern": "/openai/v1/chat/completions"},
+    {"methods": ["POST"], "pattern": "/openai/v1/responses"}
+  ],
+  "forward_response_headers": [
+    "retry-after",
+    "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests", "x-ratelimit-reset-requests",
+    "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/openai/v1/models",
+    "label": "models",
+    "expect": [
+      ["object", "eq", "list"],
+      ["data", "list"],
+      ["data[].id", "text"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "List available models", "path": "/openai/v1/models"},
+    {
+      "title": "Stream a chat completion (uses quota, billed per token on paid plans)",
+      "method": "POST",
+      "path": "/openai/v1/chat/completions",
+      "json": {
+        "model": "openai/gpt-oss-120b",
+        "messages": [{"role": "user", "content": "Explain HTTP 429 in two sentences."}],
+        "max_completion_tokens": 512,
+        "tool_choice": "none",
+        "stream": true
+      }
+    },
+    {
+      "title": "Create a response (uses quota, billed per token on paid plans)",
+      "method": "POST",
+      "path": "/openai/v1/responses",
+      "json": {
+        "model": "openai/gpt-oss-120b",
+        "input": "Summarize this build in one sentence: 32 passed, 1 skipped, 0 failed.",
+        "max_output_tokens": 512,
+        "tool_choice": "none"
+      }
+    }
+  ],
+  "messages": {
+    "403": "Groq denied this request. Check your project's access and model permissions in Groq Console.",
+    "429": "Groq rate limit reached. Wait the number of seconds in Retry-After before retrying."
+  },
+  "discovery": {
+    "categories": ["ai-inference"],
+    "keywords": ["groq", "groqcloud", "llm", "chat completions", "responses", "openai-compatible", "gpt-oss"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#F43E01]/20",
+  "presentation": {
+    "tagline": "Stream model output from GroqCloud without putting your key on the Sprite.",
+    "setup": "Select your project in Groq Console, open API Keys at console.groq.com/keys, create an API key and paste it here.",
+    "key_label": "API key",
+    "notices": [
+      {"title": "Billing", "body": "Listing models is free, including when you save, replace or test a key. Chat Completions and Responses count toward Groq's rate limits. On paid plans Groq charges for input and output tokens at the selected model's rates. Hosted tools and third-party services may add charges."},
+      {"title": "Scope", "body": "Only `GET /openai/v1/models`, `POST /openai/v1/chat/completions` and `POST /openai/v1/responses` are forwarded. Both POST routes can run hosted tools and execute tools on remote MCP servers named in the request. MCP servers may receive sensitive data and perform writes without human approval. Sprites does not filter tool settings in the request body. Direct routes for files, batches, keys, billing, members and account management are excluded."}
+    ],
+    "usage_notes": [
+      "Set `stream` to `true` on either POST route for server-sent events. Responses is in beta.",
+      "Groq's `x-ratelimit-*` headers track requests per day and tokens per minute. Other limits can also trigger a 429.",
+      "Sprites is not affiliated with or endorsed by Groq LLC. Groq is a trademark of Groq LLC and its affiliates."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
