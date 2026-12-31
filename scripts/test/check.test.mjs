@@ -6,6 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkRepository, findConnector } from "../lib/check.mjs";
+import vectors from "../../mcp/v1/vectors.json" with { type: "json" };
+import schema from "../../mcp/v1/schema.json" with { type: "json" };
+import preset from "../../template/mcp/connector.json" with { type: "json" };
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -22,6 +25,34 @@ test("the real repository passes", () => {
   const { names, failures } = checkRepository(repo);
   assert.deepEqual(failures, []);
   assert.ok(names.includes("exa"));
+});
+
+test("MCP uses the same URL rules in schema and offline checks, never the key probe", (t) => {
+  const root = sandbox();
+  t.after(() => rmSync(root, { recursive: true }));
+  const dir = join(root, "mcp-servers", preset.name);
+  cpSync(join(repo, "template/mcp"), dir, { recursive: true });
+  assert.equal(findConnector(root, preset.name), null);
+  for (const [endpoint, valid] of vectors) {
+    writeFileSync(join(dir, "connector.json"), JSON.stringify({ ...preset, endpoint }));
+    assert.equal(new RegExp(schema.$defs.url.pattern).test(endpoint), valid, endpoint);
+    assert.equal(messages(root, [preset.name]).length === 0, valid, endpoint);
+  }
+  writeFileSync(join(dir, "mark.svg"), "<script/>");
+  assert.ok(messages(root).some((m) => m.includes("mark.svg")));
+  cpSync(dir, join(root, "connectors", preset.name), { recursive: true });
+  assert.ok(messages(root).some((m) => m.includes("duplicate connector name")));
+});
+
+test("MCP display names allow up to 100 Unicode characters without controls", (t) => {
+  const root = sandbox();
+  t.after(() => rmSync(root, { recursive: true }));
+  const dir = join(root, "mcp-servers", preset.name);
+  cpSync(join(repo, "template/mcp"), dir, { recursive: true });
+  for (const [display_name, valid] of [["🌐".repeat(100), true], ["x".repeat(101), false], ["Acme\nMCP", false], ["Acme\x7f", false], [" ", false]]) {
+    writeFileSync(join(dir, "connector.json"), JSON.stringify({ ...preset, display_name }));
+    assert.equal(messages(root).length === 0, valid, display_name);
+  }
 });
 
 test("a connector directory may hold only its four files", () => {

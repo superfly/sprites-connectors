@@ -1,0 +1,52 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "typefully",
+  "display_name": "Typefully",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.typefully.com",
+  "description": "Review Typefully drafts, tags and publishing schedules",
+  "long_description": "List social sets, read drafts and tags, and check which posts occupy the publishing queue. Saving or testing your key requests one social set without reading draft content. The gateway sends the key as a bearer token and keeps it off your Sprite. The connector cannot edit, schedule, publish or delete posts or manage your account.",
+  "website_url": "https://typefully.com/?settings=api",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v2/social-sets"},
+    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/drafts"},
+    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/drafts/:draft_id"},
+    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/tags"},
+    {"methods": ["GET"], "pattern": "/v2/social-sets/:social_set_id/queue"}
+  ],
+  "forward_response_headers": ["x-ratelimit-user-limit", "x-ratelimit-user-remaining", "x-ratelimit-user-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/v2/social-sets?limit=1",
+    "label": "social sets",
+    "expect": [["results", "list"], ["count", "integer"], ["limit", "eq", 1], ["offset", "eq", 0], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "List social sets and their IDs", "path": "/v2/social-sets"},
+    {"title": "List scheduled posts; replace SOCIAL_SET_ID", "path": "/v2/social-sets/SOCIAL_SET_ID/drafts?status=scheduled"},
+    {"title": "Read a draft; replace SOCIAL_SET_ID and DRAFT_ID", "path": "/v2/social-sets/SOCIAL_SET_ID/drafts/DRAFT_ID"},
+    {"title": "Read queue slots; replace SOCIAL_SET_ID, START_DATE and END_DATE", "path": "/v2/social-sets/SOCIAL_SET_ID/queue?start_date=START_DATE&end_date=END_DATE", "notes": ["Use YYYY-MM-DD dates in the social set's time zone."]}
+  ],
+  "messages": {
+    "403": "Check that the key owner can read this social set.",
+    "429": "Typefully rate limit reached. Wait until the reset time before retrying."
+  },
+  "discovery": {"categories": ["communication"], "keywords": ["social media", "drafts", "posts", "publishing queue", "scheduling"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-blue-500/20",
+  "presentation": {
+    "tagline": "Review your publishing queue from a Sprite without putting your Typefully key on it.",
+    "setup": "Create a v2 key in Typefully under Settings → API. The key inherits your access, including private drafts in shared social sets. Grant access only to Sprites you trust with that content.",
+    "notices": [
+      {"title": "Billing", "body": "Typefully includes API access on the Free plan. Each key check and each forwarded read counts toward your API rate limit. Typefully lists no per-read charge, and these calls use none of your monthly posts."},
+      {"title": "Scope", "body": "Only `GET /v2/social-sets`, `GET /v2/social-sets/:social_set_id/drafts`, `GET /v2/social-sets/:social_set_id/drafts/:draft_id`, `GET /v2/social-sets/:social_set_id/tags` and `GET /v2/social-sets/:social_set_id/queue` are forwarded."}
+    ],
+    "usage_notes": [
+      "For queue slots, supply `start_date` and `end_date` in the social set's time zone, spanning at most 62 days. Only `scheduled` drafts publish automatically. `planned` drafts still need confirmation."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

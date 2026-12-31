@@ -1,5 +1,8 @@
 # Sprites connectors
 
+For a remote MCP server, [submit an MCP preset](CONTRIBUTING.md#remote-mcp-servers).
+The instructions below are for API keys.
+
 A connector lets a [Sprite](https://fly.io/sprites) call a third-party API with
 an API key that Sprites holds for the user, so the key never lands on the
 Sprite. A connector is one JSON file plus two icons. There is no code to

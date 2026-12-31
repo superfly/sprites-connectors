@@ -20,10 +20,10 @@ test("every example, community connector and the template pass the manifest chec
   assert.deepEqual(manifestProblems(read("template/connector/connector.json")), []);
 });
 
-test("check-connectors.mjs passes on both roots and finds one connector in either", () => {
+test("check-connectors.mjs counts presets alongside BYOK and examples", () => {
   const script = fileURLToPath(new URL("scripts/check-connectors.mjs", root));
   const out = execFileSync(process.execPath, [script], { encoding: "utf8" });
-  assert.match(out, new RegExp(`^${all.length} connector\\(s\\) ok$`, "m"));
+  assert.match(out, new RegExp(`^${all.length + dirs("mcp-servers").length} connector\\(s\\) ok$`, "m"));
   assert.match(execFileSync(process.execPath, [script, "exa"], { encoding: "utf8" }), /^1 connector\(s\) ok$/m);
   assert.throws(() => execFileSync(process.execPath, [script, "no_such"], { stdio: "pipe" }), /no such connector directory/);
 });

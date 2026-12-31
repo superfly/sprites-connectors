@@ -1,16 +1,15 @@
 // The repository checks behind scripts/check-connectors.mjs, as a function
 // over a repository root so the tests can run them on sandbox layouts.
 //
-// A connector directory (under connectors/ or examples/) holds exactly
+// A connector directory (under connectors/, examples/ or mcp-servers/) holds exactly
 // connector.json, icon.svg, mark.svg and optionally README.md; nothing else,
 // because a release imports only those files. Probe recordings live at the
 // repository root in fixtures/<name>/probe_<status>.json.
-import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
-import { join, basename } from "node:path";
-import { manifestProblems } from "./manifest.mjs";
+import { readdirSync, readFileSync, statSync, lstatSync, existsSync } from "node:fs";
+import { join, basename, dirname } from "node:path";
+import { BASE_URL, manifestProblems } from "./manifest.mjs";
 
-// connectors/ holds community connectors; examples/ holds complete
-// connectors to copy from. Both are checked so the examples stay valid.
+// Only API key manifests can be looked up by the probe runner.
 export const ROOTS = ["connectors", "examples"];
 export const CONNECTOR_FILES = new Set(["connector.json", "icon.svg", "mark.svg", "README.md"]);
 export const FIXTURE_FILE = /^probe_[1-5][0-9]{2}\.json$/;
@@ -23,7 +22,7 @@ export function findConnector(root, name) {
 }
 
 export function listConnectors(root) {
-  return ROOTS.flatMap((r) => {
+  return [...ROOTS, "mcp-servers"].flatMap((r) => {
     const dir = join(root, r);
     if (!isDir(dir)) return [];
     return readdirSync(dir)
@@ -177,6 +176,15 @@ export function checkConnector(name, dir, fail) {
     fail("no such connector directory");
     return;
   }
+  const mcp = basename(dirname(dir)) === "mcp-servers";
+  if (mcp && !/^[a-z][a-z0-9_]*$/.test(name)) {
+    fail("invalid MCP preset directory name");
+    return;
+  }
+  if (mcp && (!lstatSync(dir).isDirectory() || readdirSync(dir).some((file) => !lstatSync(join(dir, file)).isFile()))) {
+    fail("MCP presets require a plain directory and regular files");
+    return;
+  }
   for (const file of readdirSync(dir)) {
     if (!CONNECTOR_FILES.has(file))
       fail(`unexpected ${isDir(join(dir, file)) ? "directory" : "file"} ${file}: a connector holds only connector.json, icon.svg, mark.svg and README.md (probe recordings go in fixtures/${name}/)`);
@@ -201,6 +209,10 @@ export function checkConnector(name, dir, fail) {
     ["presentation.mark_svg", manifest.presentation?.mark_svg, true],
   ];
   for (const [field, value, singleInk] of refs) {
+    if (mcp && value?.file !== (singleInk ? "mark.svg" : "icon.svg")) {
+      fail(`${field} must reference its local SVG file`);
+      continue;
+    }
     if (value === undefined) continue;
     if (typeof value === "string") {
       svgChecks(fail, name, field, value, { singleInk });
@@ -222,6 +234,7 @@ export function checkConnector(name, dir, fail) {
         fail(`${value.file} is not UTF-8`);
         continue;
       }
+      if (mcp && singleInk && !text.includes("currentColor")) fail("mark.svg must use currentColor");
       svgChecks(fail, name, value.file, text, { singleInk });
     } else {
       fail(`${field} must be an inline SVG string or {"file": "x.svg"}`);
@@ -229,7 +242,17 @@ export function checkConnector(name, dir, fail) {
   }
   if (manifest.presentation && manifest.presentation.mark_svg === undefined && existsSync(join(dir, "mark.svg")))
     fail("mark.svg exists but presentation.mark_svg does not reference it");
-  for (const problem of manifestProblems(manifest)) fail(problem);
+  if (mcp) {
+    const display = manifest.display_name;
+    if (typeof display !== "string" || !display.trim() || [...display].length > 100 || /\p{Cc}/u.test(display))
+      fail("display_name must be nonblank and at most 100 characters without control characters");
+    for (const field of ["endpoint", "website_url"]) {
+      if (typeof manifest[field] !== "string" || !BASE_URL.test(manifest[field]))
+        fail(`${field} must be a fixed public HTTPS URL`);
+    }
+  } else {
+    for (const problem of manifestProblems(manifest)) fail(problem);
+  }
 }
 
 // fixtures/<name>/ must name an existing connector or example and hold only
@@ -258,15 +281,22 @@ export function checkFixtures(root, fail) {
   }
 }
 
-// Checks the named connectors (found in either root) or, with no names,
-// every connector in both roots plus the fixtures tree. Returns
+// Named BYOK checks prefer community connectors over examples. A preset
+// must never shadow either. With no names, also check fixtures. Returns
 // {names, failures: [[name, message]]}.
 export function checkRepository(root, wanted = []) {
   const failures = [];
-  const entries = wanted.length
-    ? wanted.map((name) => [name, findConnector(root, name) ?? join(root, "connectors", name)])
-    : listConnectors(root);
-  for (const [name, dir] of entries) checkConnector(name, dir, (message) => failures.push([name, message]));
+  const entries = listConnectors(root).filter(([name]) => !wanted.length || wanted.includes(name));
+  const seen = new Set();
+  for (const [name, dir] of entries) {
+    if (seen.has(name)) {
+      if (basename(dirname(dir)) === "mcp-servers") failures.push([name, "duplicate connector name across directories"]);
+      else if (wanted.length) continue;
+    }
+    seen.add(name);
+    checkConnector(name, dir, (message) => failures.push([name, message]));
+  }
+  for (const name of wanted) if (!seen.has(name)) failures.push([name, "no such connector directory"]);
   if (!wanted.length) checkFixtures(root, (message) => failures.push(["fixtures", message]));
-  return { names: entries.map(([name]) => name), failures };
+  return { names: wanted.length ? wanted : entries.map(([name]) => name), failures };
 }

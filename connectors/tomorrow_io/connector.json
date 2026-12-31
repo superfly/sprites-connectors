@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "tomorrow_io",
+  "display_name": "Tomorrow.io",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.tomorrow.io",
+  "description": "Read current weather, forecasts, recent history and saved locations",
+  "long_description": "Look up current conditions, forecasts and recent weather by city or coordinates. Saving or testing the key lists saved locations. A Sprite can read those locations, including their coordinates, but cannot change them, configure alerts or manage your account. Sprites sends the key in the apikey header and keeps it off your Sprite.",
+  "website_url": "https://app.tomorrow.io/development/keys",
+  "auth": {"header": "apikey"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v4/weather/realtime"},
+    {"methods": ["GET"], "pattern": "/v4/weather/forecast"},
+    {"methods": ["GET"], "pattern": "/v4/weather/history/recent"},
+    {"methods": ["GET"], "pattern": "/v4/locations"},
+    {"methods": ["GET"], "pattern": "/v4/locations/:location_id"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v4/locations",
+    "label": "saved locations",
+    "expect": [
+      ["data", "map"],
+      ["data.locations", "list"],
+      ["code", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "Check current conditions in Toronto (uses 1 call from your quota)", "path": "/v4/weather/realtime?location=toronto"},
+    {"title": "Get the daily forecast for Boston (uses 1 call from your quota)", "path": "/v4/weather/forecast?location=42.3478,-71.0466&timesteps=1d"},
+    {"title": "Read recent weather in Austin (uses 1 call from your quota)", "path": "/v4/weather/history/recent?location=austin"},
+    {"title": "List saved locations (1 rate-limited request)", "path": "/v4/locations"},
+    {"title": "Read a saved location (1 rate-limited request); replace LOCATION_ID", "path": "/v4/locations/LOCATION_ID"}
+  ],
+  "messages": {
+    "402": "Insufficient Tomorrow.io tokens for this request",
+    "403": "Check the Tomorrow.io key's permissions and plan limits",
+    "429": "Tomorrow.io rate limit reached; try again later"
+  },
+  "discovery": {"categories": ["weather"], "keywords": ["tomorrow.io", "forecast", "temperature", "precipitation", "weather history"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#17152E]/20",
+  "presentation": {
+    "tagline": "Check the weather from a Sprite without putting your Tomorrow.io key on it.",
+    "setup": "Open Development → API Keys in your Tomorrow.io dashboard and copy your private API key. The key must be able to list saved locations.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a key makes one saved-locations request without fetching weather. That request and other saved-location reads are subject to your plan's rate limits. Current weather, forecasts and recent history each use one API call from your plan's quota per location. This connector does not forward the historical archive or on-demand events endpoints that Tomorrow.io bills in tokens."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v4/weather/realtime`, `GET /v4/weather/forecast`, `GET /v4/weather/history/recent`, `GET /v4/locations` and `GET /v4/locations/:location_id` are forwarded. The Sprite can read saved location names and geometry, including coordinates. All writes are blocked."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
