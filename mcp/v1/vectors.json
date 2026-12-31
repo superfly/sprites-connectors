@@ -1,0 +1,15 @@
+[
+  ["https://mcp.example.com/mcp", true],
+  ["https://docs.example.org/api/mcp", true],
+  ["http://mcp.example.com/mcp", false],
+  ["https://mcp.example.com@other.example.org/mcp", false],
+  ["https://mcp.example.com/mcp?token=x", false],
+  ["https://mcp.example.com/mcp#x", false],
+  ["https://*.example.com/mcp", false],
+  ["https://mcp.example.com/{tenant}", false],
+  ["https://mcp.example.com/../mcp", false],
+  ["https://127.0.0.1/mcp", false],
+  ["https://[::1]/mcp", false],
+  ["https://api.internal/mcp", false],
+  ["https://metadata.google.internal/mcp", false]
+]

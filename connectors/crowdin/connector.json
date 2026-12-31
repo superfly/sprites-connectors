@@ -1,0 +1,59 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "crowdin",
+  "display_name": "Crowdin",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.crowdin.com",
+  "description": "Track Crowdin translation and approval progress by project, language and file",
+  "long_description": "List Crowdin Cloud projects, read project details and find languages or files that still need translation or approval. Sprites sends your personal access token as a bearer token and checks it by requesting one project when you save or test it. The connector blocks writes, file downloads and account management. Crowdin Enterprise uses organization-specific hosts and is not supported.",
+  "website_url": "https://crowdin.com/settings#api-key",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v2/projects"},
+    {"methods": ["GET"], "pattern": "/api/v2/projects/:projectId"},
+    {"methods": ["GET"], "pattern": "/api/v2/projects/:projectId/languages/progress"},
+    {"methods": ["GET"], "pattern": "/api/v2/projects/:projectId/languages/:languageId/progress"},
+    {"methods": ["GET"], "pattern": "/api/v2/projects/:projectId/files/:fileId/languages/progress"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v2/projects?limit=1",
+    "label": "projects",
+    "expect": [
+      ["data", "list"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {"title": "List projects visible to the token", "path": "/api/v2/projects?limit=10"},
+    {"title": "Compare progress across target languages; replace PROJECT_ID", "path": "/api/v2/projects/PROJECT_ID/languages/progress"},
+    {"title": "Check progress for one target language; replace PROJECT_ID and LANGUAGE_ID", "path": "/api/v2/projects/PROJECT_ID/languages/LANGUAGE_ID/progress"},
+    {"title": "Check one file across languages; replace PROJECT_ID and FILE_ID", "path": "/api/v2/projects/PROJECT_ID/files/FILE_ID/languages/progress"}
+  ],
+  "messages": {
+    "403": "Check the token's scopes and that it belongs to Crowdin Cloud",
+    "404": "Check the IDs and whether the token has access to this project",
+    "429": "Crowdin allows 20 simultaneous requests per account. Wait for requests to finish and retry."
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["crowdin", "localization", "translation", "i18n", "proofreading"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#263238]/20",
+  "presentation": {
+    "tagline": "Find out which Crowdin translations are ready to ship without putting your token on a Sprite.",
+    "setup": "In Crowdin Cloud, open Account Settings → API → New Token. Select read-only Projects (Settings) for the token check and project details, and Translation Status for progress. Use Granular access to restrict the token to the projects you need.",
+    "key_label": "Personal access token",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a token lists at most one project. Crowdin lists no per-request fee for this check or the forwarded reads. None starts a paid translation job. All share the account limit of 20 simultaneous API requests."
+      },
+      {
+        "title": "Scope",
+        "body": "Only five GET routes are forwarded: `/api/v2/projects`, `/api/v2/projects/:projectId`, `/api/v2/projects/:projectId/languages/progress`, `/api/v2/projects/:projectId/languages/:languageId/progress` and `/api/v2/projects/:projectId/files/:fileId/languages/progress`. Crowdin Enterprise is not supported."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

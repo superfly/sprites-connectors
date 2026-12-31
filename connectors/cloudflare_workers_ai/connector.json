@@ -1,0 +1,228 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "cloudflare_workers_ai",
+  "display_name": "Cloudflare Workers AI",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.cloudflare.com/client/v4",
+  "description": "Browse model catalogs and run native Cloudflare Workers AI models",
+  "long_description": "Discover models and inspect their schemas before sending text, images or audio to a native Workers AI model. Sprites holds the user API token and checks its status without running a model. The connector supports catalog reads and native inference by model ID. Shared inference, compatibility APIs and fine-tune management are excluded.",
+  "website_url": "https://dash.cloudflare.com/?to=/:account/settings/profile/api-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/user/tokens/verify"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/authors/search"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/tasks/search"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/search"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/schema"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/@cf/:author/:name"},
+    {"methods": ["GET"], "pattern": "/accounts/:account_id/ai/models/@cf/:author/:name/schema"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models/@cf/:author/:name"},
+    {"methods": ["GET"], "pattern": "/ai/catalog/models/@cf/:author/:name/schema"},
+    {"methods": ["POST"], "pattern": "/accounts/:account_id/ai/run/@cf/:author/:model"}
+  ],
+  "path_param": "\\A[A-Za-z0-9._-]+\\z",
+  "forward_response_headers": [
+    "cf-ray",
+    "ratelimit",
+    "ratelimit-policy",
+    "retry-after"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/user/tokens/verify",
+    "label": "user token status",
+    "expect": [
+      ["success", "eq", true],
+      ["result.id", "text"],
+      ["result.status", "eq", "active"],
+      ["errors", "eq", []],
+      ["error", "absent"]
+    ],
+    "errors": [
+      {
+        "status": 400,
+        "expect": [["success", "eq", false], ["errors", "nonempty_list"], ["errors[].code", "eq", 6003]],
+        "reason": "invalid_api_key"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Verify the user API token",
+      "path": "/user/tokens/verify",
+      "notes": ["This check does not run a model or confirm access to an account."]
+    },
+    {
+      "title": "Browse the public catalog without an account ID",
+      "path": "/ai/catalog/models?per_page=10&search=clef",
+      "notes": [
+        "Read `result[].model_id`. The public catalog and Workers AI model search have different coverage."
+      ]
+    },
+    {
+      "title": "Inspect a published input and output schema",
+      "path": "/ai/catalog/models/@cf/cloudflare/clef/schema"
+    },
+    {
+      "title": "Find native models — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/ai/models/search?search=gemma&per_page=10&page=1",
+      "notes": [
+        "Use the author and task searches to discover other filters. Only model IDs starting with `@cf/` can be run."
+      ]
+    },
+    {
+      "title": "Look up a native model schema — replace ACCOUNT_ID",
+      "path": "/accounts/ACCOUNT_ID/ai/models/schema?model=%40cf%2Fgoogle%2Fgemma-4-26b-a4b-it",
+      "notes": ["Encode slashes only inside the query value. Keep them literal in a model path."]
+    },
+    {
+      "title": "Generate text (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/google/gemma-4-26b-a4b-it",
+      "json": {"prompt": "Define a cache hit in one sentence.", "max_tokens": 64},
+      "notes": ["Send the input directly to the model path. The model ID is already in the URL."]
+    },
+    {
+      "title": "Stream a chat response (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/google/gemma-4-26b-a4b-it",
+      "json": {
+        "messages": [{"role": "user", "content": "Explain cache revalidation in a single sentence."}],
+        "stream": true,
+        "max_tokens": 128
+      },
+      "notes": ["Use `curl -N` for server-sent events. Set `stream` to false for JSON."]
+    },
+    {
+      "title": "Generate embeddings (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-large-en-v1.5",
+      "json": {"text": ["stale response", "fresh response"]},
+      "notes": [
+        "Read the vectors in `result.data`. This model accepts one string or a list of strings in `text`."
+      ]
+    },
+    {
+      "title": "Request a function call (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/google/gemma-4-26b-a4b-it",
+      "json": {
+        "messages": [{"role": "user", "content": "Look up the documentation for HTTP 304."}],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_status",
+              "description": "Look up an HTTP status code.",
+              "parameters": {"type": "object", "properties": {"code": {"type": "integer"}}, "required": ["code"]}
+            }
+          }
+        ],
+        "max_tokens": 128
+      },
+      "notes": [
+        "The application decides whether to run a suggested function. Validate the name and arguments before using them."
+      ]
+    },
+    {
+      "title": "Rerank documents (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-reranker-base",
+      "json": {
+        "query": "Which planet has rings?",
+        "contexts": [{"text": "Saturn has a ring system."}, {"text": "Mars has two moons."}]
+      },
+      "notes": ["Map each returned index back to its context."]
+    },
+    {
+      "title": "Generate an image (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/black-forest-labs/flux-1-schnell",
+      "json": {"prompt": "Paper cutout of a lighthouse at dawn", "steps": 4},
+      "notes": ["Check the model schema before decoding the output."]
+    },
+    {
+      "title": "Queue a batch of embeddings (billable) — replace ACCOUNT_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-large-en-v1.5?queueRequest=true",
+      "json": {
+        "requests": [
+          {"text": ["first document"], "external_reference": "doc-1"},
+          {"text": ["second document"], "external_reference": "doc-2"}
+        ]
+      },
+      "notes": ["Save `result.request_id` for polling. Keep batches under 10 MB."]
+    },
+    {
+      "title": "Poll the same batch — replace ACCOUNT_ID and REQUEST_ID",
+      "method": "POST",
+      "path": "/accounts/ACCOUNT_ID/ai/run/@cf/baai/bge-large-en-v1.5?queueRequest=true",
+      "json": {"request_id": "REQUEST_ID"},
+      "notes": [
+        "Use the same account and model as the original batch. Wait between polls while the request is queued."
+      ]
+    }
+  ],
+  "messages": {
+    "invalid_api_key": "Enter an active Cloudflare user API token without the Bearer prefix. Account tokens and Global API Keys use different authentication or verification.",
+    "400": "Check the model ID and input schema. Send the model inputs directly in the request body.",
+    "401": "Check that the Cloudflare user API token is active and has access to the account.",
+    "402": "Check whether this model needs a paid billing method.",
+    "403": "Check the token’s account scope, Workers AI permissions and IP restrictions.",
+    "404": "Check the account and model ID. A native model may have no published catalog schema.",
+    "413": "Reduce the input size or split the batch. Keep batch payloads under 10 MB.",
+    "429": "Check the model rate limit and daily allocation before retrying."
+  },
+  "discovery": {
+    "categories": ["ai-inference", "media"],
+    "keywords": [
+      "cloudflare",
+      "workers ai",
+      "model catalog",
+      "inference",
+      "streaming",
+      "embeddings",
+      "reranking",
+      "image generation",
+      "speech recognition",
+      "function calling",
+      "batch"
+    ]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-orange-500/10",
+  "presentation": {
+    "tagline": "Choose a native Workers AI model and run it from a Sprite.",
+    "key_label": "User API token",
+    "setup": "Create a user API token under User settings → API credentials → API tokens. Grant Workers AI Read on the target account for inference. Copy the account ID from your dashboard. For discovery only, consider Workers AI Metadata Read.",
+    "notices": [
+      {"title": "Billing", "body": "Verification and catalog reads run no models. Workers AI Read can run billable inference. Usage counts toward your daily allocation and can incur charges. Rates and paid access requirements vary by model."},
+      {"title": "Scope", "body": "Only token verification, catalog reads and `POST /accounts/:account_id/ai/run/@cf/:author/:model` pass. The shared inference endpoint, compatibility APIs, Web Search, file conversion and fine-tune management are excluded."},
+      {"title": "Data sharing", "body": "Cloudflare receives your inputs. The Sprite can select any permitted native model. Only share data appropriate for processing by the service."}
+    ],
+    "guides": [
+      {
+        "id": "discovery",
+        "title": "Choose a model",
+        "body": "Search `/accounts/ACCOUNT_ID/ai/models/search` and inspect the model schema. Catalogs may also list models that cannot run through this connector."
+      },
+      {
+        "id": "native",
+        "title": "Run a native model",
+        "body": "Append `@cf/author/model` to `/accounts/ACCOUNT_ID/ai/run/`. Keep both slashes in the ID. Send just the input fields for that model. Some models accept binary data."
+      }
+    ],
+    "usage_notes": [
+      {"title": "Streaming", "body": "For models that support streaming, set `stream` to true and read server-sent events. Other models return JSON or binary data."},
+      {"title": "Batches", "body": "For batch-capable models, post `requests` with `?queueRequest=true`. Save `result.request_id` and poll the same URL with `request_id` to avoid submitting a second job."},
+      {"title": "Permissions", "body": "The token check only confirms that the token is active. A catalog response does not establish permission to run a model."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "cloudflare",
+  "display_name": "Cloudflare",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.cloudflare.com/client/v4",
+  "description": "Inspect Cloudflare zones and read, create or edit individual DNS records",
+  "long_description": "Find a zone by domain, check its status and nameservers, and inspect DNS records by name, type or ID. A token with DNS Write also lets a Sprite create and edit individual records. Sprites holds the user API token and verifies its status without reading or changing DNS. Deletes, bulk operations and zone settings are excluded.",
+  "website_url": "https://dash.cloudflare.com/?to=/:account/settings/profile/api-tokens",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/user/tokens/verify"},
+    {"methods": ["GET"], "pattern": "/zones"},
+    {"methods": ["GET"], "pattern": "/zones/:zone_id"},
+    {"methods": ["GET", "POST"], "pattern": "/zones/:zone_id/dns_records"},
+    {"methods": ["GET", "PATCH"], "pattern": "/zones/:zone_id/dns_records/:dns_record_id"}
+  ],
+  "path_param": "\\A[0-9A-Fa-f]{32}\\z",
+  "forward_response_headers": [
+    "cf-ray",
+    "ratelimit",
+    "ratelimit-policy",
+    "retry-after"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/user/tokens/verify",
+    "label": "user token status",
+    "expect": [
+      ["success", "eq", true],
+      ["result.id", "text"],
+      ["result.status", "eq", "active"],
+      ["errors", "eq", []],
+      ["error", "absent"]
+    ],
+    "errors": [
+      {
+        "status": 400,
+        "expect": [["success", "eq", false], ["errors", "nonempty_list"], ["errors[].code", "eq", 6003]],
+        "reason": "invalid_api_key"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "title": "Verify the user API token",
+      "path": "/user/tokens/verify",
+      "notes": ["An active token can still lack access to a particular zone or its records."]
+    },
+    {
+      "title": "List visible zones",
+      "path": "/zones?page=1&per_page=20",
+      "notes": ["Use `result[].id` to identify a zone. If you already know its ID, you can skip this step."]
+    },
+    {
+      "title": "Find a zone by domain — replace DOMAIN",
+      "path": "/zones?name=DOMAIN",
+      "notes": ["Use the zone name, for example `example.com`."]
+    },
+    {
+      "title": "Check zone status and nameservers — replace the sample zone ID",
+      "path": "/zones/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "notes": ["Replace the 32 As with the zone ID. Read `result.status` and `result.name_servers`."]
+    },
+    {
+      "title": "List DNS records — replace the sample zone ID",
+      "path": "/zones/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/dns_records?per_page=20&cursor=",
+      "notes": [
+        "Replace the 32 As with the zone ID. For the next page, send the returned `result_info.cursor` with the same filters."
+      ]
+    },
+    {
+      "title": "Find A records — replace the sample zone ID and HOSTNAME",
+      "path": "/zones/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/dns_records?type=A&name=HOSTNAME",
+      "notes": [
+        "Replace the 32 As with the zone ID and HOSTNAME with the full record name, for example `www.example.com`."
+      ]
+    },
+    {
+      "title": "Inspect one record — replace both sample IDs",
+      "path": "/zones/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/dns_records/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "notes": [
+        "Replace the 32 As with the zone ID and the 32 Bs with the record ID from `result[].id` of the DNS record list."
+      ]
+    },
+    {
+      "title": "Create a TXT record (writes DNS) — replace the sample zone ID and name",
+      "method": "POST",
+      "path": "/zones/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/dns_records",
+      "json": {
+        "type": "TXT",
+        "name": "_sprites-check.example.com",
+        "content": "\"sprites-test\"",
+        "ttl": 300
+      },
+      "notes": [
+        "Use a test zone. Replace the 32 As with its ID and choose an unused name in that zone. The TXT value can become public.",
+        "Save `result.id` and read the record back. The TTL controls caching. The record stays until you remove it in Cloudflare."
+      ]
+    }
+  ],
+  "messages": {
+    "invalid_api_key": "Enter an active Cloudflare user API token without the Bearer prefix. Account tokens and Global API Keys use different authentication or verification.",
+    "401": "Cloudflare rejected the credential. Check token status, permissions and resource scope.",
+    "400": "Check the zone, filters and pagination. For writes, check the record type, content and any conflicting records.",
+    "403": "Check zone scope and IP restrictions. Use Zone Read to list zones, DNS Read for inventory and DNS Write to create or edit records.",
+    "404": "Check the zone ID and confirm that the record belongs to that zone.",
+    "429": "Cloudflare rate limit reached. Wait for Retry-After before retrying."
+  },
+  "discovery": {
+    "categories": ["developer-tools"],
+    "keywords": ["cloudflare", "dns", "zones", "dns records", "nameservers", "domains", "inventory", "create record", "edit record"]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-orange-500/10",
+  "presentation": {
+    "tagline": "Inspect zones and make individual DNS changes with a scoped Cloudflare token.",
+    "key_label": "User API token",
+    "setup": "Create a user API token under User settings → API credentials → API tokens. Use DNS Read for inventory. For changes, use a separate DNS Write token restricted to one zone. Add Zone Read to list zones, or copy the zone ID from the dashboard.",
+    "notices": [
+      {"title": "Billing", "body": "Cloudflare lists no separate API fee for token checks, zone lookups or DNS record operations. Rate limits and record quotas apply. DNS changes can affect billable traffic."},
+      {"title": "Scope", "body": "Verify the token, inspect zones and records, create one record with `POST` or edit one by ID with `PATCH`. The connector excludes `PUT`, `DELETE`, bulk operations and zone settings."},
+      {"title": "Write access", "body": "DNS Write allows changes across the token's zones, including on existing connections. A Sprite can redirect web traffic or mail, expose an origin or publish verification records. Use DNS Read for read-only access."},
+      {"title": "Record visibility", "body": "A Sprite can read every record in the permitted zones, including origin addresses, TXT values, comments and tags. Restrict the token to the zones you intend to share."}
+    ],
+    "guides": [
+      {
+        "id": "zones",
+        "title": "Identify a zone",
+        "body": "Use `GET /zones?name=example.com` with Zone Read. Copy `result[].id` for the matching zone, or find the zone ID in Cloudflare. A successful token check does not confirm access to a zone."
+      },
+      {
+        "id": "records",
+        "title": "Inspect a DNS record",
+        "body": "Use `GET /zones/ZONE_ID/dns_records` with `name` or `type` filters. Append a record ID to inspect a single record. Both IDs must contain 32 hexadecimal characters."
+      },
+      {
+        "id": "edit",
+        "title": "Edit one record",
+        "body": "Read the record by ID, confirm its name, type and value, and save the original fields. Use `PATCH /zones/ZONE_ID/dns_records/RECORD_ID` with the current type and the fields to change. Read the record back."
+      }
+    ],
+    "usage_notes": [
+      {"title": "Pagination", "body": "For zones, increment `page`. For DNS records, start with `cursor=` and pass the returned `result_info.cursor` unchanged as the next cursor value. Keep the same filters and stop when there is no next cursor."},
+      {"title": "Results", "body": "Check `success` and `errors` before using `result`. A list returns an array and a detail request returns one object."},
+      {"title": "Retries", "body": "After a timeout, look up the record by name and type or by ID before repeating a write. The previous request may have succeeded."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

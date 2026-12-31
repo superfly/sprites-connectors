@@ -1,0 +1,61 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "finnhub",
+  "display_name": "Finnhub",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://finnhub.io",
+  "description": "Look up stock symbols, quotes, company financials and market news",
+  "long_description": "Find a ticker, check its quote and compare the company with its peers. A Sprite can also read company profiles, financial metrics, exchange status and news. Sprites keeps your key off the Sprite and checks it with one AAPL symbol lookup when you save or test it. Only read-only market data requests are forwarded. Account management and streaming are excluded.",
+  "website_url": "https://finnhub.io/dashboard",
+  "auth": {"header": "x-finnhub-token"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/v1/search"},
+    {"methods": ["GET"], "pattern": "/api/v1/quote"},
+    {"methods": ["GET"], "pattern": "/api/v1/stock/market-status"},
+    {"methods": ["GET"], "pattern": "/api/v1/stock/profile2"},
+    {"methods": ["GET"], "pattern": "/api/v1/stock/metric"},
+    {"methods": ["GET"], "pattern": "/api/v1/stock/peers"},
+    {"methods": ["GET"], "pattern": "/api/v1/news"},
+    {"methods": ["GET"], "pattern": "/api/v1/company-news"}
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/api/v1/search?q=AAPL",
+    "label": "symbol lookup",
+    "expect": [["count", "integer"], ["result", "list"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "Find US symbols for Apple (1 API call)", "path": "/api/v1/search?q=apple&exchange=US"},
+    {"title": "Get an AAPL quote (1 API call)", "path": "/api/v1/quote?symbol=AAPL"},
+    {"title": "Check whether the US market is open (1 API call)", "path": "/api/v1/stock/market-status?exchange=US"},
+    {"title": "Read Apple's financial metrics (1 API call)", "path": "/api/v1/stock/metric?symbol=AAPL&metric=all"},
+    {"title": "Read market news (1 API call)", "path": "/api/v1/news?category=general"}
+  ],
+  "messages": {
+    "429": "Finnhub rate limit reached; wait before retrying"
+  },
+  "discovery": {
+    "categories": ["finance"],
+    "keywords": ["finnhub", "stocks", "tickers", "quotes", "market news", "fundamentals"]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-green-500/20",
+  "presentation": {
+    "tagline": "Research stocks from a Sprite without putting your Finnhub key on it.",
+    "setup": "Sign up at finnhub.io and copy your API key from finnhub.io/dashboard.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key uses one symbol lookup. Each forwarded request counts as one API call against your Finnhub plan. The free plan allows 60 calls per minute, and Finnhub caps all plans at 30 calls per second. Data coverage depends on your subscription. Finnhub's personal-use plans require written approval for business use."
+      },
+      {
+        "title": "Scope",
+        "body": "Only these GET routes under `/api/v1` are forwarded: `/search`, `/quote`, `/stock/market-status`, `/stock/profile2`, `/stock/metric`, `/stock/peers`, `/news` and `/company-news`. Finnhub also accepts forex and crypto categories on `/news`. No streaming or account management routes are forwarded."
+      }
+    ],
+    "usage_notes": ["Finnhub discourages continuous polling of `/api/v1/quote`. Use it for snapshots."],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

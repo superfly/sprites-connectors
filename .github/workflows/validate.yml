@@ -33,6 +33,13 @@ jobs:
             args+=(-d "connectors/*/connector.json")
           fi
           npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false -s v1/schema.json "${args[@]}"
+      - name: MCP presets match the schema
+        run: |
+          args=(-d template/mcp/connector.json)
+          if compgen -G "mcp-servers/*/connector.json" > /dev/null; then
+            args+=(-d "mcp-servers/*/connector.json")
+          fi
+          npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false -s mcp/v1/schema.json "${args[@]}"
       - name: Directories, icons, marks, routes and expectations
         run: node scripts/check-connectors.mjs
 

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "split",
+  "display_name": "Split.io (Harness FME)",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.split.io",
+  "description": "Inspect Split feature flags and compare targeting rules across environments",
+  "long_description": "Use the legacy Split Admin API to find projects, list environments and inspect feature flags and their definitions. Sprites sends your Admin API key as a bearer token and requests at most one project when you save or test it. A Sprite can read targeting rules but cannot change rollouts, manage API keys or administer your account.",
+  "website_url": "https://app.harness.io/",
+  "auth": "bearer",
+  "gateway_error_messages": false,
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/internal/api/v2/workspaces"},
+    {"methods": ["GET"], "pattern": "/internal/api/v2/environments/ws/:project"},
+    {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/"},
+    {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/:flag"},
+    {"methods": ["GET"], "pattern": "/internal/api/v2/splits/ws/:project/:flag/environments/:env"}
+  ],
+  "forward_response_headers": [
+    "x-ratelimit-remaining-org", "x-ratelimit-remaining-ip",
+    "x-ratelimit-reset-seconds-org", "x-ratelimit-reset-seconds-ip"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/internal/api/v2/workspaces?limit=1",
+    "label": "projects",
+    "expect": [["objects", "list"], ["totalCount", "integer"], ["message", "absent"]]
+  },
+  "examples": [
+    {"title": "List projects and their IDs", "path": "/internal/api/v2/workspaces"},
+    {"title": "List environments; replace WORKSPACE_ID", "path": "/internal/api/v2/environments/ws/WORKSPACE_ID"},
+    {"title": "List feature flags; replace WORKSPACE_ID", "path": "/internal/api/v2/splits/ws/WORKSPACE_ID/"},
+    {"title": "Read targeting rules; replace WORKSPACE_ID, FLAG_NAME and ENV_ID", "path": "/internal/api/v2/splits/ws/WORKSPACE_ID/FLAG_NAME/environments/ENV_ID"}
+  ],
+  "messages": {
+    "403": "Check that the token can read the requested FME resources",
+    "429": "Split Admin API rate limit reached; wait for the organization and IP limits to reset"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["split.io", "harness", "fme", "feature flags", "targeting", "rollouts"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#00ABE4]/20",
+  "presentation": {
+    "tagline": "Compare Split flag definitions from a Sprite without putting your Admin API key on it.",
+    "setup": "In Harness, open Account Settings or Organization Settings, then Access Control > Service Accounts. Choose a service account with project listing and read access only to the FME resources you need. Select + API Key, save it, then select + Token and Generate Token. Enter the token value without the Bearer prefix. An existing Split Admin API key also works. SDK keys cannot access this API.",
+    "key_label": "Admin API key",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing a key and each forwarded read use one Admin API request against your organization and IP rate limits. Harness lists no per-read credit charge. These calls send no impressions or events."},
+      {"title": "Scope", "body": "GET only: list projects and environments, list or read feature flags, and read one flag's definition in an environment. Targeting rules can include individual identifiers. No bulk definition reads, writes, key management, billing, user or account administration."}
+    ],
+    "usage_notes": ["Use the `id` from List projects as `WORKSPACE_ID`, not the Harness `projectIdentifier`. Use the case-sensitive flag name as `FLAG_NAME` and the environment ID from List environments as `ENV_ID`."],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
