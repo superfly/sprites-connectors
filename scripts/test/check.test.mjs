@@ -4,12 +4,13 @@ import assert from "node:assert/strict";
 import { mkdtempSync, cpSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkRepository, findConnector } from "../lib/check.mjs";
 import vectors from "../../mcp/v1/vectors.json" with { type: "json" };
 import schema from "../../mcp/v1/schema.json" with { type: "json" };
 import preset from "../../template/mcp/connector.json" with { type: "json" };
 
-const repo = new URL("../../", import.meta.url).pathname;
+const repo = fileURLToPath(new URL("../../", import.meta.url));
 
 // A root with examples/exa and an empty connectors/.
 function sandbox() {

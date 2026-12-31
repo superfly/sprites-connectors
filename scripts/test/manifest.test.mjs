@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { BASE_URL, baseUrlProblem, manifestProblems, stripQuery } from "../lib/manifest.mjs";
 
@@ -20,7 +21,7 @@ test("every example, community connector and the template pass the manifest chec
 });
 
 test("check-connectors.mjs counts presets alongside BYOK and examples", () => {
-  const script = new URL("scripts/check-connectors.mjs", root).pathname;
+  const script = fileURLToPath(new URL("scripts/check-connectors.mjs", root));
   const out = execFileSync(process.execPath, [script], { encoding: "utf8" });
   assert.match(out, new RegExp(`^${all.length + dirs("mcp-servers").length} connector\\(s\\) ok$`, "m"));
   assert.match(execFileSync(process.execPath, [script, "exa"], { encoding: "utf8" }), /^1 connector\(s\) ok$/m);

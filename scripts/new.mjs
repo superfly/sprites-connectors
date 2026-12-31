@@ -8,8 +8,9 @@
 // directory.
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 export const NAME = /^[a-z][a-z0-9_]*$/;
 
 export function displayName(name) {
@@ -46,7 +47,7 @@ export function createConnector(name, { root: base = root } = {}) {
   return dir;
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [name, ...rest] = process.argv.slice(2);
   if (!name || rest.length) {
     console.error("usage: node scripts/new.mjs <name>");

@@ -20,6 +20,7 @@
 // non-zero when the probe fails.
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { evaluate, ok as expectOk } from "./lib/expect.mjs";
 import { apply as applyCredential, credential, holdsKey, redactText } from "./lib/credential.mjs";
 import { baseUrlProblem, testHeaderProblem } from "./lib/manifest.mjs";
@@ -27,7 +28,7 @@ import { baseUrlProblem, testHeaderProblem } from "./lib/manifest.mjs";
 export const USER_AGENT = "Sprites-API-Gateway";
 export const DEFAULT_RECEIVE_TIMEOUT = 10_000;
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 // The header a header credential sends. Throws for the query form, which
 // sends none; buildProbeRequest handles both.
@@ -251,6 +252,6 @@ export async function main(argv) {
   process.exit(await run(argv));
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   await main(process.argv.slice(2));
 }
