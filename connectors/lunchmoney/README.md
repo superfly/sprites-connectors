@@ -84,7 +84,8 @@ Draft 2020-12 schema check passed.
 
 ## Icons
 
-`icon.svg` uses the [color emblem](https://lunchmoney.app/assets/images/media-kit/LunchMoney_Emblem_RGB.png)
+Both icons use SVG paths. `icon.svg` follows the [color emblem](https://lunchmoney.app/assets/images/media-kit/LunchMoney_Emblem_RGB.png)
 from the [Lunch Money media kit](https://lunchmoney.app/media-kit/).
-Lunch Money [provided and approved](https://discord.com/channels/842337014556262411/1134594318414389258/1587168408301207826)
-the grayscale emblem for `mark.svg`. Lunchbag Labs, Inc. retains all trademark rights.
+`mark.svg` uses `currentColor` and follows the grayscale emblem that
+[Lunch Money supplied and approved](https://discord.com/channels/842337014556262411/1134594318414389258/1587168408301207826).
+Lunchbag Labs, Inc. retains all trademark rights.
