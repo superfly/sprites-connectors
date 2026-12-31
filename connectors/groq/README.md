@@ -43,7 +43,11 @@ streaming output and rate-limit headers remain unverified.
 
 ## Icons
 
-Both paths come from [Groq's favicon](https://groq.com/favicon.svg). `icon.svg`
-keeps the white bolt on `#F43E01` without the redundant square clip. `mark.svg`
-cuts the bolt out of a `currentColor` square. Trademark, used to identify the
-service; no licence claimed.
+Both files use an original chat bubble drawn for this submission. `icon.svg`
+uses indigo and `mark.svg` uses `currentColor`. No third-party artwork or
+license applies. [Groq's trademark policy](https://groq.com/trademark-policy)
+requires a license to use its logo in a UI. Use these generic icons only if
+maintainers accept an exception to the vendor-logo requirement.
+
+Sprites is not affiliated with or endorsed by Groq LLC. Groq is a trademark
+of Groq LLC and its affiliates.

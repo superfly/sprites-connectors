@@ -66,7 +66,7 @@
     "keywords": ["groq", "groqcloud", "llm", "chat completions", "responses", "openai-compatible", "gpt-oss"]
   },
   "icon_svg": {"file": "icon.svg"},
-  "icon_bg_class": "bg-[#F43E01]/20",
+  "icon_bg_class": "bg-indigo-600/20",
   "presentation": {
     "tagline": "Stream model output from GroqCloud without putting your key on the Sprite.",
     "setup": "Select your project in Groq Console, open API Keys at console.groq.com/keys, create an API key and paste it here.",
@@ -77,7 +77,8 @@
     ],
     "usage_notes": [
       "Set `stream` to `true` on either POST route for server-sent events. Responses is in beta.",
-      "Groq's `x-ratelimit-*` headers track requests per day and tokens per minute. Other limits can also trigger a 429."
+      "Groq's `x-ratelimit-*` headers track requests per day and tokens per minute. Other limits can also trigger a 429.",
+      "Sprites is not affiliated with or endorsed by Groq LLC. Groq is a trademark of Groq LLC and its affiliates."
     ],
     "mark_svg": {"file": "mark.svg"}
   }
