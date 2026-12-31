@@ -1,5 +1,55 @@
 # Making a connector
 
+## Remote MCP servers
+
+Use this template for a remote MCP server that supports Streamable HTTP.
+If the server requires an API key, follow the [API key guide](#api-key-connectors).
+
+Copy `template/mcp` to `mcp-servers/acme_mcp` and replace the sample values
+and [both icons](#step-3-add-the-icons). Choose a unique directory name and
+use the same name in [connector.json](template/mcp/connector.json).
+
+- Set `owner` to `vendor` if you represent the server operator, otherwise `community`.
+- Link the operator’s documentation in `website_url`. Use the exact public HTTPS
+  `endpoint`, without credentials, a query string, a fragment or placeholders.
+- Set `auth` to `oauth` for browser sign-in or `anonymous` for public access.
+  Never include credentials in the submission.
+- Explain what data the server receives. In **Billing**, describe costs and
+  limits. In **Scope**, describe what users can read, change or administer.
+  Each authorized Sprite can use every tool the grant permits, including tools
+  the server adds later.
+
+Check the files locally with Node 22, substituting your connector’s name:
+
+```sh
+node scripts/check-connectors.mjs acme_mcp
+npx --yes ajv-cli@5 validate --spec=draft2020 --strict=false \
+  -s mcp/v1/schema.json -d mcp-servers/acme_mcp/connector.json
+```
+
+### Test the server before opening a PR
+
+The file checks don’t contact the server. Test the exact URL in your manifest.
+For OAuth, add it through **Custom MCP** in the Sprites dashboard using a
+test account. A different client may already have the operator’s approval.
+If you need to register an app, supply a client ID or secret, or get special
+approval for Sprites, the server isn’t ready for this template.
+
+1. For OAuth, finish sign-in, confirm you return to Sprites and compare the
+   permissions you receive with **Scope**. Use the connection from an authorized
+   Sprite. For anonymous access, use an MCP client without credentials.
+2. Request `tools/list` and confirm the response lists the tools you describe.
+   An HTTP 200 alone doesn’t tell you whether the request worked.
+3. Disconnect and reconnect. For OAuth, also check what happens when access expires.
+
+In your PR, link the official server and sign-in documentation, explain your
+affiliation and icon rights, and summarize your test results. Include the MCP
+client and protocol version, permissions and tools you saw. For OAuth, report
+how sign-in, expiry and reconnect worked in Sprites. Leave out tokens, account
+details and private data.
+
+## API key connectors
+
 A connector is a `connector.json` manifest plus two icons. It tells Sprites
 where an API lives, how to send the user's API key, which requests may pass
 through, which single request proves a key works, and what users read when
@@ -387,7 +437,7 @@ removes the intended provider and that it disappears from the catalog after
 deployment. Sync doesn't delete saved keys or revoke them at the provider.
 Handle any credential cleanup separately with explicit approval.
 
-## What a connector cannot do
+## What an API key connector cannot do
 
 These are limits of the format, so a reviewer cannot waive them:
 

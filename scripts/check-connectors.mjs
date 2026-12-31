@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks every connector directory under connectors/ and examples/ (or the
-// ones named on the command line, found in either root) for the things the
+// Checks every connector directory under connectors/, examples/ and mcp-servers/
+// (or the ones named on the command line) for the things the
 // JSON Schema cannot express: directory and manifest names agree, a
 // connector holds only its four files, referenced SVG files exist and are
 // safe to inline, the mark is one ink, the probe and every example are

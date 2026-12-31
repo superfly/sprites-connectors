@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/mcp/v1/schema.json",
+  "format_version": 1,
+  "name": "acme_mcp",
+  "display_name": "Acme MCP",
+  "owner": "community",
+  "description": "Search Acme projects",
+  "long_description": "Acme receives your searches and returns matching projects.",
+  "website_url": "https://acme.example.com/docs/mcp",
+  "endpoint": "https://mcp.acme.example.com/mcp",
+  "auth": "oauth",
+  "presentation": {
+    "tagline": "Find projects in Acme.",
+    "setup": "Sign in to Acme and review the permissions requested.",
+    "notices": [
+      {"title": "Billing", "body": "Searches count against your Acme quota."},
+      {"title": "Scope", "body": "Acme can request permission to read and edit projects."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-blue-500/20",
+  "discovery": {"categories": ["productivity"], "keywords": ["projects"]}
+}
