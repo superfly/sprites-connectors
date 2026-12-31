@@ -4,8 +4,8 @@
   "name": "workos",
   "display_name": "WorkOS",
   "base_url": "https://api.workos.com",
-  "description": "Look up users, organizations and sign-in events",
-  "long_description": "Bring an API key from your existing WorkOS environment to look up AuthKit users, organizations and organization memberships, and to read the event log. The gateway keeps the key off your Sprites. Saving or replacing a key and each connection test list one organization. Every forwarded route only reads: nothing can be created, changed or deleted, and API keys, connections and directories are not forwarded. An agent that signs people in with AuthKit can do the sign-in itself with the public client and PKCE, then use this connector to look up who it is talking to.",
+  "description": "Look up users, organizations and memberships",
+  "long_description": "Bring an API key from your existing WorkOS environment to look up AuthKit users, organizations and organization memberships. The gateway keeps the key off your Sprites. Saving or replacing a key and each connection test list one organization. Every forwarded route only reads: nothing can be created, changed or deleted, and API keys, connections and directories are not forwarded. An agent that signs people in with AuthKit can do the sign-in itself with the public client and PKCE, then use this connector to look up who it is talking to.",
   "website_url": "https://dashboard.workos.com/api-keys",
   "auth": "bearer",
   "allowed_paths": [
@@ -14,8 +14,7 @@
     {"methods": ["GET"], "pattern": "/user_management/users"},
     {"methods": ["GET"], "pattern": "/user_management/users/:id"},
     {"methods": ["GET"], "pattern": "/user_management/organization_memberships"},
-    {"methods": ["GET"], "pattern": "/user_management/organization_memberships/:id"},
-    {"methods": ["GET"], "pattern": "/events"}
+    {"methods": ["GET"], "pattern": "/user_management/organization_memberships/:id"}
   ],
   "forward_response_headers": ["x-request-id", "retry-after"],
   "probe": {
@@ -34,8 +33,7 @@
   "examples": [
     {"title": "Look up one user; replace USER_ID", "path": "/user_management/users/USER_ID"},
     {"title": "Find a user by email address", "path": "/user_management/users?email=ada@example.com"},
-    {"title": "List the organizations a user belongs to; replace USER_ID", "path": "/user_management/organization_memberships?user_id=USER_ID"},
-    {"title": "Read recent sign-ins", "path": "/events?events=session.created&limit=10"}
+    {"title": "List the organizations a user belongs to; replace USER_ID", "path": "/user_management/organization_memberships?user_id=USER_ID"}
   ],
   "messages": {
     "403": "This WorkOS key does not have access to this request",
@@ -58,7 +56,7 @@
       },
       {
         "title": "Scope",
-        "body": "Only `GET` requests to `/organizations`, `/user_management/users`, `/user_management/organization_memberships` and `/events` are forwarded. They return names and email addresses of your users, so connect a staging key first."
+        "body": "Sprites can only list and look up organizations, users and organization memberships. Results can include users’ names and email addresses, so connect a staging key first."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
