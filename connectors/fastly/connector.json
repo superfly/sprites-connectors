@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "fastly",
+  "display_name": "Fastly",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.fastly.com",
+  "description": "List Fastly services, domains and versions and read historical traffic stats",
+  "long_description": "A Sprite can find a Fastly service, list its domains and versions, and compare historical traffic across regions. Sprites keeps your API token off the Sprite and checks it by fetching region codes when you save or test it. The connector cannot change configurations, purge caches or manage your account.",
+  "website_url": "https://manage.fastly.com/account/personal/tokens",
+  "auth": {"header": "fastly-key"},
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/service"},
+    {"methods": ["GET"], "pattern": "/service/:service_id/domain"},
+    {"methods": ["GET"], "pattern": "/service/:service_id/version"},
+    {"methods": ["GET"], "pattern": "/stats/regions"},
+    {"methods": ["GET"], "pattern": "/stats/service/:service_id"}
+  ],
+  "forward_response_headers": ["fastly-ratelimit-remaining", "fastly-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/stats/regions",
+    "label": "region codes",
+    "expect": [["status", "eq", "success"], ["data", "nonempty_list"], ["data[]", "text"], ["msg", "absent"]]
+  },
+  "examples": [
+    {"title": "List services and their IDs", "path": "/service"},
+    {"title": "List domains; replace SERVICE_ID", "path": "/service/SERVICE_ID/domain"},
+    {"title": "List versions; replace SERVICE_ID", "path": "/service/SERVICE_ID/version"},
+    {"title": "List region codes for stats queries", "path": "/stats/regions"},
+    {"title": "Read hourly stats since yesterday; replace SERVICE_ID", "path": "/stats/service/SERVICE_ID?from=yesterday&by=hour"}
+  ],
+  "messages": {
+    "429": "Fastly rate limit reached; try again later"
+  },
+  "discovery": {"categories": ["developer-tools"], "keywords": ["fastly", "cdn", "domains", "traffic", "historical stats"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#FF282D]/20",
+  "presentation": {
+    "tagline": "Inspect Fastly services and traffic without putting your API token on the Sprite.",
+    "setup": "In the Fastly control panel, go to Account > API tokens and create a token with Read-only access (global:read). Limit access to the services your Sprite needs. Fastly documents Engineer permissions or higher for listing services and domains.",
+    "key_label": "API token",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing a token fetches region codes. Fastly lists no per-request charge for this check or the service and stats reads. All count toward your API read limit."},
+      {"title": "Scope", "body": "Only `GET /service`, `GET /service/:service_id/domain`, `GET /service/:service_id/version`, `GET /stats/regions` and `GET /stats/service/:service_id` are forwarded. The last route can also read Next-Gen WAF metrics by workspace ID if the token has access. The token check does not verify access to specific services or workspaces."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}

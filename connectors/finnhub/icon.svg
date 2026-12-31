@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 96 656 416" fill="url(#finnhub-green)">
+  <defs>
+    <linearGradient id="finnhub-green">
+      <stop stop-color="#73b52c"/>
+      <stop offset="1" stop-color="#39ad55"/>
+    </linearGradient>
+  </defs>
+  <path d="M135 268C149 170 232 96 330 96c87 0 158 47 190 126h35a141 141 0 0 1 0 282H180v-52h32a44 44 0 0 0 27-83h78a51 51 0 0 0 0-102Z"/>
+  <path d="M77 283H317a36 36 0 0 1 0 72H77a36 36 0 0 1 0-72Z"/>
+  <path d="M71.5 377H209.5a30.5 30.5 0 0 1 0 61H71.5a30.5 30.5 0 0 1 0-61Z"/>
+  <path d="M74 456H128a28 28 0 0 1 0 56H74a28 28 0 0 1 0-56Z"/>
+</svg>
