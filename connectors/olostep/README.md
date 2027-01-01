@@ -15,9 +15,10 @@
 Olostep documents credit costs for [searches](https://docs.olostep.com/features/search),
 [scrapes](https://docs.olostep.com/features/scrapes) and [crawls](https://docs.olostep.com/features/crawls),
 but lists no charge for the probe or result reads. The crawl example limits the
-background job to five pages and 90 seconds. Olostep allows about 10 seconds
-extra. Scrape has a built-in wait of about 55 seconds. Both fit within the
-gateway's 120-second wait for response headers.
+background job to five pages, asks Olostep to stop after 90 seconds (allow about
+10 seconds extra), and disables webhook delivery. The timeout controls the job,
+not how long the gateway waits for response headers. Poll for progress using
+the returned crawl ID.
 
 [API errors](https://docs.olostep.com/api-reference/common/errors) use a top-level
 `code` and `detail`; some endpoints still return a nested `error`. HTTP 401
@@ -28,8 +29,12 @@ The [monitor schema](https://docs.olostep.com/openapi/monitors.json) includes
 notification targets such as Slack webhook URLs, so the probe avoids that list.
 Schedules and monitors can trigger recurring work. Batches, maps, agents and
 answers add separate paid workflows. The connector excludes these, file transfers,
-metadata edits and deletes, and all key, billing, usage, member, user and account
-management. A crawl can still specify a callback URL or return one by ID.
+metadata edits and deletes, and all key, billing, usage, member, user, account
+and webhook management. Custom scrapes can still click or fill inputs on target
+sites. Custom crawls can send completion events to an inline URL or to subscribed
+[team webhooks](https://docs.olostep.com/api-reference/common/webhooks), and
+crawl details can include a destination URL. The pages route lists crawled URLs
+and retrieval IDs; the separate `/v1/retrieve` content route is not forwarded.
 
 ## Verification
 
@@ -39,8 +44,8 @@ HTTP 401 (`invalid_api_key`). Direct curl requests to all eight method/path
 pairs also returned 401 from `api.olostep.com`.
 
 **Not run with a real key.** The assertions follow the [documented 200 response](https://docs.olostep.com/openapi/files.json):
-`object` equals `list`, `data` is an array (possibly empty), and `error` and
-`code` are absent. No fixture was recorded.
+`object` equals `list`, `data` is an array (possibly empty), and `code`, `errors`
+and `error` are absent. No fixture was recorded.
 
 ## Icons
 

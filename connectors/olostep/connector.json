@@ -46,8 +46,8 @@
       "title": "Crawl up to five pages (1 credit per page)",
       "method": "POST",
       "path": "/v1/crawls",
-      "json": {"start_url": "https://docs.sprites.dev/", "max_pages": 5, "timeout": 90},
-      "notes": ["Save the returned `id` as CRAWL_ID. The crawl runs in the background. Poll for progress instead of starting another crawl."]
+      "json": {"start_url": "https://docs.sprites.dev/", "max_pages": 5, "timeout": 90, "webhook": false},
+      "notes": ["Save the returned `id` as CRAWL_ID. This example disables webhook delivery. Poll for progress instead of starting another crawl."]
     },
     {"title": "Check crawl progress; replace CRAWL_ID", "path": "/v1/crawls/CRAWL_ID"},
     {"title": "List crawl pages; replace CRAWL_ID", "path": "/v1/crawls/CRAWL_ID/pages"}
@@ -69,7 +69,7 @@
       },
       {
         "title": "Scope",
-        "body": "Sprites can call `POST /v1/searches`, `GET /v1/searches/:search_id`, `POST /v1/scrapes`, `GET /v1/scrapes/:scrape_id`, `POST /v1/crawls`, `GET /v1/crawls/:crawl_id` and `GET /v1/crawls/:crawl_id/pages`. `GET /v1/files` exposes filenames and metadata for all completed team files. No account, billing or key management routes are forwarded."
+        "body": "Sprites can call `POST /v1/searches`, `GET /v1/searches/:search_id`, `POST /v1/scrapes`, `GET /v1/scrapes/:scrape_id`, `POST /v1/crawls`, `GET /v1/crawls/:crawl_id` and `GET /v1/crawls/:crawl_id/pages`. `GET /v1/files` can list all completed team filenames and metadata. Scrapes can run browser actions such as clicks and form input. Crawls can send completion webhooks, including to subscribed team endpoints by default, and crawl details can expose a destination URL. No account, member, user, billing or key management routes are forwarded."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
