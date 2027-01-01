@@ -39,4 +39,5 @@ response and have not been tested with a real key. No fixture was recorded.
 
 `icon.svg` is [ScreenshotNeo's site icon](https://screenshotneo.com/icon.svg).
 `mark.svg` uses the same frame and center square in `currentColor` without the
-yellow background. ScreenshotNeo trademark, used to identify the service; no licence claimed.
+yellow background. The icons identify the ScreenshotNeo service. No licence
+for redistribution of the icon was found in the vendor's published materials.
