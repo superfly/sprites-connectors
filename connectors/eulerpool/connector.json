@@ -27,9 +27,9 @@
     "expect": [["status", "eq", "healthy"], ["error", "absent"]]
   },
   "examples": [
-    {"title": "Find Apple's ISIN (1 request if uncached)", "path": "/api/1/equity/search?q=AAPL"},
-    {"title": "Read Apple's daily prices for the past month (1 request if uncached)", "path": "/api/1/equity/candles/US0378331005?range=1m"},
-    {"title": "Read annual income statements (1 request if uncached); replace ISIN", "path": "/api/1/equity/incomestatement/ISIN"}
+    {"title": "Find Apple's ISIN (uses 1 request on uncached success)", "path": "/api/1/equity/search?q=AAPL"},
+    {"title": "Read Apple's daily prices for the past month (uses 1 request on uncached success)", "path": "/api/1/equity/candles/US0378331005?range=1m"},
+    {"title": "Read annual income statements; replace ISIN (uses 1 request on uncached success)", "path": "/api/1/equity/incomestatement/ISIN"}
   ],
   "messages": {
     "429": "Eulerpool request limit reached. Check your quota and spending limit in the API dashboard."
@@ -39,7 +39,7 @@
   "icon_bg_class": "bg-neutral-500/20",
   "presentation": {
     "tagline": "Research stocks from a Sprite without putting your Eulerpool key on it.",
-    "setup": "Create an API key in the Eulerpool developer dashboard at eulerpool.com/developers/dashboard. Paste the full key starting with eu_ without the Bearer prefix.",
+    "setup": "Create an API key in the Eulerpool developer dashboard at eulerpool.com/developers/dashboard. Paste the full key without the Bearer prefix.",
     "notices": [
       {"title": "Billing", "body": "Saving or testing your key makes one uncached API health check. A successful check or other successful uncached call uses one request from your plan's allowance. Failed calls and cached responses do not count. The free plan stops at its quota; paid plans with pay-as-you-go enabled charge for requests beyond the allowance."},
       {"title": "Scope", "body": "Only `GET /api/1/data/health` and GET requests under `/api/1/equity/` for `search`, `profile/:identifier`, `candles/:identifier`, `incomestatement/:identifier`, `balancesheet/:identifier` and `cashflowstatement/:identifier` are forwarded. Search also finds ETFs, crypto, bonds and mutual funds. No writes or account access."}

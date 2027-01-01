@@ -42,5 +42,6 @@ Tested directly against `api.eulerpool.com`.
 
 Both SVGs trace [Eulerpool's favicon](https://eulerpool.com/favicon-196x196.png).
 `icon.svg` keeps the black disc, pale rim and white E. `mark.svg` cuts the E
-out of a `currentColor` disc. Eulerpool trademark, used to identify the service;
-no licence claimed.
+out of a `currentColor` disc. The mark is Eulerpool's trademark and identifies
+the service. No public licence for the favicon was found; confirm permission
+to ship the icons before release.
