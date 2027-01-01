@@ -6,18 +6,12 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://api.olostep.com",
-  "description": "Search the web, scrape pages and crawl websites",
-  "long_description": "Search the web, extract page content, start crawls and read saved results. Sprites sends your key as a bearer token and checks it by listing completed batch file metadata. Sprites can list completed team files but cannot download them through the files API, change monitors or manage your account.",
+  "description": "Find companies and professional profiles by description or filters",
+  "long_description": "Describe a company or professional profile in any language and refine the search with filters such as headcount, location or job title. Olostep returns the applied filters and up to 25 matches in one response. The same endpoint supports web search. Sprites checks your key by listing completed batch file metadata. Direct scrapes, crawls, saved search reads and account management are excluded.",
   "website_url": "https://www.olostep.com/dashboard/",
   "auth": "bearer",
   "allowed_paths": [
     {"methods": ["POST"], "pattern": "/v1/searches"},
-    {"methods": ["GET"], "pattern": "/v1/searches/:search_id"},
-    {"methods": ["POST"], "pattern": "/v1/scrapes"},
-    {"methods": ["GET"], "pattern": "/v1/scrapes/:scrape_id"},
-    {"methods": ["POST"], "pattern": "/v1/crawls"},
-    {"methods": ["GET"], "pattern": "/v1/crawls/:crawl_id"},
-    {"methods": ["GET"], "pattern": "/v1/crawls/:crawl_id/pages"},
     {"methods": ["GET"], "pattern": "/v1/files"}
   ],
   "forward_response_headers": ["retry-after"],
@@ -29,47 +23,38 @@
   },
   "examples": [
     {
-      "title": "Search the web (15 credits)",
+      "title": "Find companies by location and headcount (40 credits with matches, 0 otherwise)",
       "method": "POST",
       "path": "/v1/searches",
-      "json": {"query": "How do Fly.io Sprites persist files?", "limit": 5}
+      "json": {"category": {"type": "companies", "parameters": {"location": "Berlin", "size": 200}}, "zero_data_retention": true},
+      "notes": ["Read `result.companies` for matches and `result.parameters` for the filters Olostep applied."]
     },
-    {"title": "Read a saved search; replace SEARCH_ID", "path": "/v1/searches/SEARCH_ID"},
     {
-      "title": "Scrape one page as Markdown (1 credit)",
+      "title": "Find professional profiles by role and location (40 credits with matches, 0 otherwise)",
       "method": "POST",
-      "path": "/v1/scrapes",
-      "json": {"url_to_scrape": "https://docs.sprites.dev/", "formats": ["markdown"]}
-    },
-    {"title": "Read a saved scrape; replace SCRAPE_ID", "path": "/v1/scrapes/SCRAPE_ID"},
-    {
-      "title": "Crawl up to five pages (1 credit per page)",
-      "method": "POST",
-      "path": "/v1/crawls",
-      "json": {"start_url": "https://docs.sprites.dev/", "max_pages": 5, "timeout": 90, "webhook": false},
-      "notes": ["Save the returned `id` as CRAWL_ID. This example disables webhook delivery. Poll for progress instead of starting another crawl."]
-    },
-    {"title": "Check crawl progress; replace CRAWL_ID", "path": "/v1/crawls/CRAWL_ID"},
-    {"title": "List crawl pages; replace CRAWL_ID", "path": "/v1/crawls/CRAWL_ID/pages"}
+      "path": "/v1/searches",
+      "json": {"query": "Senior software engineers with five years of experience", "category": {"type": "people", "parameters": {"location": "Chicago"}}, "zero_data_retention": true},
+      "notes": ["Read `result.people` for matches. Explicit parameters override filters inferred from the query."]
+    }
   ],
   "messages": {
     "402": "Olostep credits exhausted",
     "429": "Olostep rate limit reached. Wait before retrying, following Retry-After when present."
   },
-  "discovery": {"categories": ["search", "web-scraping"], "keywords": ["olostep", "web search", "scrape", "crawl", "markdown"]},
+  "discovery": {"categories": ["search", "data-enrichment"], "keywords": ["olostep", "company search", "people search", "professional profiles", "headcount", "web search"]},
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-[#0a2540]/20",
   "presentation": {
-    "tagline": "Search, scrape and crawl the web without putting your Olostep key on the Sprite.",
+    "tagline": "Find companies and people without putting your Olostep key on the Sprite.",
     "setup": "Generate an API key in the Olostep dashboard at www.olostep.com/dashboard/ and save it here without the Bearer prefix.",
     "notices": [
       {
         "title": "Billing",
-        "body": "Saving or testing the key lists batch file metadata. Olostep lists no credit charge for this check or other reads. Web search costs 15 credits plus any requested scrapes. People or company searches cost 40 credits with results and 0 without. A standard scrape costs 1 credit, parsers cost 1 to 5 and LLM extraction costs 10. Crawls cost 1 credit per page."
+        "body": "Saving or testing the key lists batch file metadata with no documented credit charge. People and company searches cost 40 credits if they return matches and 0 otherwise. Web searches cost 15 credits plus any requested page scrapes, typically 1 credit per page."
       },
       {
         "title": "Scope",
-        "body": "Sprites can call `POST /v1/searches`, `GET /v1/searches/:search_id`, `POST /v1/scrapes`, `GET /v1/scrapes/:scrape_id`, `POST /v1/crawls`, `GET /v1/crawls/:crawl_id` and `GET /v1/crawls/:crawl_id/pages`. `GET /v1/files` can list all completed team filenames and metadata. Scrapes can run browser actions such as clicks and form input. Crawls can send completion webhooks, including to subscribed team endpoints by default, and crawl details can expose a destination URL. No account, member, user, billing or key management routes are forwarded."
+        "body": "`POST /v1/searches` supports people, companies and web results with optional page content. The examples disable result storage, but custom searches store results by default. `GET /v1/files` can list all completed team filenames and metadata, not file contents. No other routes are forwarded."
       }
     ],
     "mark_svg": {"file": "mark.svg"}
