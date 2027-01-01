@@ -5,7 +5,6 @@
   "display_name": "OpenPIT",
   "tier": "community",
   "owner": "vendor",
-  "source_url": "https://github.com/ridireresearch/openpit-client",
   "base_url": "https://api.ridireresearch.com",
   "description": "Point-in-time SEC & global fundamentals, survivorship-free indices, macro vintages and research panels",
   "long_description": "Query OpenPIT by Ridire Research for bitemporal point-in-time US SEC and global equity fundamentals, survivorship-free historical index constituents, prices, returns, ALFRED macro vintages, industry KPIs, portfolio risk, credit forensics, and ML-ready research panels. Sprites keeps your API key (`op_...`) off your Sprite and sends it as a bearer token to `https://api.ridireresearch.com`. Saving, replacing, or testing a key sends one read-only `GET /v1/research/datasets` request. Only the listed read-only `/v1/research/*` REST routes are forwarded; MCP (`/mcp`), account, billing, trial signup, and alert management routes are excluded.",
