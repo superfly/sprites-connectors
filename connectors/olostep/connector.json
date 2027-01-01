@@ -1,0 +1,62 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "olostep",
+  "display_name": "Olostep",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.olostep.com",
+  "description": "Find companies and professional profiles by description or filters",
+  "long_description": "Describe a company or professional profile in any language and refine the search with filters such as headcount, location or job title. Olostep returns the applied filters and up to 25 matches in one response. The same endpoint supports web search. Sprites checks your key by listing completed batch file metadata. Direct scrapes, crawls, saved search reads and account management are excluded.",
+  "website_url": "https://www.olostep.com/dashboard/",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/v1/searches"},
+    {"methods": ["GET"], "pattern": "/v1/files"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/files?purpose=batch",
+    "label": "batch file list",
+    "expect": [["object", "eq", "list"], ["data", "list"], ["code", "absent"], ["errors", "absent"], ["error", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "Find companies by location and headcount (40 credits with matches, 0 otherwise)",
+      "method": "POST",
+      "path": "/v1/searches",
+      "json": {"category": {"type": "companies", "parameters": {"location": "Berlin", "size": 200}}, "zero_data_retention": true},
+      "notes": ["Read `result.companies` for matches and `result.parameters` for the filters Olostep applied."]
+    },
+    {
+      "title": "Find professional profiles by role and location (40 credits with matches, 0 otherwise)",
+      "method": "POST",
+      "path": "/v1/searches",
+      "json": {"query": "Senior software engineers with five years of experience", "category": {"type": "people", "parameters": {"location": "Chicago"}}, "zero_data_retention": true},
+      "notes": ["Read `result.people` for matches. Explicit parameters override filters inferred from the query."]
+    }
+  ],
+  "messages": {
+    "402": "Olostep credits exhausted",
+    "429": "Olostep rate limit reached. Wait before retrying, following Retry-After when present."
+  },
+  "discovery": {"categories": ["search", "data-enrichment"], "keywords": ["olostep", "company search", "people search", "professional profiles", "headcount", "web search"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#0a2540]/20",
+  "presentation": {
+    "tagline": "Find companies and people without putting your Olostep key on the Sprite.",
+    "setup": "Generate an API key in the Olostep dashboard at www.olostep.com/dashboard/ and save it here without the Bearer prefix.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key lists batch file metadata with no documented credit charge. People and company searches cost 40 credits if they return matches and 0 otherwise. Web searches cost 15 credits plus any requested page scrapes, typically 1 credit per page."
+      },
+      {
+        "title": "Scope",
+        "body": "`POST /v1/searches` supports people, companies and web results with optional page content. The examples disable result storage, but custom searches store results by default. `GET /v1/files` can list all completed team filenames and metadata, not file contents. No other routes are forwarded."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
