@@ -42,8 +42,8 @@
     "key_label": "API key",
     "key_placeholder": "bmk_...",
     "notices": [
-      {"title": "Billing", "body": "Saving or testing your key and looking up functions use Bowmark's free library. Listing and reading scripts spend no runs. Bowmark lists no charge for these reads."},
-      {"title": "Scope", "body": "Only `GET /v1/library`, `GET /v1/scripts` and `GET /v1/scripts/:ref` are forwarded. A Sprite can read the source of all saved scripts, including any secrets in them. It cannot run, edit or delete scripts."}
+      {"title": "Billing", "body": "The library is free, including the lookup used to save or test your key. Bowmark charges for script runs, and neither listing nor reading saved scripts starts a run."},
+      {"title": "Scope", "body": "Only `GET /v1/library`, `GET /v1/scripts` and `GET /v1/scripts/:ref` are forwarded. Every Sprite authorized to use this connection can read all saved script source, including any secrets in it. Sprites cannot run, edit or delete scripts through this connection."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
