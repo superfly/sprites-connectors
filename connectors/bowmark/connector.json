@@ -6,14 +6,12 @@
   "tier": "community",
   "owner": "community",
   "base_url": "https://api.bowmark.ai",
-  "description": "Find Bowmark functions by site or task and read saved scripts",
-  "long_description": "Check which sites Bowmark covers, look up function signatures and inspect saved scripts. The gateway sends your key as a bearer token. Saving or testing it looks up example.com in the library without visiting the site. Sprites cannot run scripts, change them or manage your account through this connector.",
+  "description": "Check site coverage and look up Bowmark function signatures",
+  "long_description": "Find the functions, arguments and return types for a site or task before writing a Bowmark integration. The gateway sends your key as a bearer token. Saving or testing it looks up example.com in the free function library. This connector cannot access saved scripts, run functions or manage your account.",
   "website_url": "https://bowmark.ai/dashboard/keys",
   "auth": "bearer",
   "allowed_paths": [
-    {"methods": ["GET"], "pattern": "/v1/library"},
-    {"methods": ["GET"], "pattern": "/v1/scripts"},
-    {"methods": ["GET"], "pattern": "/v1/scripts/:ref"}
+    {"methods": ["GET"], "pattern": "/v1/library"}
   ],
   "forward_request_headers": ["accept"],
   "test_request_headers": [{"name": "accept", "value": "application/json"}],
@@ -30,20 +28,23 @@
       "headers": [{"name": "Accept", "value": "application/json"}],
       "notes": ["Omit the Accept header for Markdown. Use a hostname as the query to check site coverage."]
     },
-    {"title": "List saved scripts and their source", "path": "/v1/scripts"},
-    {"title": "Read a saved script; replace SCRIPT_ID", "path": "/v1/scripts/SCRIPT_ID"}
+    {
+      "title": "Check whether Bowmark covers a shipping carrier (free)",
+      "path": "/v1/library?query=odfl.com&minimal=true",
+      "notes": ["Replace odfl.com with the carrier's hostname. Omit minimal=true to see the full library response."]
+    }
   ],
-  "discovery": {"categories": ["web-scraping"], "keywords": ["bowmark", "site coverage", "function library", "saved scripts"]},
+  "discovery": {"categories": ["web-scraping"], "keywords": ["bowmark", "site coverage", "function library", "function signatures"]},
   "icon_svg": {"file": "icon.svg"},
   "icon_bg_class": "bg-[#6DB300]/20",
   "presentation": {
-    "tagline": "Look up Bowmark functions and read saved scripts without putting your API key on the Sprite.",
+    "tagline": "Find Bowmark functions by site or task without putting your API key on the Sprite.",
     "setup": "Create an API key at bowmark.ai/dashboard/keys and save it here.",
     "key_label": "API key",
     "key_placeholder": "bmk_...",
     "notices": [
-      {"title": "Billing", "body": "The library is free, including the lookup used to save or test your key. Bowmark charges for script runs, and neither listing nor reading saved scripts starts a run."},
-      {"title": "Scope", "body": "Only `GET /v1/library`, `GET /v1/scripts` and `GET /v1/scripts/:ref` are forwarded. Every Sprite authorized to use this connection can read all saved script source, including any secrets in it. Sprites cannot run, edit or delete scripts through this connection."}
+      {"title": "Billing", "body": "All library lookups are free, including the lookup used to save or test your key. They spend no runs."},
+      {"title": "Scope", "body": "Only `GET /v1/library` is forwarded. Bowmark receives the hostname or task you query. Sprites cannot read saved scripts, run functions or access signed-in sites through this connection."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
