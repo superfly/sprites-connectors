@@ -25,7 +25,7 @@
     "method": "GET",
     "path": "/v1/files?purpose=batch",
     "label": "batch file list",
-    "expect": [["object", "eq", "list"], ["data", "list"], ["error", "absent"], ["code", "absent"]]
+    "expect": [["object", "eq", "list"], ["data", "list"], ["code", "absent"], ["errors", "absent"], ["error", "absent"]]
   },
   "examples": [
     {
