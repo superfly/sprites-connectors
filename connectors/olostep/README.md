@@ -51,5 +51,6 @@ and `error` are absent. No fixture was recorded.
 
 Both icons use the first “o” from [Olostep's wordmark](https://www.olostep.com/images/olostep-logo-cropped.svg),
 as in its [favicon](https://www.olostep.com/images/favicon.png). `icon.svg` retains
-`#0a2540`; `mark.svg` uses `currentColor`. Olostep trademark, used to identify
-the service; no licence claimed.
+`#0a2540`; `mark.svg` uses `currentColor`. The mark identifies Olostep. Its
+[Terms of Service](https://www.olostep.com/terms) do not grant a logo reuse
+licence. Confirm permission to redistribute the mark before merging.
