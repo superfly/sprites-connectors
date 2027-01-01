@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/mcp/v1/schema.json",
+  "format_version": 1,
+  "name": "mint_free_3d_models",
+  "display_name": "Mint Free 3D Models",
+  "owner": "vendor",
+  "description": "Search 700+ free CC0 3D models (GLB) by name",
+  "long_description": "Hosted read-only MCP server by Mint that searches more than 700 human-made and scanned CC0 3D models (Poly Haven, Kenney, Quaternius, Smithsonian) and returns maker, triangle count, size, preview image, and direct GLB links. Mint receives the search words and model names in tool calls, the name and version of the connecting client, and the IP address the requests come from.",
+  "website_url": "https://docs.mint.gg/integrations/mcp",
+  "endpoint": "https://mcp.mint.gg/mcp/library",
+  "auth": "anonymous",
+  "presentation": {
+    "tagline": "Find free CC0 3D models (GLB) for games and web scenes.",
+    "setup": "No account or API key is required. Connect to start searching the free CC0 3D model library.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Free to use with no account or API key. Mint's AI 3D generator is a separate server with paid Credits and is not part of this connector. Mint limits requests per IP address; over the limit it answers 429 with a Retry-After header."
+      },
+      {
+        "title": "Scope",
+        "body": "Mint offers two read-only tools at this address today: search_free_3d_models and show_free_3d_model. Sprites does not limit the connector to these two, so it can use any tool Mint adds at this address later. Mint receives your search terms, client details and IP address, so do not put secrets or personal data in searches. Mint does not store the search words and keeps usage counts for up to seven years: https://docs.mint.gg/privacy"
+      }
+    ],
+    "mark_svg": {
+      "file": "mark.svg"
+    }
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-lime-400/20",
+  "discovery": {
+    "categories": [
+      "design",
+      "3d"
+    ],
+    "keywords": [
+      "3d",
+      "glb",
+      "gltf",
+      "cc0",
+      "models",
+      "threejs",
+      "mint"
+    ]
+  }
+}
