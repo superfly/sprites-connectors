@@ -7,40 +7,36 @@ The [authentication FAQ](https://eulerpool.com/developers/authentication) suppor
 `Authorization: Bearer <key>` at `https://api.eulerpool.com`. This keeps the key
 out of URLs, unlike the `token` query parameter in the OpenAPI examples.
 
-- [`GET /api/1/equity/search`](https://eulerpool.com/developers/api/equity/search) is the probe with `?q=AAPL`.
+- [`GET /api/1/data/health`](https://eulerpool.com/developers/api/data/health) checks the key without fetching securities data.
+- [`GET /api/1/equity/search`](https://eulerpool.com/developers/api/equity/search) finds stocks, ETFs, crypto, bonds and mutual funds.
 - [`GET /api/1/equity/profile/:identifier`](https://eulerpool.com/developers/api/equity/profile)
 - [`GET /api/1/equity/candles/:identifier`](https://eulerpool.com/developers/api/equity/candles)
 - [`GET /api/1/equity/incomestatement/:identifier`](https://eulerpool.com/developers/api/equity/incomestatement)
 - [`GET /api/1/equity/balancesheet/:identifier`](https://eulerpool.com/developers/api/equity/balancesheet)
 - [`GET /api/1/equity/cashflowstatement/:identifier`](https://eulerpool.com/developers/api/equity/cashflowstatement)
 
-Stock Search checks access in one read without fetching a price or statement
-history. The [API pricing FAQ](https://eulerpool.com/financial-data-api/pricing#faq-7)
-counts one request per successful uncached call, including the probe. Failed
-calls and cached responses do not count. Paid plans can incur overages.
+The [health check](https://eulerpool.com/financial-data-api/data-health) takes
+no parameters and never uses a cached response. The probe expects
+`status: "healthy"` and no `error`, as described by the
+[OpenAPI schema](https://api.eulerpool.com/api/1/documentation/yaml).
+The [pricing FAQ](https://eulerpool.com/financial-data-api/pricing#faq-7)
+counts one request per successful uncached call, including the probe. The
+free plan stops at its quota; paid plans can incur overages.
 
-The [OpenAPI schema](https://api.eulerpool.com/api/1/documentation/yaml) shows
-an integer `count` and a `results` array on success. The probe also requires
-`error` to be absent. [Errors](https://eulerpool.com/developers/errors) include
-400 for a missing search query and 401 for a missing or invalid key. A 401
-already maps to `invalid_api_key`. Eulerpool can return 429 at a quota or
-spending limit. The connector forwards the [rate limit](https://eulerpool.com/developers/rate-limits)
-headers `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` when present.
-
-Only equity research reads are included. Bulk exports and other datasets are
-outside this workflow. It needs no writes or access to keys, billing, usage,
-members, users or account settings.
+The connector forwards the [rate limit](https://eulerpool.com/developers/rate-limits)
+headers `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`
+when present. No writes, bulk exports or routes for keys, billing, usage,
+members, users or account settings are forwarded.
 
 ## Verification
 
-On 2027-01-01, `node scripts/check-connectors.mjs eulerpool` and AJV's
-Draft 2020 schema validation passed with Node 22.
-`scripts/probe.mjs` classified a made-up key as `invalid_api_key` (HTTP 401,
-JSON `error` indicating a malformed key). Direct curl requests with that key
-returned 401 on all six routes using `q=AAPL` or Apple's ISIN `US0378331005`.
+Tested directly against `api.eulerpool.com`.
 
-**Not run with a real key.** No Eulerpool key was available. The success
-assertions follow the documented response, and there is no live fixture.
+- `GET /api/1/data/health` returned HTTP 401 with no key and with a made-up
+  key. `scripts/probe.mjs` classified the latter as `invalid_api_key`.
+- The six research routes also returned HTTP 401 with the made-up key.
+- `node scripts/check-connectors.mjs eulerpool` and AJV Draft 2020 validation passed.
+- **Not run with a real key.** No live success response was recorded.
 
 ## Icons
 
