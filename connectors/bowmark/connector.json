@@ -1,0 +1,50 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "bowmark",
+  "display_name": "Bowmark",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.bowmark.ai",
+  "description": "Find Bowmark functions by site or task and read saved scripts",
+  "long_description": "Check which sites Bowmark covers, look up function signatures and inspect saved scripts. The gateway sends your key as a bearer token. Saving or testing it looks up example.com in the library without visiting the site. Sprites cannot run scripts, change them or manage your account through this connector.",
+  "website_url": "https://bowmark.ai/dashboard/keys",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/library"},
+    {"methods": ["GET"], "pattern": "/v1/scripts"},
+    {"methods": ["GET"], "pattern": "/v1/scripts/:ref"}
+  ],
+  "forward_request_headers": ["accept"],
+  "test_request_headers": [{"name": "accept", "value": "application/json"}],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/library?query=example.com",
+    "label": "function library",
+    "expect": [["library", "string"], ["queries", "list"], ["error", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "Find flight functions as JSON (free)",
+      "path": "/v1/library?query=flights",
+      "headers": [{"name": "Accept", "value": "application/json"}],
+      "notes": ["Omit the Accept header for Markdown. Use a hostname as the query to check site coverage."]
+    },
+    {"title": "List saved scripts and their source", "path": "/v1/scripts"},
+    {"title": "Read a saved script; replace SCRIPT_ID", "path": "/v1/scripts/SCRIPT_ID"}
+  ],
+  "discovery": {"categories": ["web-scraping"], "keywords": ["bowmark", "site coverage", "function library", "saved scripts"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#6DB300]/20",
+  "presentation": {
+    "tagline": "Look up Bowmark functions and read saved scripts without putting your API key on the Sprite.",
+    "setup": "Create an API key at bowmark.ai/dashboard/keys and save it here.",
+    "key_label": "API key",
+    "key_placeholder": "bmk_...",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing your key and looking up functions use Bowmark's free library. Listing and reading scripts spend no runs. Bowmark lists no charge for these reads."},
+      {"title": "Scope", "body": "Only `GET /v1/library`, `GET /v1/scripts` and `GET /v1/scripts/:ref` are forwarded. A Sprite can read the source of all saved scripts, including any secrets in them. It cannot run, edit or delete scripts."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
