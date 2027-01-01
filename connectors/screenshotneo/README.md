@@ -17,11 +17,14 @@ an unverified account, so the probe does not classify it as a bad key.
 [Request limits](https://screenshotneo.com/docs/#limits) vary by plan. The connector
 forwards `Retry-After` so callers know when to retry after a 429.
 
-These reads spend no screenshot credits. The connector excludes single and bulk
-captures and schedule writes to avoid new charges or changes to monitoring.
-It excludes deletes to preserve results, and omits usage, billing, keys, members,
-account management and MCP. [Stored files](https://screenshotneo.com/docs/#endpoints)
-need no key. Treat result links as private.
+These reads spend no screenshot credits. Existing schedules count one screenshot
+against the plan per clean capture; failures do not count. The connector excludes
+single and bulk captures, schedule writes and deletes. It omits usage, billing,
+keys, members, account management and MCP.
+
+Schedule reads can expose workspace page URLs and configured webhook URLs.
+[Stored files](https://screenshotneo.com/docs/#endpoints) need no key while
+they are kept. Treat result links as private.
 
 ## Verification
 

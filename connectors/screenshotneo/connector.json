@@ -44,8 +44,8 @@
     "tagline": "Monitor scheduled pages and read capture results without putting your ScreenshotNeo key on a Sprite.",
     "setup": "Create an API key at screenshotneo.com/app/keys/. Leave the signed requests requirement off. Save the API key here, not the signing secret.",
     "notices": [
-      {"title": "Billing", "body": "Saving or testing a key lists schedules. Neither the check nor any forwarded read uses screenshot credits. Existing schedules continue to use credits when they capture pages."},
-      {"title": "Scope", "body": "Only `GET /v1/schedules`, `GET /v1/schedules/:id`, `GET /v1/jobs/:id` and `GET /v1/bulk/:id` are forwarded. Results can include links to stored screenshots that anyone with the link can open."}
+      {"title": "Billing", "body": "Saving or testing a key lists schedules. Neither the check nor any forwarded read uses screenshot credits. Existing schedules count one screenshot against your plan for each clean capture; failures do not count."},
+      {"title": "Scope", "body": "Only `GET /v1/schedules`, `GET /v1/schedules/:id`, `GET /v1/jobs/:id` and `GET /v1/bulk/:id` are forwarded. An authorized Sprite can read the workspace's schedules, including page URLs and configured webhook URLs, and look up job and batch results by ID. Anyone with a stored screenshot link can open it while the file is kept."}
     ],
     "mark_svg": {"file": "mark.svg"}
   }
