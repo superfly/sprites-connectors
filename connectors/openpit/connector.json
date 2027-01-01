@@ -1,0 +1,156 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "openpit",
+  "display_name": "OpenPIT",
+  "tier": "community",
+  "owner": "vendor",
+  "source_url": "https://github.com/ridireresearch/openpit-client",
+  "base_url": "https://api.ridireresearch.com",
+  "description": "Point-in-time SEC & global fundamentals, survivorship-free indices, macro vintages and research panels",
+  "long_description": "Query OpenPIT by Ridire Research for bitemporal point-in-time US SEC and global equity fundamentals, survivorship-free historical index constituents, prices, returns, ALFRED macro vintages, industry KPIs, portfolio risk, credit forensics, and ML-ready research panels. Sprites keeps your API key (`op_...`) off your Sprite and sends it as a bearer token to `https://api.ridireresearch.com`. Saving, replacing, or testing a key sends one read-only `GET /v1/research/datasets` request. Only the listed read-only `/v1/research/*` REST routes are forwarded; MCP (`/mcp`), account, billing, trial signup, and alert management routes are excluded.",
+  "website_url": "https://openpit.ridireresearch.com/",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/v1/research/coverage"},
+    {"methods": ["GET"], "pattern": "/v1/research/datasets"},
+    {"methods": ["GET"], "pattern": "/v1/research/metrics"},
+    {"methods": ["GET"], "pattern": "/v1/research/securities"},
+    {"methods": ["GET"], "pattern": "/v1/research/universes/:index_code/members"},
+    {"methods": ["GET"], "pattern": "/v1/research/macro/series"},
+    {"methods": ["GET"], "pattern": "/v1/research/macro-regime"},
+    {"methods": ["GET"], "pattern": "/v1/research/financial-statements/:cik"},
+    {"methods": ["GET"], "pattern": "/v1/research/filings/document"},
+    {"methods": ["POST"], "pattern": "/v1/research/fundamentals"},
+    {"methods": ["POST"], "pattern": "/v1/research/fundamentals/cost-input-exposure"},
+    {"methods": ["POST"], "pattern": "/v1/research/prices"},
+    {"methods": ["POST"], "pattern": "/v1/research/prices/volatility"},
+    {"methods": ["POST"], "pattern": "/v1/research/returns"},
+    {"methods": ["POST"], "pattern": "/v1/research/panels"},
+    {"methods": ["POST"], "pattern": "/v1/research/factor-panel"},
+    {"methods": ["POST"], "pattern": "/v1/research/screen"},
+    {"methods": ["POST"], "pattern": "/v1/research/backtest"},
+    {"methods": ["POST"], "pattern": "/v1/research/multifactor-backtest"},
+    {"methods": ["POST"], "pattern": "/v1/research/macro/vintages"},
+    {"methods": ["POST"], "pattern": "/v1/research/macro/rates-curve"},
+    {"methods": ["POST"], "pattern": "/v1/research/analyst-consensus"},
+    {"methods": ["POST"], "pattern": "/v1/research/earnings-surprises"},
+    {"methods": ["POST"], "pattern": "/v1/research/earnings/analytics"},
+    {"methods": ["POST"], "pattern": "/v1/research/industry-kpis"},
+    {"methods": ["POST"], "pattern": "/v1/research/segments/analytics"},
+    {"methods": ["POST"], "pattern": "/v1/research/portfolio-exposure"},
+    {"methods": ["POST"], "pattern": "/v1/research/portfolio-risk"},
+    {"methods": ["POST"], "pattern": "/v1/research/company-graph"},
+    {"methods": ["POST"], "pattern": "/v1/research/adjustment-factors"},
+    {"methods": ["POST"], "pattern": "/v1/research/alt/pharma-products"},
+    {"methods": ["POST"], "pattern": "/v1/research/alt/patents"},
+    {"methods": ["POST"], "pattern": "/v1/research/alt/theme-triangulation"},
+    {"methods": ["POST"], "pattern": "/v1/research/forensics/merton-credit"},
+    {"methods": ["POST"], "pattern": "/v1/research/forensics/dilution-radar"},
+    {"methods": ["POST"], "pattern": "/v1/research/catalysts/calendar"},
+    {"methods": ["POST"], "pattern": "/v1/research/catalog/dataset-health"}
+  ],
+  "forward_response_headers": [
+    "retry-after",
+    "x-openpit-tier",
+    "x-openpit-cache",
+    "x-openpit-row-count",
+    "x-ratelimit-limit",
+    "x-ratelimit-remaining",
+    "x-ratelimit-daily-limit",
+    "x-ratelimit-daily-remaining"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/research/datasets",
+    "label": "dataset catalog",
+    "expect": [
+      ["api_version", "text"],
+      ["datasets", "nonempty_list"],
+      ["datasets[].dataset_id", "text"],
+      ["detail", "absent"],
+      ["error", "absent"]
+    ]
+  },
+  "examples": [
+    {
+      "title": "List available point-in-time datasets (1 request)",
+      "path": "/v1/research/datasets"
+    },
+    {
+      "title": "Fetch survivorship-free S&P 500 constituents on 2008-06-30 (1 request)",
+      "path": "/v1/research/universes/SPX/members?as_of=2008-06-30&limit=25"
+    },
+    {
+      "title": "Query point-in-time SEC fundamentals with filing provenance (1 request)",
+      "method": "POST",
+      "path": "/v1/research/fundamentals",
+      "json": {
+        "tickers": ["AAPL", "NVDA"],
+        "metrics": ["std.income.revenue", "std.income.operating_income"],
+        "public_as_of": "2020-03-23T23:59:59Z",
+        "limit": 20
+      }
+    },
+    {
+      "title": "Fetch historical CPI as originally published on 2020-06-30 (1 request)",
+      "method": "POST",
+      "path": "/v1/research/macro/vintages",
+      "json": {
+        "series": "CPIAUCSL",
+        "as_of": "2020-06-30",
+        "limit": 24
+      }
+    },
+    {
+      "title": "Read the point-in-time macro liquidity and yield-curve regime snapshot (1 request)",
+      "path": "/v1/research/macro-regime?as_of_date=2025-12-31"
+    }
+  ],
+  "messages": {
+    "401": "OpenPIT rejected the API key because it is invalid or expired. Issue or renew a key at openpit.ridireresearch.com and update this connection",
+    "403": "Your OpenPIT tier does not permit this request size or feature (for example, a 7-day trial key cap). Upgrade to Pro at openpit.ridireresearch.com or reduce the query size",
+    "429": "OpenPIT rate or daily request limit reached; wait for Retry-After before retrying",
+    "provider_unreachable": "Could not reach OpenPIT; retry later"
+  },
+  "discovery": {
+    "categories": ["finance", "data-enrichment"],
+    "keywords": [
+      "openpit",
+      "point-in-time",
+      "financial data",
+      "sec filings",
+      "edgar",
+      "fundamentals",
+      "quant",
+      "backtesting",
+      "survivorship-free",
+      "macro",
+      "alfred",
+      "parquet"
+    ]
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-emerald-500/20",
+  "presentation": {
+    "tagline": "Query point-in-time SEC filings, survivorship-free indices, macro vintages, and quant research panels without putting your OpenPIT key on the Sprite.",
+    "setup": "Get a free 7-day trial key (`op_demo_...`, no credit card required) or a Pro key (`op_live_...`) at openpit.ridireresearch.com and paste it here. From the Sprite, call the connector's gateway URL directly over HTTP, or pass it explicitly to the `openpit-client` Python SDK via `OpenPIT(api_key=\"sprites-gateway\", base_url=\"<gateway_url>\")` (the gateway replaces the placeholder bearer header with your stored key).",
+    "key_label": "API key",
+    "key_placeholder": "op_...",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing a key sends one read-only `GET /v1/research/datasets` request. There are no per-call fees; every request counts toward your plan's rate and daily limits. OpenPIT offers a self-serve 7-day free trial (no credit card; 120 requests/min, 5,000 requests/day, 250 MB/day egress, up to 50 sample Parquet downloads/day capped at 10,000 rows each) and flat-rate Pro plans at $99/month per seat or $990/year (300 requests/min, 50,000 requests/day, 1 GB/day egress). Heavy backtest and panel operations count as 3 rate units on trial keys and 5 on paid tiers."
+      },
+      {
+        "title": "Scope",
+        "body": "Only the 37 listed read-only `/v1/research/*` REST routes (`GET /v1/research/coverage`, `GET /v1/research/datasets`, `GET /v1/research/metrics`, `GET /v1/research/securities`, `GET /v1/research/universes/:index_code/members`, `GET /v1/research/macro/series`, `GET /v1/research/macro-regime`, `GET /v1/research/financial-statements/:cik`, `GET /v1/research/filings/document`, and the listed `POST /v1/research/*` query endpoints) are forwarded. MCP (`/mcp`), account portal (`/v1/account/*`), Stripe billing (`/v1/billing/*`), trial signup (`/v1/trial/*`), and alert/webhook management (`/v1/alerts/*`) routes are not forwarded."
+      }
+    ],
+    "usage_notes": [
+      "The `openpit-client` Python SDK (`pip install openpit-client`) does not read `OPENPIT_BASE_URL` automatically; pass the connector's gateway URL explicitly as `base_url` together with a non-empty placeholder `api_key` (for example, `OpenPIT(api_key=\"sprites-gateway\", base_url=\"<gateway_url>\")`), and the Sprites gateway will replace the bearer header with your stored OpenPIT key.",
+      "Rate-limit and tier headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Daily-Remaining`, `X-OpenPIT-Tier`, `X-OpenPIT-Cache`, `X-OpenPIT-Row-Count`, and `Retry-After`) are forwarded on responses."
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
