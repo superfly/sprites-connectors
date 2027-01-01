@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "eulerpool",
+  "display_name": "Eulerpool",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.eulerpool.com",
+  "description": "Search securities and read company profiles, daily prices and annual financial statements",
+  "long_description": "Find a security by name or ticker, then use its ISIN to look up a company profile, daily price history, income statements, balance sheets and cash flow statements. Sprites keeps your API key off the Sprite and searches for AAPL when you save or test it. The connector allows only these read-only lookups and blocks account, key, usage and billing routes.",
+  "website_url": "https://eulerpool.com/developers/dashboard",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["GET"], "pattern": "/api/1/equity/search"},
+    {"methods": ["GET"], "pattern": "/api/1/equity/profile/:identifier"},
+    {"methods": ["GET"], "pattern": "/api/1/equity/candles/:identifier"},
+    {"methods": ["GET"], "pattern": "/api/1/equity/incomestatement/:identifier"},
+    {"methods": ["GET"], "pattern": "/api/1/equity/balancesheet/:identifier"},
+    {"methods": ["GET"], "pattern": "/api/1/equity/cashflowstatement/:identifier"}
+  ],
+  "forward_response_headers": ["x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
+  "probe": {
+    "method": "GET",
+    "path": "/api/1/equity/search?q=AAPL",
+    "label": "stock search",
+    "expect": [["count", "integer"], ["results", "list"], ["error", "absent"]]
+  },
+  "examples": [
+    {"title": "Find Apple's ISIN (1 request if uncached)", "path": "/api/1/equity/search?q=AAPL"},
+    {"title": "Read Apple's daily prices for the past month (1 request if uncached)", "path": "/api/1/equity/candles/US0378331005?range=1m"},
+    {"title": "Read annual income statements (1 request if uncached); replace ISIN", "path": "/api/1/equity/incomestatement/ISIN"}
+  ],
+  "messages": {
+    "429": "Eulerpool request limit reached. Check your quota and spending limit in the API dashboard."
+  },
+  "discovery": {"categories": ["finance"], "keywords": ["eulerpool", "stocks", "equities", "ISIN", "market data", "financial statements"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-neutral-500/20",
+  "presentation": {
+    "tagline": "Research stocks from a Sprite without putting your Eulerpool key on it.",
+    "setup": "Create an API key in the Eulerpool developer dashboard at eulerpool.com/developers/dashboard. Paste the full key starting with eu_ without the Bearer prefix.",
+    "notices": [
+      {"title": "Billing", "body": "Saving or testing your key runs one stock search. Each successful uncached call, including that search, uses one request from your plan's allowance. Failed calls and cached responses do not count. Paid plans with pay-as-you-go enabled charge for requests beyond the monthly allowance."},
+      {"title": "Scope", "body": "Only GET requests under `/api/1/equity/` for `search`, `profile/:identifier`, `candles/:identifier`, `incomestatement/:identifier`, `balancesheet/:identifier` and `cashflowstatement/:identifier` are forwarded. No writes or account access."}
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
