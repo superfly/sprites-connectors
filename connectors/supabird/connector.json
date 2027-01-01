@@ -1,0 +1,180 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "supabird",
+  "display_name": "SupaBird",
+  "tier": "community",
+  "owner": "vendor",
+  "base_url": "https://api.supabird.io",
+  "description": "Read your SupaBird drafts, scheduled and published posts, and reports",
+  "long_description": "A Sprite can list the social accounts connected to SupaBird, read drafts, saved, scheduled and published posts, see the posting calendar, and read analytics and daily reports. Sprites keeps your API key off the Sprite and checks it by reading your account when you save or test it. The connector cannot create, schedule, publish or delete posts, upload media or change your account.",
+  "website_url": "https://x.supabird.io",
+  "auth": "bearer",
+  "allowed_paths": [
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/me"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/social-sets"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/socials"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/posts/scheduled"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/posts/published"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/posts/:id"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/drafts"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/saved-posts"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/posting-slots"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/analytics/overview"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/reports/daily"
+    },
+    {
+      "methods": [
+        "GET"
+      ],
+      "pattern": "/v1/jobs/:id"
+    }
+  ],
+  "forward_response_headers": [
+    "retry-after"
+  ],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/me",
+    "label": "account",
+    "expect": [
+      [
+        "plan",
+        "text"
+      ],
+      [
+        "handles",
+        "list"
+      ],
+      [
+        "social_sets_count",
+        "integer"
+      ],
+      [
+        "error",
+        "absent"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "title": "Read your account",
+      "path": "/v1/me"
+    },
+    {
+      "title": "List social sets and their connected accounts",
+      "path": "/v1/social-sets"
+    },
+    {
+      "title": "List scheduled posts",
+      "path": "/v1/posts/scheduled?limit=20"
+    },
+    {
+      "title": "List drafts",
+      "path": "/v1/drafts?limit=20"
+    },
+    {
+      "title": "Read one post; replace POST_ID",
+      "path": "/v1/posts/POST_ID"
+    },
+    {
+      "title": "Read today's daily report",
+      "path": "/v1/reports/daily",
+      "notes": [
+        "A slow report answers 202 with a job_id; read it at /v1/jobs/JOB_ID."
+      ]
+    }
+  ],
+  "messages": {
+    "402": "SupaBird needs a Pro plan or free trial with credits left",
+    "429": "SupaBird rate limit reached; wait for Retry-After before trying again"
+  },
+  "discovery": {
+    "categories": [
+      "social"
+    ],
+    "keywords": [
+      "social media",
+      "scheduling",
+      "drafts",
+      "scheduled posts",
+      "analytics",
+      "linkedin"
+    ]
+  },
+  "icon_svg": {
+    "file": "icon.svg"
+  },
+  "icon_bg_class": "bg-[#F35920]/20",
+  "presentation": {
+    "tagline": "Review your SupaBird drafts, schedule and reports from a Sprite without putting your key on it.",
+    "setup": "Create an API key at x.supabird.io under Profile → API & Apps. Keys are not scoped, so the key itself could also schedule and publish; this connector forwards only the read routes listed under Scope.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "SupaBird is a paid app with a free trial; there is no free plan (supabird.io). The API needs Pro or a trial, and some API calls, such as writing ideas or finding posts, use credits from your SupaBird credit wallet. This connector does not forward those two."
+      },
+      {
+        "title": "Scope",
+        "body": "Only `GET /v1/me`, `GET /v1/social-sets`, `GET /v1/socials`, `GET /v1/posts/scheduled`, `GET /v1/posts/published`, `GET /v1/posts/:id`, `GET /v1/drafts`, `GET /v1/saved-posts`, `GET /v1/posting-slots`, `GET /v1/analytics/overview`, `GET /v1/reports/daily` and `GET /v1/jobs/:id` are forwarded. The Sprite can read drafts and unpublished posts but cannot publish or change them."
+      }
+    ],
+    "mark_svg": {
+      "file": "mark.svg"
+    }
+  }
+}
