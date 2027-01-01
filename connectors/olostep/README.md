@@ -13,7 +13,12 @@ No profile scraping or follow-up job is required.
 
 - [Authentication](https://docs.olostep.com/get-started/authentication): generate a key in the [dashboard](https://www.olostep.com/dashboard/). Sprites sends `Authorization: Bearer <key>` to `https://api.olostep.com`.
 - [`POST /v1/searches`](https://docs.olostep.com/api-reference/searches/create) returns `result.people` or `result.companies` inline. Both examples set `zero_data_retention: true` so Olostep keeps the search ID and time but redacts the query and does not store results.
-- [`GET /v1/files`](https://docs.olostep.com/api-reference/files/list) checks the key with `?purpose=batch`. It starts no job and has no documented credit charge. A Sprite can omit the filter and list all completed team filenames and metadata, but cannot download file contents through this route.
+- [`GET /v1/files`](https://docs.olostep.com/api-reference/files/list) checks the key with `?purpose=batch`. It starts no job and has no documented credit charge.
+
+**Any connected Sprite can omit the filter and list all completed team filenames
+and metadata.** The route does not return file contents. Olostep's
+[free credit check](https://docs.olostep.com/api-reference/billing/credits-info)
+would expose subscription and billing details, so the connector excludes it.
 
 The gateway checks methods and paths, not request bodies. Custom requests can
 store results or run web searches with optional page content. [Search pricing](https://docs.olostep.com/features/search)
@@ -45,6 +50,5 @@ and `error` are absent. No fixture was recorded.
 
 Both icons use the first “o” from [Olostep's wordmark](https://www.olostep.com/images/olostep-logo-cropped.svg),
 as in its [favicon](https://www.olostep.com/images/favicon.png). `icon.svg` retains
-`#0a2540`; `mark.svg` uses `currentColor`. The mark identifies Olostep. Its
-[Terms of Service](https://www.olostep.com/terms) do not grant a logo reuse
-licence. Confirm permission to redistribute the mark before merging.
+`#0a2540`; `mark.svg` uses `currentColor`. Olostep trademark, used to identify
+the service; no licence claimed.
