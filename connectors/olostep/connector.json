@@ -1,0 +1,77 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/v1/schema.json",
+  "format_version": 1,
+  "name": "olostep",
+  "display_name": "Olostep",
+  "tier": "community",
+  "owner": "community",
+  "base_url": "https://api.olostep.com",
+  "description": "Search the web, scrape pages and crawl websites",
+  "long_description": "Search the web, extract page content, start crawls and read saved results. Sprites sends your key as a bearer token and checks it by listing completed batch file metadata. Sprites can list completed team files but cannot download them through the files API, change monitors or manage your account.",
+  "website_url": "https://www.olostep.com/dashboard/",
+  "auth": "bearer",
+  "allowed_paths": [
+    {"methods": ["POST"], "pattern": "/v1/searches"},
+    {"methods": ["GET"], "pattern": "/v1/searches/:search_id"},
+    {"methods": ["POST"], "pattern": "/v1/scrapes"},
+    {"methods": ["GET"], "pattern": "/v1/scrapes/:scrape_id"},
+    {"methods": ["POST"], "pattern": "/v1/crawls"},
+    {"methods": ["GET"], "pattern": "/v1/crawls/:crawl_id"},
+    {"methods": ["GET"], "pattern": "/v1/crawls/:crawl_id/pages"},
+    {"methods": ["GET"], "pattern": "/v1/files"}
+  ],
+  "forward_response_headers": ["retry-after"],
+  "probe": {
+    "method": "GET",
+    "path": "/v1/files?purpose=batch",
+    "label": "batch file list",
+    "expect": [["object", "eq", "list"], ["data", "list"], ["error", "absent"], ["code", "absent"]]
+  },
+  "examples": [
+    {
+      "title": "Search the web (15 credits)",
+      "method": "POST",
+      "path": "/v1/searches",
+      "json": {"query": "How do Fly.io Sprites persist files?", "limit": 5}
+    },
+    {"title": "Read a saved search; replace SEARCH_ID", "path": "/v1/searches/SEARCH_ID"},
+    {
+      "title": "Scrape one page as Markdown (1 credit)",
+      "method": "POST",
+      "path": "/v1/scrapes",
+      "json": {"url_to_scrape": "https://docs.sprites.dev/", "formats": ["markdown"]}
+    },
+    {"title": "Read a saved scrape; replace SCRAPE_ID", "path": "/v1/scrapes/SCRAPE_ID"},
+    {
+      "title": "Crawl up to five pages (1 credit per page)",
+      "method": "POST",
+      "path": "/v1/crawls",
+      "json": {"start_url": "https://docs.sprites.dev/", "max_pages": 5, "timeout": 90},
+      "notes": ["Save the returned `id` as CRAWL_ID. The crawl runs in the background. Poll for progress instead of starting another crawl."]
+    },
+    {"title": "Check crawl progress; replace CRAWL_ID", "path": "/v1/crawls/CRAWL_ID"},
+    {"title": "List crawl pages; replace CRAWL_ID", "path": "/v1/crawls/CRAWL_ID/pages"}
+  ],
+  "messages": {
+    "402": "Olostep credits exhausted",
+    "429": "Olostep rate limit reached. Wait before retrying, following Retry-After when present."
+  },
+  "discovery": {"categories": ["search", "web-scraping"], "keywords": ["olostep", "web search", "scrape", "crawl", "markdown"]},
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#0a2540]/20",
+  "presentation": {
+    "tagline": "Search, scrape and crawl the web without putting your Olostep key on the Sprite.",
+    "setup": "Generate an API key in the Olostep dashboard at www.olostep.com/dashboard/ and save it here without the Bearer prefix.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Saving or testing the key lists batch file metadata. Olostep lists no credit charge for this check or other reads. Web search costs 15 credits plus any requested scrapes. People or company searches cost 40 credits with results and 0 without. A standard scrape costs 1 credit, parsers cost 1 to 5 and LLM extraction costs 10. Crawls cost 1 credit per page."
+      },
+      {
+        "title": "Scope",
+        "body": "Sprites can call `POST /v1/searches`, `GET /v1/searches/:search_id`, `POST /v1/scrapes`, `GET /v1/scrapes/:scrape_id`, `POST /v1/crawls`, `GET /v1/crawls/:crawl_id` and `GET /v1/crawls/:crawl_id/pages`. `GET /v1/files` exposes filenames and metadata for all completed team files. No account, billing or key management routes are forwarded."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  }
+}
