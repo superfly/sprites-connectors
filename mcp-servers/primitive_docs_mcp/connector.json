@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/superfly/sprites-connectors/main/mcp/v1/schema.json",
+  "format_version": 1,
+  "name": "primitive_docs_mcp",
+  "display_name": "Primitive Systems Docs",
+  "owner": "vendor",
+  "description": "Find a TypeScript background worker example and estimate retry costs",
+  "long_description": "Look up a Next.js CSV export, check job limits and estimate the cost of a retry. Primitive receives tool arguments (search terms, guide IDs, example names or timing estimates), client details and the connecting IP address. Use synthetic examples. Keep secrets, personal data, file contents and job payloads out of requests.",
+  "website_url": "https://primitivesystems.dev/agents",
+  "endpoint": "https://primitivesystems.dev/mcp",
+  "auth": "anonymous",
+  "presentation": {
+    "tagline": "See how to move a slow CSV export out of a web request.",
+    "setup": "Connect without a Primitive account or API key. Ask your Sprite to call `get_example` with `{\"example\":\"worker\"}` for a local SQLite worker.",
+    "notices": [
+      {
+        "title": "Billing",
+        "body": "Documentation calls use no Primitive credits. Estimates don't start jobs or incur compute charges. Each request body, including the JSON-RPC wrapper, is limited to 16 KiB."
+      },
+      {
+        "title": "Scope",
+        "body": "Today `search` and `fetch` read public guides, `get_example` finds examples, `job_limits` reports limits and `estimate_job` calculates costs. These tools can't read your projects, submit jobs or buy credit. Each authorized Sprite can use every tool at this address, including any Primitive adds later."
+      }
+    ],
+    "mark_svg": {"file": "mark.svg"}
+  },
+  "icon_svg": {"file": "icon.svg"},
+  "icon_bg_class": "bg-[#151516]/20",
+  "discovery": {
+    "categories": ["developer-tools", "search"],
+    "keywords": ["documentation", "background jobs", "TypeScript", "Next.js", "CSV export", "SQLite worker", "retries"]
+  }
+}
